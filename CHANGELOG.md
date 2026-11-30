@@ -40,6 +40,8 @@
 
 ### Fixed
 
+- Visual picker cards use neutral gray for the current selection.
+
 - Attractor: a figure no longer thins out to a few dots while it performs, and a large output shows the same figure as the device.
 - Install Visuals Player from Official Apps on the device without the "package or installed App changed" error.
 - Keep the Visuals Player speaker button on screen with Silent or Mic / Line in, and mark the camera button with a cross while the camera is off.
