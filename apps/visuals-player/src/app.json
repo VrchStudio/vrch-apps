@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "b5ad6149-dc87-473a-87c0-c1a6cf3fdf6c",
   "name": "Visuals Player",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "icon": "assets/visuals-player.svg",
   "entry": "index.html",
   "roles": [
@@ -54,7 +55,7 @@
             "action": "Sound (Music, Mic / Line in, Silent), track, auto change and camera. E1 chooses, E1 press selects."
           },
           {
-            "control": "Speaker · Tap",
+            "control": "K1 · Press or tap Speaker",
             "action": "Mute or unmute the music, with a short fade. With Silent or Mic / Line in, play the music."
           },
           {

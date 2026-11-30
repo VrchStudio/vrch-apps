@@ -51,6 +51,10 @@ function onControl(event) {
   }
   if (event.type === 'cancel' && state.pressure !== null) {state.pressure = 0;state.pressureInterrupted = true;}
   if (event.type !== 'pressure') {
+    if (activeTab === 'audio' && event.type === 'down') {
+      const button = {K1: 'outputButton', K2: 'inputButton', K3: 'replayButton'}[event.control];
+      if (button) $(button).click();
+    }
     const handled = activeTab==='camera' ? cameraTest.handle(event) : activeTab==='imu' ? imuTest.handle(event) : false;
     if (handled && event.type !== 'cancel') return;
   }
@@ -77,8 +81,8 @@ function renderControls(now) {
       tile.querySelector('.reading').textContent = state.presses ? state.presses+' press'+(state.presses === 1 ? '' : 'es') : state.turned ? 'Turned · press' : 'Turn / press';
     } else {
       const supported = state.pressure !== null;
-      tile.querySelector('.key-count').textContent = supported ? Math.round(state.pressure*100)+'%' : id === 'K1' ? '' : state.presses;
-      tile.querySelector('.reading').textContent = id === 'K1' ? 'Menu' : state.pressed ? 'Held' : state.released ? 'Released' : 'Press key';
+      tile.querySelector('.key-count').textContent = supported ? Math.round(state.pressure*100)+'%' : state.presses;
+      tile.querySelector('.reading').textContent = state.pressed ? 'Held' : state.released ? 'Released' : 'Press key';
       const meter = tile.querySelector('.pressure-meter');
       meter.hidden = !supported;
       meter.setAttribute('aria-valuenow',String(Math.round((state.pressure||0)*100)));
@@ -93,7 +97,12 @@ let monitorBusy = false;
 function renderMonitor() {
   if (!check.ready || !monitorDirty || monitorBusy || disposed) return;
   monitorDirty = false; monitorBusy = true;
-  const values = systemTest.isOpen()?systemTest.monitor():activeTab==='camera'?cameraTest.monitor():activeTab==='imu'?imuTest.monitor():Object.fromEntries(controlIds.filter(id=>id!=='K1').map(id => [id, {label:id,value:readings[id].pressure!==null?Math.round(readings[id].pressure*100)+'%':String(id[0] === 'E' ? readings[id].value : readings[id].presses),pressed:readings[id].pressed}]));
+  const values = systemTest.isOpen()?systemTest.monitor():activeTab==='camera'?cameraTest.monitor():activeTab==='imu'?imuTest.monitor():Object.fromEntries(controlIds.map(id => [id, {label:id,value:readings[id].pressure!==null?Math.round(readings[id].pressure*100)+'%':String(id[0] === 'E' ? readings[id].value : readings[id].presses),pressed:readings[id].pressed}]));
+  if (activeTab === 'audio' && !systemTest.isOpen()) {
+    for (const [key, label] of Object.entries({K1:'Music', K2:'Record', K3:'Replay', K4:''})) {
+      values[key] = {label, value:'', pressed:readings[key].pressed};
+    }
+  }
   VrchApp.monitor.set(values).catch(recordError).finally(() => {monitorBusy = false;});
 }
 function frame(now) {

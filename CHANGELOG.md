@@ -4,6 +4,8 @@
 
 ### Added
 
+- Test four-key Apps from a separate candidate catalog with the same packages on device and in the Playground.
+
 - MIDI Monitor starts with Listen on and connects the instrument input and computer output automatically on supported devices.
 
 - Play Note Deck from Instruments and open MIDI Monitor from Tools in the Playground gallery.

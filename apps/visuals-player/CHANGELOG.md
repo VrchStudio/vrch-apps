@@ -1,5 +1,9 @@
 # Visuals Player
 
+## 0.7.0
+
+- Press K1 to play music or toggle mute.
+
 ## 0.6.0
 
 - Play your works from My Visuals under My Library, each by itself even when two use the same visual.

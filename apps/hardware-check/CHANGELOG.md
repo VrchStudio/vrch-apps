@@ -1,5 +1,9 @@
 # Hardware Check
 
+## 1.7.0
+
+- Test all four keys and their pressure. K1 starts the current audio, camera or motion test, or refreshes System.
+
 ## 1.6.8
 
 - Keep routine tracking messages out of the browser console's errors.

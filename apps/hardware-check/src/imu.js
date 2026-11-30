@@ -41,7 +41,7 @@ function createImuTest(onChange=()=>{}) {
     else if(state.calibration==='failed')get('imuState').textContent+=' · calibration failed';
     else if(state.calibration==='done')get('imuState').textContent+=' · calibrated';
     get('imuEmpty').hidden=valid||hasHistory;
-    get('imuEmpty').textContent=state.state==='off'?'Detection stopped. Press K2 to start.':state.state==='missing'?'No IMU connected.':state.state==='disconnected'?'IMU disconnected. Waiting for the device.':state.state==='preview'?'Run on the device to read its IMU.':state.state==='error'?'IMU read failed. Retrying…':'Reading the motion sensor…';
+    get('imuEmpty').textContent=state.state==='off'?'Detection stopped. Press K1 to start.':state.state==='missing'?'No IMU connected.':state.state==='disconnected'?'IMU disconnected. Waiting for the device.':state.state==='preview'?'Run on the device to read its IMU.':state.state==='error'?'IMU read failed. Retrying…':'Reading the motion sensor…';
     for(const kind of ['gyro','accel']){
       get('imu'+kind+'Section').hidden=!(valid||hasHistory);
       for(let axis=0;axis<3;axis++)get('imu'+kind+axis).textContent=valid?state.latest[kind].xyz[axis].toFixed(3):'—';
@@ -124,7 +124,7 @@ function createImuTest(onChange=()=>{}) {
     reset,
     close(){this.leave();resize.disconnect();},
     handle(event){
-      if(!['E1','E2','K2','K3','K4'].includes(event.control))return false;
+      if(!['E1','E2','K1','K3','K4'].includes(event.control))return false;
       if(event.type==='rotate'&&['E1','E2'].includes(event.control)){
         cancelCalibration();if(!state.enabled)release();const delta=Number(event.delta)||0;
         const name=event.control==='E1'?'gyroThreshold':'accelThreshold',max=event.control==='E1'?.5:1;
@@ -137,7 +137,7 @@ function createImuTest(onChange=()=>{}) {
       }
       if(event.type!=='down'||held.has(event.control))return true;
       held.add(event.control);
-      if(event.control==='K2')toggle();
+      if(event.control==='K1')toggle();
       if(event.control==='K3'){state.targetHz=rates[(rates.indexOf(state.targetHz)+1)%rates.length];cadenceAfter=lastTime;get('imuCadence').textContent='';if(state.state==='live')schedule(0);}
       if(event.control==='K4'){longPress=false;holdTimer=setTimeout(()=>{if(held.has('K4')){longPress=true;calibrate();}},650);}
       changed();return true;
@@ -145,7 +145,7 @@ function createImuTest(onChange=()=>{}) {
     monitor(){
       return {...Object.fromEntries(['E3','E4'].map(id=>[id,{label:'',value:'',pressed:false}])),
         E1:{label:'Gyr thresh',value:state.gyroThreshold.toFixed(2),pressed:held.has('E1')},E2:{label:'Acc thresh',value:state.accelThreshold.toFixed(2),pressed:held.has('E2')},
-        K2:{label:preview?'Start':state.enabled?'Stop':'Start',value:preview?'Device':({off:'Off',reading:'Opening',live:'Live',missing:'No IMU',disconnected:'No IMU',error:'Retrying'})[state.state]||'Off',pressed:held.has('K2')},
+        K1:{label:preview?'Start':state.enabled?'Stop':'Start',value:preview?'Device':({off:'Off',reading:'Opening',live:'Live',missing:'No IMU',disconnected:'No IMU',error:'Retrying'})[state.state]||'Off',pressed:held.has('K1')},
         K3:{label:'Rate',value:state.targetHz+' Hz',pressed:held.has('K3')},K4:{label:'Reset',value:state.calibration==='collecting'?'Cal':state.calibration==='done'?'Set':'',pressed:held.has('K4')}};
     }
   };

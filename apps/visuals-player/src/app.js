@@ -224,6 +224,7 @@
       });
       Object.assign(values, {K2: {label: 'Page', value: (page + 1) + '/3'}, K3: {label: open === 'settings' ? 'Close' : 'Visuals', value: ''}, K4: {label: 'Player', value: ''}});
     }
+    values.K1 = {label: $('mute').getAttribute('aria-label') || 'Music', value: ''};
     // A refused update (for example before the host is ready) is sent again on the next tick.
     VrchApp.monitor.set(values).then(declareHolds, () => { monitorDirty = true; }).finally(() => { monitorBusy = false; });
   }
@@ -500,6 +501,7 @@
     music?.wake(true);
   }
   function pressKey(control) {
+    if (control === 'K1') { toggleSpeaker(); return; }
     if (control === 'K2') { if (!open || open === 'settings') { page = (page + 1) % 3; monitorDirty = true; } return; }
     if (control === 'K3') { if (open === 'visuals' || open === 'settings') closeAll(); else openVisuals(); return; }
     if (control === 'K4') { if (open === 'player') closeAll(); else openPlayer(); }
@@ -525,7 +527,7 @@
       speeds[knobId] = SPEEDS[(SPEEDS.indexOf(speeds[knobId]) + 1) % SPEEDS.length]; monitorDirty = true;
       return;
     }
-    if (!['K2', 'K3', 'K4'].includes(event.control)) return;
+    if (!['K1', 'K2', 'K3', 'K4'].includes(event.control)) return;
     // K3 has a hold action, so its press acts on release; K2 and K4 act at once.
     if (event.type === 'down') {
       interact('key');
@@ -566,16 +568,17 @@
     button.hidden = isOutput; button.dataset.on = String(!muted);
     button.setAttribute('aria-pressed', String(muted)); button.setAttribute('aria-label', !playing || waiting ? 'Play music' : muted ? 'Unmute' : 'Mute');
     button.title = button.getAttribute('aria-label');
+    monitorDirty = true;
     button.firstElementChild.className = 'fas ' + (muted ? 'fa-volume-xmark' : 'fa-volume-high');
   }
-  $('mute').addEventListener('click', event => {
-    event.stopPropagation();
+  function toggleSpeaker() {
     if (isOutput || !music) return;
     if (music.source !== 'music') { music.setMuted(false); void music.setSource('music').then(renderPlayer); }
     else if (waitingForTap()) music.setMuted(false);
     else music.setMuted(!music.muted);
     interact('tap'); remember(); renderMute();
-  });
+  }
+  $('mute').addEventListener('click', event => { event.stopPropagation(); toggleSpeaker(); });
   // A touch on the bar around the buttons (between them, at the edge, just under them) presses the nearest one.
   $('quick').addEventListener('click', event => {
     if (event.target !== event.currentTarget) return;

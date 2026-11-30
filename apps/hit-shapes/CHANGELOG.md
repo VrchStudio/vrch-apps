@@ -1,5 +1,9 @@
 # Hit Shapes
 
+## 0.7.0
+
+- K1 starts and stops the sequence. K2 switches recording on and off.
+
 ## 0.6.0
 
 - Record is now a switch that starts off: K3 only plays until you hold E3 or tap the Record button.
