@@ -304,7 +304,13 @@ const round = (value, digits = 3) => Math.round(value * 10 ** digits) / 10 ** di
     await page.waitForTimeout(1300); // the voice played by K3 rings out
 
     /* ---------- playing ---------- */
-    await pg.key(1).click();
+    const transport = page.locator('#hardware [data-input="K1"]');
+    const recordKey = page.locator('#hardware [data-input="K2"]');
+    await recordKey.click();
+    await control.waitForFunction(() => __hitShapes.state().record && !__hitShapes.state().playing);
+    await recordKey.click();
+    await control.waitForFunction(() => !__hitShapes.state().record && !__hitShapes.state().playing);
+    await transport.click();
     await control.waitForFunction(() => __hitShapes.hits().filter(hit => hit.drawnAt).length >= 40, null, {timeout: 15000});
     await output.waitForFunction(() => __hitShapes.hits().filter(hit => hit.drawnAt).length >= 40, null, {timeout: 15000});
     result.loudWhilePlaying = round(await page.evaluate(() => loudest()));
@@ -393,7 +399,7 @@ const round = (value, digits = 3) => Math.round(value * 10 ** digits) / 10 ** di
     assert.equal((await tom()).record, false, 'the Record button switches it off');
     await pg.key(2).click(); await page.waitForTimeout(500);
     assert.equal(await count(), 0, 'and hits are no longer written');
-    await pg.key(1).click(); await page.waitForTimeout(700);
+    await transport.click(); await page.waitForTimeout(700);
     assert.equal((await control.evaluate(() => __hitShapes.state())).playing, false);
     // K3 and a tap on the picture play the selected voice while stopped, and draw it.
     const manual = () => control.evaluate(() => __hitShapes.hits().filter(hit => hit.manual && hit.drawnAt).length);
@@ -432,11 +438,11 @@ const round = (value, digits = 3) => Math.round(value * 10 ** digits) / 10 ** di
     ({output} = await pg.frames());
     result.output['1080p'] = await output.evaluate(() => { const c = document.getElementById('picture'); return [innerWidth, innerHeight, c.width, c.height]; });
     assert.deepEqual(result.output['1080p'].slice(2), [1920, 1080], 'the 1080p output draws 1920x1080 pixels');
-    await pg.key(1).click(); await page.waitForTimeout(1500);
+    await transport.click(); await page.waitForTimeout(1500);
     result.fps.output1080p = await rate(output);
     // Software GL, the default here, rasterizes 1080p on the CPU: the rate is only held to account on a GPU.
     if (process.env.HIT_SHAPES_GPU) assert(result.fps.output1080p.fps >= 50, 'the 1080p output keeps its frame rate: ' + JSON.stringify(result.fps.output1080p));
-    await pg.key(1).click(); await format('Fit');
+    await transport.click(); await format('Fit');
 
     /* ---------- saved, and shared ---------- */
     await pg.turn(0, -30); await hold(); await pg.turn(2, 40); await page.waitForTimeout(900);
