@@ -1201,7 +1201,7 @@
     },
     "94f420c4-fd6e-4b50-835e-8577322ed483": {
       "slug": "shaker-shaker",
-      "latest": "0.2.1",
+      "latest": "0.3.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1278,6 +1278,25 @@
             "updateApi": 1
           },
           "notes": "- Show no sound error when the App opens before you tap; the first tap starts the sound."
+        },
+        "0.3.0": {
+          "version": "0.3.0",
+          "name": "Shaker Shaker",
+          "tag": "shaker-shaker-v0.3.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/shaker-shaker-v0.3.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/shaker-shaker-v0.3.0/shaker-shaker-0.3.0.vrchapp",
+          "size": 276327,
+          "sha256": "aa8c6b598f4c7835ea2ca553c730770a7173903069513979df0417656dbe57ff",
+          "packageDigest": "aa8c6b598f4c7835ea2ca553c730770a7173903069513979df0417656dbe57ff",
+          "revision": "c19190a255e0dd1aa29990a31edc6a2bed500d7c1e25aa0cf64cd7e81da4ff78",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 opens the Tune panel."
         }
       },
       "guide": {
@@ -1318,6 +1337,10 @@
               {
                 "control": "E4 · Turn",
                 "action": "Change chamber size and resonance."
+              },
+              {
+                "control": "K1 · Press",
+                "action": "Open Tune."
               },
               {
                 "control": "K2 · Press",
