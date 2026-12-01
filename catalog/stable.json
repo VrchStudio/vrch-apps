@@ -3095,7 +3095,7 @@
     },
     "b542c073-74de-4fd7-86a7-b9a5c025e130": {
       "slug": "petal-fm",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -3134,6 +3134,25 @@
             "updateApi": 1
           },
           "notes": "- Add an official VRCH icon.\n- Restore device audio initialization while preserving saved settings."
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "name": "Petal FM",
+          "tag": "petal-fm-v1.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/petal-fm-v1.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/petal-fm-v1.2.0/petal-fm-1.2.0.vrchapp",
+          "size": 66438,
+          "sha256": "dd453f9fe5cb6e541a3ab733a8f7bbb9bf150e946629e5aaa43c725dfc23d543",
+          "packageDigest": "dd453f9fe5cb6e541a3ab733a8f7bbb9bf150e946629e5aaa43c725dfc23d543",
+          "revision": "6ff2779e8b34007a995aab72dafbd6bbe672394ea84a3a7ca0a6af85fe6f03de",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 clears latched chord modifiers."
         }
       },
       "guide": {
@@ -3166,6 +3185,10 @@
               {
                 "control": "E1–E4 · Press",
                 "action": "Return that parameter to its default."
+              },
+              {
+                "control": "K1 · Press",
+                "action": "Clear latched chord modifiers."
               },
               {
                 "control": "K2 · Press",
