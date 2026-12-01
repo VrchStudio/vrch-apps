@@ -53,7 +53,7 @@ const {chromium} = require(process.env.PLAYWRIGHT || 'playwright');
     }
     // The loudest sample now leaving the host's playback node for the device.
     const heard = () => page.evaluate(() => Math.max(0, ...outputMeters.map(meter => { const pcm = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(pcm); return pcm.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0); })));
-    // K2. With the host's E/K bars on screen the App hides its own Hold button; its handler is the same one K2 calls.
+    // K1. With the host's E/K bars on screen the App hides its own Hold button; its handler is the same one K1 calls.
     const hold = frame => frame.evaluate(() => document.getElementById('hold').click());
     const notice = frame => frame.evaluate(() => document.getElementById('notice').hidden ? '' : document.getElementById('notice').textContent);
     async function sounds(frame) {
@@ -93,11 +93,11 @@ const {chromium} = require(process.env.PLAYWRIGHT || 'playwright');
     frame = await reopen();
     await hold(frame); await sounds(frame); await hold(frame); await silent(frame);
 
-    /* ---- a browser refusal is not blamed on the Menu, and K2 tries again ---- */
+    /* ---- a browser refusal is not blamed on the Menu, and K1 tries again ---- */
     frame = await reopen({name: 'NotAllowedError'});
     await hold(frame);
     await frame.waitForFunction(() => !document.getElementById('notice').hidden);
-    assert.equal(await notice(frame), 'Sound unavailable. Press K2 to retry.');
+    assert.equal(await notice(frame), 'Sound unavailable. Press K1 to retry.');
     assert.equal((await frame.evaluate(() => __xy.state())).holding, false);
     await hold(frame); await sounds(frame);
     assert.equal(await notice(frame), '', 'the notice goes once the sound is there');
@@ -107,7 +107,7 @@ const {chromium} = require(process.env.PLAYWRIGHT || 'playwright');
     frame = await reopen({code: 'io_not_authorized'});
     await hold(frame);
     await frame.waitForFunction(() => !document.getElementById('notice').hidden);
-    assert.equal(await notice(frame), 'Allow audio in Menu, then press K2.');
+    assert.equal(await notice(frame), 'Allow audio in Menu, then press K1.');
     await hold(frame); await sounds(frame);
     assert.equal(await frame.evaluate(() => sinkSwitches), 0, 'the App never tries to choose a speaker');
     assert.deepEqual(errors, []);
