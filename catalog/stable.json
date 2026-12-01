@@ -2458,7 +2458,7 @@
     },
     "e90b992f-10ca-4b5f-a583-5758179d7f10": {
       "slug": "beatbox-coach",
-      "latest": "1.0.2",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2516,6 +2516,25 @@
             "updateApi": 1
           },
           "notes": "- Use English controls, status messages and help throughout the App.\n- Preserve existing sounds, projects and saved settings."
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "name": "Beatbox Coach",
+          "tag": "beatbox-coach-v1.1.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/beatbox-coach-v1.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/beatbox-coach-v1.1.0/beatbox-coach-1.1.0.vrchapp",
+          "size": 53712,
+          "sha256": "39920ccc23de216167de1f187514a1bfd111ab76abda9fd1d157da3b49c1f0dc",
+          "packageDigest": "39920ccc23de216167de1f187514a1bfd111ab76abda9fd1d157da3b49c1f0dc",
+          "revision": "4e8233271dbda9cf372c4681ffbbcb95da004eb593302eb608e5eec050218007",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio in all three modes."
         }
       },
       "guide": {
@@ -2541,6 +2560,10 @@
           {
             "title": "Common controls",
             "controls": [
+              {
+                "control": "K1 · Press",
+                "action": "Start audio or retry after an error."
+              },
               {
                 "control": "K2 · Press",
                 "action": "Cycle Transform, Sound Lab and Rhythm."
