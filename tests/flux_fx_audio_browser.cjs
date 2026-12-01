@@ -72,7 +72,7 @@ const {chromium} = require('playwright');
     const energy=await frame.evaluate(()=>FluxFX.state.energy);let saved;
     for(let i=0;i<50;i++){saved=await frame.evaluate(()=>VrchApp.data.get('dj-deck'));if(saved.value?.energy===energy)break;await page.waitForTimeout(100);}
     assert.equal(saved.value?.energy,energy);const retained=JSON.stringify(saved.value);
-    await page.keyboard.press('Escape');await page.getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])',{timeout:10000}).catch(async e=>{console.log(await page.locator('body').innerText());throw e;});
+    await page.keyboard.press('Escape');await page.getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])',{timeout:10000}).catch(async e=>{console.log(await page.locator('body').innerText());throw e;});
     frame=await launch();assert.equal(await frame.evaluate(()=>FluxFX.state.energy),energy);
     assert.equal(await frame.evaluate(async()=>JSON.stringify((await VrchApp.data.get('dj-deck')).value)),retained);
     await frame.waitForFunction(()=>FluxFX.levels.inputPeak>.001&&FluxFX.levels.outputPeak>.001);

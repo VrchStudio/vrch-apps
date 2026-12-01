@@ -54,7 +54,7 @@ function monitor() {
     if (closed) return;
     void sdk.monitor.set({
       ...Object.fromEntries(config.parameters.map(p=>[p.control,{label:p.label,value:parameterText(p)}])),
-      K1: {label: phase === 'live' ? '' : primaryAction().monitor},
+      K1: {label: phase === 'live' ? 'Stop' : primaryAction().monitor},
       K2: {label: phase === 'live' ? primaryAction().monitor : '', pressed: phase === 'live' && state.bypass},
       K3: {label: 'Prev voice'}, K4: {label: 'Next voice'}
     }).catch(() => {});
@@ -315,7 +315,7 @@ async function init() {
         const value = p.id === 'texture' ? config.voices[voiceIndex()].texture : p.default;
         if (p.id === 'level') change({level:value}); else adjust({[p.id]:value});
       }
-      if (event.control === 'K1' && phase !== 'live') void controlAudio();
+      if (event.control === 'K1') void controlAudio();
       if (event.control === 'K2' && phase === 'live') void primary();
       if (event.control === 'K3') nextVoice(-1);
       if (event.control === 'K4') nextVoice(1);

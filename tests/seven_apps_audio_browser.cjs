@@ -58,7 +58,7 @@ const slugs=process.argv.slice(2);if(!slugs.length)slugs.push('beatbox-coach','d
     if(slug==='gm-studio'){
      const old='\u8f68\u9053 1';
      await frame.evaluate(async old=>{const r=await VrchApp.data.get('song');window.retainedSong=r.value||{bpm:120,bars:8,loop:true,vol:.8,tracks:Array.from({length:6},(_,i)=>({name:i===0?old:'Track '+(i+1),bank:0,program:0,mute:false,notes:[]}))};window.retainedSong.tracks[0].name=old;await VrchApp.data.set('song',window.retainedSong,{expectedVersion:r.version});},old);
-     await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();
+     await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();
      for(const view of ['arrange','roll','inst']){await frame.locator('#tabs [data-view="'+view+'"]').click();await capture('view-'+view);}
      assert.equal((await frame.evaluate(()=>VrchApp.data.get('song'))).value.tracks[0].name,old,'legacy project names must not be rewritten');
      await frame.locator('#tabs [data-view="arrange"]').click();
@@ -100,7 +100,7 @@ const slugs=process.argv.slice(2);if(!slugs.length)slugs.push('beatbox-coach','d
    // Retain an unknown App data key across the real host exit/reopen path.
    await frame.evaluate(()=>VrchApp.data.set('official-enrollment-regression',{unknown:[1,2,3]},{expectedVersion:0}));
    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));
-   await page.getByRole('dialog').getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])');
+   await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');
    frame=await launch();await play();assert.deepEqual((await frame.evaluate(()=>VrchApp.data.get('official-enrollment-regression'))).value,{unknown:[1,2,3]});
    const manifest=JSON.parse(fs.readFileSync(path.join(source,'app.json')));const svg=fs.readFileSync(path.join(source,manifest.icon),'utf8');
    assert.deepEqual(errors,[]);

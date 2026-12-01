@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PitchPlay can stop and restart live audio or the demo with K1.
+
 ### Added
 
 - All 30 official Apps now use the four performance keys and describe them in Guide.

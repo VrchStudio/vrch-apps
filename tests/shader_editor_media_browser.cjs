@@ -111,7 +111,7 @@ const {chromium} = require('playwright');
     const savedTitle = await app.locator('#candidateTitle').innerText();
     const beforeReopen = await app.evaluate(() => VrchApp.data.get(VrchSceneAppsStore.POINTER));
     await page.keyboard.press('Escape');
-    await page.getByRole('button',{name:'Exit',exact:true}).click();
+    await page.getByRole('button',{name:/^Exit(?: App)?$/}).click();
     await page.getByRole('button',{name:'Launch',exact:true}).click();
     await page.waitForSelector('#screen:not([hidden]) iframe');
     app=page.frames().find(frame=>frame.url().includes('/r/'));

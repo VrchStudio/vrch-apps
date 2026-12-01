@@ -28,7 +28,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{spawn}=req
   await frame.evaluate(()=>audioContexts.at(-1).suspend());await frame.locator('#sound').click();await frame.waitForFunction(()=>audioContexts.at(-1).state==='running');
   await frame.locator('#tune').click();await frame.locator('[data-material="2"]').click();
   let saved;for(let i=0;i<60;i++){saved=await frame.evaluate(()=>VrchApp.data.get('settings'));if(saved.value?.material===2)break;await page.waitForTimeout(50);}assert.equal(saved.value.material,2);await frame.locator('#closeSettings').click();
-  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>shaker.settings.material===2&&shaker.snapshot);assert.deepEqual(await frame.evaluate(()=>shaker.errors),[]);assert.deepEqual(errors,[]);
+  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>shaker.settings.material===2&&shaker.snapshot);assert.deepEqual(await frame.evaluate(()=>shaker.errors),[]);assert.deepEqual(errors,[]);
   console.log('PASS Shaker real SDK PCM, IMU, tap, mute, grip release, resume, settings reopen; peak='+peak);
  }finally{await browser.close();driver.stdin.end();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -86,7 +86,7 @@ const {chromium} = require(process.env.PLAYWRIGHT || 'playwright');
     async function reopen(failing) {
       if (failing) await context.addInitScript(error => { if (window !== top) window.failAudio = {times: 2, error: error.name ? new DOMException('Policy blocked', error.name) : Object.assign(new Error('refused'), error)}; }, failing);
       await page.keyboard.press('Escape');
-      await page.getByRole('button', {name: 'Exit', exact: true}).click();
+      await page.getByRole('button', {name:/^Exit(?: App)?$/}).click();
       await page.waitForSelector('#library:not([hidden])');
       return launch();
     }

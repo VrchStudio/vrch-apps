@@ -57,7 +57,7 @@
           },
           {
             "control": "K1 · Press",
-            "action": "Start, cancel startup or retry audio."
+            "action": "Start or stop audio. During startup, cancel or retry if audio fails."
           }
         ]
       },

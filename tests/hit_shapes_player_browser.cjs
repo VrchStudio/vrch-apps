@@ -112,7 +112,7 @@ const round = value => Math.round(value * 10) / 10;
     await page.waitForTimeout(900);
     const kept = await frame.evaluate(() => JSON.stringify(snapshot()));
     await page.keyboard.press('Escape');
-    await page.getByRole('button', {name: 'Exit', exact: true}).click();
+    await page.getByRole('button', {name:/^Exit(?: App)?$/}).click();
     await page.waitForSelector('#library:not([hidden])');
     frame = await launch();
     assert.equal(await frame.evaluate(() => JSON.stringify(snapshot())), kept, 'settings are kept');

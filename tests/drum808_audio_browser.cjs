@@ -85,7 +85,7 @@ const {chromium} = require('playwright');
     await play();
     assert.equal(await frame.evaluate(() => JSON.stringify(snapshot())), retained);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', {name: 'Exit', exact: true}).click();
+    await page.getByRole('button', {name:/^Exit(?: App)?$/}).click();
     await page.waitForSelector('#library:not([hidden])');
     frame = await launch(); await play();
     assert.equal(await frame.evaluate(() => JSON.stringify(snapshot())), retained);
