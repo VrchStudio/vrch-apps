@@ -2871,7 +2871,7 @@
     },
     "debc92f2-613a-4e03-9f41-1f8c070debd1": {
       "slug": "wake-gate",
-      "latest": "1.0.4",
+      "latest": "1.1.0",
       "versions": {
         "1.0.2": {
           "version": "1.0.2",
@@ -2929,6 +2929,25 @@
             "updateApi": 1
           },
           "notes": "- Use English controls, status messages and help throughout the App.\n- Preserve existing sounds, projects and saved settings."
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "name": "Wake Gate",
+          "tag": "wake-gate-v1.1.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/wake-gate-v1.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/wake-gate-v1.1.0/wake-gate-1.1.0.vrchapp",
+          "size": 36066,
+          "sha256": "47246d2c4be343f8ef259601c736203ea4259e20f3a337c9038e16a8e33ae127",
+          "packageDigest": "47246d2c4be343f8ef259601c736203ea4259e20f3a337c9038e16a8e33ae127",
+          "revision": "fe20f82667b8da0fd305a938c6df5f35b9abf7232f3fd00f81a96f3847e818d9",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The VibeCtrl Bar follows the two-key hold in the final gate.\n- K1 arms or disarms the alarm. Unlock challenges keep their original keys."
         }
       },
       "guide": {
@@ -2946,8 +2965,12 @@
                 "action": "Set the alarm minute."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Arm the alarm; press again to disarm."
+              },
+              {
+                "control": "K2 · Press",
+                "action": "Use K2 in the ringing alarm’s unlock challenges."
               }
             ]
           },
