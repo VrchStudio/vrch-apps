@@ -2237,7 +2237,7 @@
     },
     "b66bcc41-dd33-428f-aa62-c1a7724b92f5": {
       "slug": "vibelive-synth",
-      "latest": "0.3.2",
+      "latest": "0.4.0",
       "versions": {
         "0.3.1": {
           "version": "0.3.1",
@@ -2276,6 +2276,25 @@
             "updateApi": 1
           },
           "notes": "- Add a VRCH-style vector synth icon.\n- Fix audio output initialization while preserving the saved vibe and Mac loop workflow."
+        },
+        "0.4.0": {
+          "version": "0.4.0",
+          "name": "VibeLive Synth",
+          "tag": "vibelive-synth-v0.4.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/vibelive-synth-v0.4.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/vibelive-synth-v0.4.0/vibelive-synth-0.4.0.vrchapp",
+          "size": 65350,
+          "sha256": "99f06e3f763cad02c85c81017b1d7bcccfd8c666eaccb7bb856d7b3f7ed4224d",
+          "packageDigest": "99f06e3f763cad02c85c81017b1d7bcccfd8c666eaccb7bb856d7b3f7ed4224d",
+          "revision": "a8a1e54444f0e18e14c7e079695ce21ee21fdf064731912fd9fa1b4a99bda1d7",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 switches loop shuffle on and off.\n- Sending a vibe waits until the Mac is online."
         }
       },
       "guide": {
@@ -2334,6 +2353,10 @@
                 "action": "Reroll the seed."
               },
               {
+                "control": "K1 · Press",
+                "action": "Turn Shuffle on or off."
+              },
+              {
                 "control": "K2 · Hold",
                 "action": "Record up to one loop; release to rewrite it in."
               },
@@ -2349,7 +2372,7 @@
           },
           {
             "title": "Recording",
-            "text": "The microphone keeps sound only while you hold. A take lands where the playhead was, is levelled to the loop's loudness and loops in time; a new take replaces it, and holds under 0.15 s are ignored. On release the Mac renders a new loop from what you hear, the loop and take at the BLEND mix, and every later loop does the same; E3 Variation sets how far it strays. Echo cancellation is off unless set in Device > Audio, so a take also hears the speaker. The waveform shows the loop in orange and the take in teal, live while recording; STATUS shows the mic level."
+            "text": "The microphone keeps sound only while you hold. A take lands where the playhead was, is levelled to the loop's loudness and loops in time; a new take replaces it, and holds under 0.15 s are ignored. On release the Mac renders a new loop from what you hear, the loop and take at the BLEND mix, and every later loop does the same; E3 Variation sets how far it strays. Echo cancellation is off unless set in Menu → Audio, so a take also hears the speaker. The waveform shows the loop in orange and the take in teal, live while recording; STATUS shows the mic level."
           },
           {
             "title": "Touch",
