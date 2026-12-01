@@ -63,7 +63,7 @@
       },
       {
         "title": "Audio and saved settings",
-        "text": "Echo cancellation defaults ON in Menu → Device → Audio; your choice is remembered. Preview never captures a microphone: choose Listen to preview, then Demo. Voice, Pitch, Size, Texture, Output and comparison save automatically; other voices’ adjustments last for this launch. Original comparison shares timing and output volume. Goblin preserves high-band articulation during large pitch changes."
+        "text": "Echo cancellation defaults ON in Menu → Audio; your choice is remembered. Preview never captures a microphone: choose Listen to preview, then Demo. Voice, Pitch, Size, Texture, Output and comparison save automatically; other voices’ adjustments last for this launch. Original comparison shares timing and output volume. Goblin preserves high-band articulation during large pitch changes."
       }
     ]
   },
