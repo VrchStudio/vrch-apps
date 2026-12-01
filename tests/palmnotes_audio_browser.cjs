@@ -16,6 +16,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),{spawn}=req
     window.emit=(cc,v)=>{for(const f of listeners)f({target:input,data:new Uint8Array([0xb0,cc,v])});};Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([[input.id,input]]),outputs:new Map(),addEventListener(){},removeEventListener(){}})});const query=navigator.permissions.query.bind(navigator.permissions);navigator.permissions.query=d=>d.name==='midi'?Promise.resolve({state:'granted',addEventListener(){}}):query(d);
     window.peak=0;window.meters=[];const N=AudioWorkletNode;window.AudioWorkletNode=class extends N{constructor(c,n,o){super(c,n,o);if(o?.processorOptions?.mode==='playback'){const m=c.createAnalyser();this.connect(m);meters.push(m);}}};function sample(){for(const m of meters){const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);for(const v of a)peak=Math.max(peak,Math.abs(v));}requestAnimationFrame(sample);}requestAnimationFrame(sample);
    });
+   // The device harness normally supplies a camera. Model the preview host's
+   // camera refusal while exercising the real SDK and audio bridge.
+   if(preview)await context.route('**/vrch_pages_apps_camera.js*',async route=>{
+    const response=await route.fetch();
+    const original=await response.text(),signature='async function devices(binding) {';
+    assert(original.includes(signature));
+    await route.fulfill({response,body:original.replace(signature,signature+" throw failure('preview_io_disabled','Camera unavailable in this preview.');")});
+   });
    if(preview)await context.route('**/app.mjs',async r=>{const response=await r.fetch();const body=(await response.text()).replace("sdk.context.mode === 'preview'","true /* preview branch fixture */");await r.fulfill({response,body});});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(config.url);
    async function key(cc){await page.evaluate(cc=>{emit(cc,127);emit(cc,0);},cc);}
@@ -24,7 +32,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{spawn}=req
    if(preview){await frame.getByRole('button',{name:'Preview Do',exact:true}).click();await frame.waitForFunction(()=>PalmNotesDuo.state.phase==='live');await page.waitForFunction(()=>peak>.001);await frame.waitForFunction(()=>PalmNotesDuo.state.soundingKey===null);console.log('PASS preview-branch note PCM on real SDK output; peak='+await page.evaluate(()=>peak));}
    else{await key(64);await frame.waitForFunction(()=>PalmNotesDuo.state.phase==='live'&&PalmNotesDuo.state.frames>2,null,{timeout:60000});await key(64);await frame.waitForFunction(()=>PalmNotesDuo.state.phase==='idle');await key(64);await frame.waitForFunction(()=>PalmNotesDuo.state.phase==='live'&&PalmNotesDuo.state.frames>4,null,{timeout:60000});await key(64);await frame.waitForFunction(()=>PalmNotesDuo.state.phase==='idle');console.log('PASS packaged tracker/camera and PCM output start/stop/restart');}
    assert.equal(await frame.evaluate(()=>appContextCount),0,'No App AudioContext/sink switch to repair');
-   await key(69);let saved;for(let i=0;i<60;i++){saved=await frame.evaluate(()=>VrchApp.data.get('settings'));if(saved.value?.voice==='bell')break;await page.waitForTimeout(50);}assert.equal(saved.value.voice,'bell');
+   await key(65);let saved;for(let i=0;i<60;i++){saved=await frame.evaluate(()=>VrchApp.data.get('settings'));if(saved.value?.voice==='bell')break;await page.waitForTimeout(50);}assert.equal(saved.value.voice,'bell');
    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>PalmNotesDuo.state.settings.voice==='bell');assert.deepEqual(errors,[]);console.log('PASS saved tone reopen ('+(preview?'preview branch':'device')+')');
   }finally{await browser.close();driver.stdin.end();}
  }
