@@ -176,7 +176,7 @@
       if (token !== epoch) return;
       const code = error.code || error.name;
       fail(code === 'permission_required' ? (preview ? 'Allow microphone access, then tap Retry.' : 'Allow audio input in Device Access, then tap Retry.')
-        : code === 'audio_device_unavailable' ? (preview ? 'Connect a microphone, then tap Retry.' : 'Choose available IN and OUT in Device, then tap Retry.')
+        : code === 'audio_device_unavailable' ? (preview ? 'Connect a microphone, then tap Retry.' : 'Choose available IN and OUT in Menu → Audio, then tap Retry.')
           : code === 'interaction_required' ? 'Tap Start to enable audio.'
             : 'Audio unavailable. Tap Retry.');
     }

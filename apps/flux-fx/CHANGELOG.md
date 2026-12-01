@@ -2,6 +2,7 @@
 
 ## 1.1.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 starts or retries audio. K2 switches between effects and dry audio.
 
 ## 1.0.1

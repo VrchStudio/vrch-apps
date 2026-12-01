@@ -111,8 +111,8 @@
         "title": "Keys",
         "controls": [
           {
-            "control": "Device",
-            "action": "Open Device for Guide, audio, Reload or Exit."
+            "control": "Menu",
+            "action": "Open the menu for Guide, audio, Reload or Exit."
           },
           {
             "control": "K1 · Press",

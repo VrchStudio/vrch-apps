@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 controls audio startup and retry. K2 compares the original sound while live.
 
 ## 0.1.1

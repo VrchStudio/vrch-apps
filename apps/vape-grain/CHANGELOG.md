@@ -2,6 +2,7 @@
 
 ## 1.12.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 switches characters and K2 selects the next instrument.
 
 ## 1.11.0

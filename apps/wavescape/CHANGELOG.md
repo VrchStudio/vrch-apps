@@ -2,6 +2,7 @@
 
 ## 1.2.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 starts the sequence and K2 cycles Note, Arp and Seq modes.
 
 ## 1.1.0

@@ -135,7 +135,7 @@ async function stop() {
 function errorMessage(error) {
   if (preview) return 'Choose Listen to preview in Apps.';
   if (error.code === 'voice_engine_unavailable') return 'Voice engine could not start. Retry.';
-  if (error.code === 'echo_cancellation_unavailable') return 'Choose another input or turn off Echo cancellation in Device → Audio.';
+  if (error.code === 'echo_cancellation_unavailable') return 'Choose another input or turn off Echo cancellation in Menu → Audio.';
   if (error.code === 'echo_cancellation_sdk_required') return 'Update My Apps to enable echo control.';
   if (error.code === 'unsupported_environment') return 'Audio unavailable in this browser.';
   if (error.code === 'permission_required') return 'Allow microphone in browser.';

@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 switches loop shuffle on and off.
 - Sending a vibe waits until the Mac is online.
 

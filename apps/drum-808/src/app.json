@@ -55,7 +55,7 @@
       },
       {
         "title": "Audio",
-        "text": "Mono output peaking near −7 dBFS. Steps keep sample-accurate time on the audio thread. Route sound and set its level in Device Audio. In Preview, enable Listen to preview first."
+        "text": "Mono output peaking near −7 dBFS. Steps keep sample-accurate time on the audio thread. Route sound and set its level in Menu → Audio. In Preview, enable Listen to preview first."
       },
       {
         "title": "Saved settings",

@@ -37,7 +37,7 @@
       },
       {
         "title": "Recording",
-        "text": "The microphone keeps sound only while you hold. A take lands where the playhead was, is levelled to the loop's loudness and loops in time; a new take replaces it, and holds under 0.15 s are ignored. On release the Mac renders a new loop from what you hear, the loop and take at the BLEND mix, and every later loop does the same; E3 Variation sets how far it strays. Echo cancellation is off unless set in Device > Audio, so a take also hears the speaker. The waveform shows the loop in orange and the take in teal, live while recording; STATUS shows the mic level."
+        "text": "The microphone keeps sound only while you hold. A take lands where the playhead was, is levelled to the loop's loudness and loops in time; a new take replaces it, and holds under 0.15 s are ignored. On release the Mac renders a new loop from what you hear, the loop and take at the BLEND mix, and every later loop does the same; E3 Variation sets how far it strays. Echo cancellation is off unless set in Menu → Audio, so a take also hears the speaker. The waveform shows the loop in orange and the take in teal, live while recording; STATUS shows the mic level."
       },
       {
         "title": "Touch",

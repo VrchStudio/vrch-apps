@@ -476,7 +476,7 @@
     $('ringView').hidden = false;
     beginGate(1);
     await armAudio();
-    if (!audio) $('ringHint').textContent = 'No audio output. Choose OUT in Device.';
+    if (!audio) $('ringHint').textContent = 'No audio output. Choose OUT in Menu → Audio.';
   }
 
   function beginGate(n) {
@@ -502,7 +502,7 @@
       hold.tol = 6;
       hold.val = clamp(hold.win + (ri(2) ? 1 : -1) * (10 + ri(14)), 0, 100);
       hold.start = 0;
-      hold.ms = 0;
+      setHoldTime(0);
     }
     renderTask();
   }
@@ -531,6 +531,7 @@
   function finish() {
     const secs = Math.round((Date.now() - ringStart) / 1000);
     ringing = false;
+    setHoldTime(0);
     gateIdx = 0;
     silence();
     st.lastWake = { at: Date.now(), secs, attempts };
@@ -539,11 +540,18 @@
     renderSet();
   }
 
+  function setHoldTime(ms) {
+    if (hold.ms === ms) return;
+    hold.ms = ms;
+    const holdProgress = clamp(ms / 6000, 0, 1);
+    void sdk.monitor.set({K2:{holdProgress}, K4:{holdProgress}}).catch(() => {});
+  }
+
   function tickHold(now) {
-    if (now < penaltyUntil) { hold.start = 0; hold.ms = 0; return; }
-    if (!(pressed.has('K2') && pressed.has('K4'))) { hold.start = 0; hold.ms = 0; return; }
+    if (now < penaltyUntil) { hold.start = 0; setHoldTime(0); return; }
+    if (!(pressed.has('K2') && pressed.has('K4'))) { hold.start = 0; setHoldTime(0); return; }
     if (!hold.start) hold.start = now;
-    hold.ms = now - hold.start;
+    setHoldTime(now - hold.start);
     if (Math.abs(hold.val - hold.win) > hold.tol) { fail(); return; }
     if (hold.ms >= 6000) pass();
   }
@@ -562,8 +570,8 @@
     void ensureAudio();
     if (e.type === 'down' || e.type === 'rotate') lastInputAt = Date.now();
     if (e.type === 'rotate') { onRotate(e); return; }
-    if (e.type === 'up') {
-      if (e.control === 'K2' || e.control === 'K4') pressed.delete(e.control);
+    if (e.type === 'up' || e.type === 'cancel') {
+      if (pressed.delete(e.control)) { hold.start = 0; setHoldTime(0); updateMonitor(); }
       return;
     }
     if (e.type !== 'down') return;

@@ -2,6 +2,7 @@
 
 ## 1.9.0
 
+- The VibeCtrl Bar shows the K3 hold for the acid bass layer.
 - K1 starts the groove and K2 cycles the sparkle rate.
 
 ## 1.8.1

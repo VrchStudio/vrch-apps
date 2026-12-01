@@ -80,8 +80,8 @@
             "action": "Play a steady breath while touched."
           },
           {
-            "control": "Device",
-            "action": "Open Device for Guide, audio routing and Exit."
+            "control": "Menu",
+            "action": "Open the menu for Guide, audio routing and Exit."
           }
         ]
       },

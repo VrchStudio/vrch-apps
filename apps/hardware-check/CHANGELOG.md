@@ -2,6 +2,7 @@
 
 ## 1.7.0
 
+- The VibeCtrl Bar shows K4 calibration progress on the IMU screen.
 - Test all four keys and their pressure. K1 starts the current audio, camera or motion test, or refreshes System.
 
 ## 1.6.8

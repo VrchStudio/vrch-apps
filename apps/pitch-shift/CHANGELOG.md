@@ -2,6 +2,7 @@
 
 ## 1.2.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 starts or retries audio. The other keys keep their performance controls.
 
 ## 1.1.7

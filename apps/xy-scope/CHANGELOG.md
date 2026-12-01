@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 holds or freezes, K2 switches input and synth, and K4 changes the synth page.
 
 ## 0.1.0

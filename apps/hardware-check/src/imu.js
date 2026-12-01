@@ -1,4 +1,5 @@
 'use strict';
+const IMU_CALIBRATION_HOLD_MS = 650;
 function createImuTest(onChange=()=>{}) {
   const get=id=>document.getElementById(id),colors=['#ff8297','#7bd4ad','#88b6ef'];
   const model=createImuWireframe(get('imuModel')),held=new Set(),rates=[10,25,50];
@@ -139,7 +140,7 @@ function createImuTest(onChange=()=>{}) {
       held.add(event.control);
       if(event.control==='K1')toggle();
       if(event.control==='K3'){state.targetHz=rates[(rates.indexOf(state.targetHz)+1)%rates.length];cadenceAfter=lastTime;get('imuCadence').textContent='';if(state.state==='live')schedule(0);}
-      if(event.control==='K4'){longPress=false;holdTimer=setTimeout(()=>{if(held.has('K4')){longPress=true;calibrate();}},650);}
+      if(event.control==='K4'){longPress=false;holdTimer=setTimeout(()=>{if(held.has('K4')){longPress=true;calibrate();}},IMU_CALIBRATION_HOLD_MS);}
       changed();return true;
     },
     monitor(){

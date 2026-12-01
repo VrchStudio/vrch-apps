@@ -2,6 +2,7 @@
 
 ## 1.2.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 clears latched chord modifiers.
 
 ## 1.1.1

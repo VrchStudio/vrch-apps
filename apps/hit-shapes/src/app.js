@@ -557,6 +557,7 @@ if (isOutput) {
     // A share link opens as a still picture of its rhythm; sound waits for K1.
     applyShare(VrchApp.context?.share);
     shareSoon();
+    VrchApp.monitor.hold?.({E1:HOLD_MS,E2:HOLD_MS,E3:HOLD_MS,E4:HOLD_MS,K4:HOLD_MS})?.catch(() => {});
     ready = true; layout(); invalidate();
     requestAnimationFrame(frame);
     // Warm the engine up so the first hit or Start has no setup delay. Before the visitor acts a browser may refuse

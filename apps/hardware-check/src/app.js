@@ -93,10 +93,15 @@ function renderControls(now) {
     }
   }
 }
-let monitorBusy = false;
+let monitorBusy = false, calibrationHold = false;
 function renderMonitor() {
   if (!check.ready || !monitorDirty || monitorBusy || disposed) return;
   monitorDirty = false; monitorBusy = true;
+  const canCalibrate = activeTab === 'imu' && !systemTest.isOpen() && check.mode === 'device';
+  if (canCalibrate !== calibrationHold) {
+    calibrationHold = canCalibrate;
+    VrchApp.monitor.hold?.({K4:canCalibrate ? IMU_CALIBRATION_HOLD_MS : 0})?.catch(recordError);
+  }
   const values = systemTest.isOpen()?systemTest.monitor():activeTab==='camera'?cameraTest.monitor():activeTab==='imu'?imuTest.monitor():Object.fromEntries(controlIds.map(id => [id, {label:id,value:readings[id].pressure!==null?Math.round(readings[id].pressure*100)+'%':String(id[0] === 'E' ? readings[id].value : readings[id].presses),pressed:readings[id].pressed}]));
   if (activeTab === 'audio' && !systemTest.isOpen()) {
     for (const [key, label] of Object.entries({K1:'Music', K2:'Record', K3:'Replay', K4:''})) {

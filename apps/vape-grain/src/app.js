@@ -259,7 +259,7 @@
       const code = error.code || error.name;
       notice(
         code === 'permission_required' ? 'Allow audio input in Device Access, then Retry.'
-          : code === 'audio_device_unavailable' ? 'Choose an available IN and OUT in Device, then Retry.'
+          : code === 'audio_device_unavailable' ? 'Choose an available IN and OUT in Menu → Audio, then Retry.'
             : code === 'unsupported_environment' ? 'Audio is unavailable in this preview. Launch on the device.'
               : 'Audio did not start. Choose Retry.',
         true

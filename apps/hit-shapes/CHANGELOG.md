@@ -2,6 +2,7 @@
 
 ## 0.7.0
 
+- The VibeCtrl Bar shows progress for the four encoder holds and K4.
 - K1 starts and stops the sequence. K2 switches recording on and off.
 
 ## 0.6.0

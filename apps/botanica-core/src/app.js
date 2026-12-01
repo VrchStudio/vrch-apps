@@ -176,7 +176,7 @@
       phase = 'error'; dirty = true;
       const code = error.code || error.name;
       if (code !== 'unsupported_environment') scheduleRetry();
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Device, then tap the garden.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Menu → Audio, then tap the garden.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.' : 'Tap the garden to start audio.', true);
     }
   }

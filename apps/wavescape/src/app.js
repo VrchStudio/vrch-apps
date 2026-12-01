@@ -337,7 +337,7 @@
       phase = 'error';
       render();
       const code = error.code || error.name;
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Device, then tap START.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Menu → Audio, then tap START.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.'
           : code === 'interaction_required' ? 'Tap START to begin audio.'
             : 'Audio did not start. Tap START to retry.', true);

@@ -24,7 +24,7 @@
    {"control":"Echo","action":"Throw an echo. Drag left/right for beat time; up/down sets feedback."},
    {"control":"Chop","action":"Cut the live sound rhythmically. Drag left/right for rate; up/down sets gate width."}
   ]},
-  {"title":"Beat and audio","text":"Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Device. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."},
+  {"title":"Beat and audio","text":"Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."},
   {"title":"Saved settings","text":"Tempo, Energy, Color, Mix, Auto and FX state save automatically. Preview/device data are separate. Pads and Fill are momentary and never saved. Previous sound settings remain in App data. Changing audio routes reopens audio and clears held gestures. Reload restarts processing; Exit releases audio."}
  ]}
 }

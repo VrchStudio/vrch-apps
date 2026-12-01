@@ -2,6 +2,7 @@
 
 ## 1.1.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 starts and stops the beat. K2 changes swing.
 
 ## 1.0.3

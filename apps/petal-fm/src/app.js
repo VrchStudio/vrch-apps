@@ -260,7 +260,7 @@
       if (token !== epoch) return;
       phase = 'error'; render();
       const code = error.code || error.name;
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Device, then tap the display.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Menu → Audio, then tap the display.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.'
           : 'Tap the display to start audio.', true);
     }

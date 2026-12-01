@@ -2,6 +2,7 @@
 
 ## 2.3.0
 
+- The guide and audio instructions now use the same Menu name as the controls.
 - K1 toggles Grow and K4 changes between major and minor.
 
 ## 2.2.3
