@@ -137,7 +137,8 @@ class ShaderEditorSource(unittest.TestCase):
     def test_contents(self):
         files = names(self.source)
         manifest = json.loads((self.source / 'app.json').read_text())
-        self.assertEqual(set(manifest['capabilities']), {'audio_input', 'video_input', 'websocket', 'visual_library'})
+        self.assertEqual(set(manifest['capabilities']), {'controls', 'audio_input', 'video_input', 'websocket', 'visual_library'})
+        self.assertIs(manifest['capabilities']['controls'], True)
         self.assertEqual(manifest['capabilities']['visual_library'], 'readwrite')
         self.assertEqual(len(manifest['capabilities']['websocket']), 16)
         for absent in ('scripts/vrch_pages_gateway_auth_utils.js', 'scripts/vrch_pages_scene_settings_bridge.js',
