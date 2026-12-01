@@ -4364,7 +4364,7 @@
     },
     "db065989-bdb9-4c22-8c80-a15f92c65154": {
       "slug": "botanica-core",
-      "latest": "2.2.3",
+      "latest": "2.3.0",
       "versions": {
         "2.1.0": {
           "version": "2.1.0",
@@ -4460,6 +4460,25 @@
             "updateApi": 1
           },
           "notes": "- Turning a knob, restoring a value or changing the specimen with K2 now shows the new value once, at the top of the screen, instead of also over the garden."
+        },
+        "2.3.0": {
+          "version": "2.3.0",
+          "name": "Botanica Core",
+          "tag": "botanica-core-v2.3.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/botanica-core-v2.3.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/botanica-core-v2.3.0/botanica-core-2.3.0.vrchapp",
+          "size": 211001,
+          "sha256": "b92662fad029883604fd762a14a2bd3c8f33027c74f9a670d065ee55563692b3",
+          "packageDigest": "b92662fad029883604fd762a14a2bd3c8f33027c74f9a670d065ee55563692b3",
+          "revision": "16273a8191564bdb4add5a0a71210019c60559021fe3083cb902c9be096c47d3",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 toggles Grow and K4 changes between major and minor."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+Qm90YW5pY2EgQ29yZTwvdGl0bGU+CiAgPHBhdGggZD0iTTMyIDZjNiA4IDYgMTYgMCAyNC02LTgtNi0xNiAwLTI0WiIgc3Ryb2tlPSIjZThlOGUzIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMzIgMzBjOC02IDE2LTYgMjQgMC04IDYtMTYgNi0yNCAwWm0wIDBjLTgtNi0xNi02LTI0IDAgOCA2IDE2IDYgMjQgMFoiIHN0cm9rZT0iI2U4ZThlMyIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTMyIDM0djIyTTIyIDU4bDQtMTAgNiA4IDYtOCA0IDEwIiBzdHJva2U9IiNhYWE5YTUiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPHBhdGggZD0iTTEwIDE0aDVtNCAwaDNNNDQgNTBoNG00IDBoM000NiAxMmwzIDNtNCA0bDIgMiIgc3Ryb2tlPSIjZmYxNDkzIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMwIiByPSIzLjUiIGZpbGw9IiNmZjE0OTMiIHN0cm9rZT0ibm9uZSIvPgo8L3N2Zz4K",
@@ -4470,7 +4489,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K4 · Press",
+                "control": "K1 · Press",
                 "action": "Start or stop the self-playing garden."
               },
               {
@@ -4503,8 +4522,12 @@
                 "action": "Next page: BLOOM, GLITCH, LAYERS, AIR, FORM, HARMONY."
               },
               {
-                "control": "K4 · Press",
+                "control": "K1 · Press",
                 "action": "GROW: auto-play on or off."
+              },
+              {
+                "control": "K4 · Press",
+                "action": "Switch between major and minor."
               },
               {
                 "control": "Crystal pad · Hold",
