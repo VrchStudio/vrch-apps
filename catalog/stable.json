@@ -5084,7 +5084,7 @@
     },
     "7456c5e9-8856-4134-90a5-c036a8d8b199": {
       "slug": "attractor",
-      "latest": "0.8.1",
+      "latest": "0.9.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -5313,6 +5313,25 @@
             "updateApi": 1
           },
           "notes": "- Output in Figures has three choices, Whole, Three and Mirror, in one row. Close is gone; an output that was set to it shows the whole figure."
+        },
+        "0.9.0": {
+          "version": "0.9.0",
+          "name": "Attractor",
+          "tag": "attractor-v0.9.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/attractor-v0.9.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/attractor-v0.9.0/attractor-0.9.0.vrchapp",
+          "size": 6312922,
+          "sha256": "d77d642a6cac11f5a208f66318af539d6c047554ccb469fb13acd4a1f8a12b16",
+          "packageDigest": "d77d642a6cac11f5a208f66318af539d6c047554ccb469fb13acd4a1f8a12b16",
+          "revision": "704407bf1eabffb0ec721ae34f5dea3f7f998e0aa384c5c2506e9a093271e037",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 operates the speaker button to play, mute or unmute music."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+RmlndXJlIHRyYWNlZCBieSBhIGZvcm11bGE8L3RpdGxlPgogIDxwYXRoIGQ9Ik0zMyA4QzE3IDggNyAyMSA4IDM2YzEgMTIgMTEgMjAgMjEgMTYgOC0zIDYtMTIgMy0yMCIgc3Ryb2tlPSIjZThlOGUzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMyA4YzEzIDAgMjMgMTAgMjMgMjQgMCA5LTMgMTctOCAyNC0zLTktOC0xNy0xNi0yNCIgc3Ryb2tlPSIjYWFhOWE1IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMiAzMmMtNC02LTExLTctMTQtM3MwIDExIDYgMTEgOS01IDgtOCIgc3Ryb2tlPSIjZmYxNDkzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgo8L3N2Zz4K",
@@ -5361,7 +5380,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Open Menu for Guide, audio, Reload or Exit."
+                "action": "Play music, mute it or unmute it using the speaker control."
               },
               {
                 "control": "K2 · Press",
