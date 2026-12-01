@@ -620,7 +620,7 @@
     },
     "cefa2063-8345-40c0-92b5-8f23ac73872c": {
       "slug": "drum-808",
-      "latest": "1.0.3",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -697,6 +697,25 @@
             "updateApi": 1
           },
           "notes": "- Show Stopped instead of an audio error when the App opens before you press anything.\n- Share links now open with the same pattern, tempo and swing."
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "name": "Drum 808",
+          "tag": "drum-808-v1.1.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/drum-808-v1.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/drum-808-v1.1.0/drum-808-1.1.0.vrchapp",
+          "size": 43638,
+          "sha256": "2382707abf43b12ce640666def0d61dbe6cf9c27e09f676f7caf1a1c0341cc91",
+          "packageDigest": "2382707abf43b12ce640666def0d61dbe6cf9c27e09f676f7caf1a1c0341cc91",
+          "revision": "dbe59f7f2357544b741c65cef82c0c7edf7eb9a63293ac5737a857b2d208f490",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts and stops the beat. K2 changes swing."
         }
       },
       "guide": {
@@ -706,7 +725,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Start the preset beat; press again to stop."
               },
               {
@@ -756,11 +775,11 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Open Menu for Guide, audio, Reload or Exit."
+                "action": "Start or stop the sequence."
               },
               {
                 "control": "K2 · Press",
-                "action": "Start or stop."
+                "action": "Cycle the swing amount."
               },
               {
                 "control": "K3 · Press",
@@ -797,13 +816,13 @@
               },
               {
                 "control": "Start, Hit, Pattern · Tap",
-                "action": "Same as K2, K3 and K4."
+                "action": "Same as K1, K3 and K4."
               }
             ]
           },
           {
             "title": "Audio",
-            "text": "Mono output peaking near −7 dBFS. Steps keep sample-accurate time on the audio thread. Route sound and set its level in Menu. In Preview, enable Listen to preview first."
+            "text": "Mono output peaking near −7 dBFS. Steps keep sample-accurate time on the audio thread. Route sound and set its level in Menu → Audio. In Preview, enable Listen to preview first."
           },
           {
             "title": "Saved settings",
