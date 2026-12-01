@@ -3658,7 +3658,7 @@
     },
     "eff41831-449d-4e58-93ec-88aa610fb2c6": {
       "slug": "gm-studio",
-      "latest": "2.0.3",
+      "latest": "2.1.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -3735,6 +3735,25 @@
             "updateApi": 1
           },
           "notes": "- Use English controls, status messages and help throughout the App.\n- Preserve existing sounds, projects and saved settings."
+        },
+        "2.1.0": {
+          "version": "2.1.0",
+          "name": "GM Studio",
+          "tag": "gm-studio-v2.1.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/gm-studio-v2.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/gm-studio-v2.1.0/gm-studio-2.1.0.vrchapp",
+          "size": 3264573,
+          "sha256": "2d48d6d89c7b83296023c236155885743ea9ed23c1473c8264bee35bde3de891",
+          "packageDigest": "2d48d6d89c7b83296023c236155885743ea9ed23c1473c8264bee35bde3de891",
+          "revision": "a99a1b24d04236ce0c52afa2288adad824b3c961d312a9e78dd20b0d6957787c",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 controls playback and K2 switches looping on and off."
         }
       },
       "guide": {
@@ -3819,8 +3838,12 @@
                 "action": "Length of new notes: 3, 6, 12 or 24 ticks."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Play or stop."
+              },
+              {
+                "control": "K2 · Press",
+                "action": "Turn looping on or off."
               },
               {
                 "control": "K4 · Press",
