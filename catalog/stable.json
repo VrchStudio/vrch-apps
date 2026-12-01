@@ -3,7 +3,7 @@
   "apps": {
     "f8f1c78b-6c03-4ed8-9d65-8237803d09e9": {
       "slug": "hardware-check",
-      "latest": "1.6.8",
+      "latest": "1.7.0",
       "versions": {
         "1.6.1": {
           "version": "1.6.1",
@@ -156,6 +156,25 @@
             "updateApi": 1
           },
           "notes": "- Keep routine tracking messages out of the browser console's errors."
+        },
+        "1.7.0": {
+          "version": "1.7.0",
+          "name": "Hardware Check",
+          "tag": "hardware-check-v1.7.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/hardware-check-v1.7.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/hardware-check-v1.7.0/hardware-check-1.7.0.vrchapp",
+          "size": 27718277,
+          "sha256": "560629df89dd24f6cdd732574eaf4707123adc2654e65a39b115b20ab4a7ae3f",
+          "packageDigest": "560629df89dd24f6cdd732574eaf4707123adc2654e65a39b115b20ab4a7ae3f",
+          "revision": "12055227c84f51346a6c02a06c57badbbb5e06c3e44e0fcaa1ad890167c8cda5",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The VibeCtrl Bar shows K4 calibration progress on the IMU screen.\n- Test all four keys and their pressure. K1 starts the current audio, camera or motion test, or refreshes System."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPkhhcmR3YXJlIENoZWNrPC90aXRsZT4KICA8cGF0aCBkPSJNMTAgMnY1bTYtNXY1bTYtNXY1TTEwIDI1djVtNi01djVtNi01djVNMiAxMGg1bS01IDZoNW0tNSA2aDVtMTgtMTJoNW0tNSA2aDVtLTUgNmg1IiBzdHJva2U9IiNhYWE5YTUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjciIHk9IjciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjEiIHN0cm9rZT0iI2YwZWVlOCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0ibTExIDE2IDQgNCA3LTgiIHN0cm9rZT0iI2ZmMTQ5MyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0ic3F1YXJlIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+Cjwvc3ZnPgo=",
@@ -183,10 +202,6 @@
             "title": "Common controls",
             "controls": [
               {
-                "control": "K1 · Press",
-                "action": "Open Menu and this guide."
-              },
-              {
                 "control": "Tabs · Tap",
                 "action": "Choose a test."
               },
@@ -204,12 +219,12 @@
                 "action": "Check counts and direction."
               },
               {
-                "control": "E1–E4 / K2–K4 · Press",
+                "control": "E1–E4 / K1–K4 · Press",
                 "action": "Check press and release feedback."
               },
               {
                 "control": "Pressure keys · Press slowly",
-                "action": "Watch 0–100% and release back to zero. K1 still opens Menu; use Console Monitor for its full travel."
+                "action": "Watch 0–100% and release back to zero."
               }
             ]
           },
@@ -217,15 +232,15 @@
             "title": "Audio",
             "controls": [
               {
-                "control": "Record / Stop",
+                "control": "K2 · Record / Stop",
                 "action": "Capture up to 30 seconds, preserving both input channels."
               },
               {
-                "control": "Play recording / Stop playback",
+                "control": "K3 · Play recording / Stop playback",
                 "action": "Replay both channels through the selected output at the original level."
               },
               {
-                "control": "Play / Stop music",
+                "control": "K1 · Play / Stop music",
                 "action": "Test sound output."
               }
             ]
@@ -259,7 +274,7 @@
                 "action": "Choose one or two hands; one is faster."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Stop or start the camera."
               },
               {
@@ -285,7 +300,7 @@
                 "action": "Adjust acceleration-curve sensitivity."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Stop or start detection."
               },
               {
@@ -304,11 +319,11 @@
           },
           {
             "title": "System",
-            "text": "Tap the info icon beside Reset test. E2 chooses Device, Running or Battery; E1 scrolls; K2 refreshes."
+            "text": "Tap the info icon beside Reset test. E2 chooses Device, Running or Battery; E1 scrolls; K1 refreshes."
           },
           {
             "title": "Audio settings",
-            "text": "Choose audio ports and levels in Menu."
+            "text": "Choose audio ports and levels in Menu → Audio."
           },
           {
             "title": "Recording",
