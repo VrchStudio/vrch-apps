@@ -6087,7 +6087,7 @@
     },
     "f2802ccb-7ba2-4397-86ba-7737f4c71eee": {
       "slug": "note-deck",
-      "latest": "0.2.0",
+      "latest": "0.3.0",
       "versions": {
         "0.2.0": {
           "version": "0.2.0",
@@ -6107,6 +6107,25 @@
             "updateApi": 1
           },
           "notes": "Audition melodies and drums with Local sound in Playground, or choose a browser MIDI output."
+        },
+        "0.3.0": {
+          "version": "0.3.0",
+          "name": "Note Deck",
+          "tag": "note-deck-v0.3.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/note-deck-v0.3.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/note-deck-v0.3.0/note-deck-0.3.0.vrchapp",
+          "size": 24617,
+          "sha256": "e3254023eaea5014a9787282399655d940ba094524375e79830cc1605da0b339",
+          "packageDigest": "e3254023eaea5014a9787282399655d940ba094524375e79830cc1605da0b339",
+          "revision": "bee56fb1055f2a6bf8462c262cbd0d68461127a73ee74708cc2830e8c901d63b",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 sends Start/Stop on CC100 and K2 swaps the two macro banks."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0iI2U5ZTZlOCI+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjE1IiBoZWlnaHQ9IjE1IiByeD0iMyIvPjxyZWN0IHg9IjI1IiB5PSI2IiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIzIi8+PHJlY3QgeD0iNiIgeT0iMjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48cmVjdCB4PSI0NCIgeT0iMjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48cmVjdCB4PSIyNSIgeT0iNDQiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48cmVjdCB4PSI0NCIgeT0iNDQiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48L2c+PGcgZmlsbD0iI2ZmMTQ5MyI+PHJlY3QgeD0iNDQiIHk9IjYiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48cmVjdCB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxNSIgcng9IjMiLz48cmVjdCB4PSI2IiB5PSI0NCIgd2lkdGg9IjE1IiBoZWlnaHQ9IjE1IiByeD0iMyIvPjwvZz48L3N2Zz4K",
@@ -6138,12 +6157,12 @@
                 "action": "Turn the four encoders. Tap Macros 1–4 or Macros 5–8 to switch groups (CC20–27). Bind each encoder to its target in Note."
               },
               {
-                "control": "K2 / K3 / K4",
+                "control": "K1 / K3 / K4",
                 "action": "Map Start / Stop, Capture and Undo in Note to CC100, CC101 and CC102. Press sends 127, release sends 0. The encoders and performance keys also work in Root & scale."
               },
               {
-                "control": "K1 · Menu",
-                "action": "Open the system menu."
+                "control": "K2 · Press",
+                "action": "Switch between macros 1–4 and 5–8."
               }
             ]
           }
