@@ -5507,7 +5507,7 @@
     },
     "519caba2-df87-4150-8503-bd394e6098d5": {
       "slug": "chladni",
-      "latest": "0.3.1",
+      "latest": "0.4.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -5603,6 +5603,25 @@
             "updateApi": 1
           },
           "notes": "- The device keeps its full amount of sand at the frame rates it runs at."
+        },
+        "0.4.0": {
+          "version": "0.4.0",
+          "name": "Chladni",
+          "tag": "chladni-v0.4.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/chladni-v0.4.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/chladni-v0.4.0/chladni-0.4.0.vrchapp",
+          "size": 76135,
+          "sha256": "10d1ba2f9c2d6c9ddf773158104f61e73efcad11cb242084e4afe74b4fd84266",
+          "packageDigest": "10d1ba2f9c2d6c9ddf773158104f61e73efcad11cb242084e4afe74b4fd84266",
+          "revision": "942e6d003cef4be228563845452c4ae01387fe0d4b4e47f10cf32c8dae9d56f6",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 switches sound on or off. K2 switches input listening on or off."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+U2FuZCBmaWd1cmUgb24gYSBzcXVhcmUgcGxhdGU8L3RpdGxlPgogIDxyZWN0IHg9IjciIHk9IjciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgcng9IjYiIHN0cm9rZT0iI2U4ZThlMyIgc3Ryb2tlLXdpZHRoPSIzLjUiLz4KICA8cGF0aCBkPSJNNyAyNGM5IDAgMTctOCAxNy0xN001NyAyNGMtOSAwLTE3LTgtMTctMTdNNyA0MGM5IDAgMTcgOCAxNyAxN001NyA0MGMtOSAwLTE3IDgtMTcgMTciIHN0cm9rZT0iI2FhYTlhNSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTMyIDIwYzUgNiA3IDggMTIgMTItNSA0LTcgNi0xMiAxMi01LTYtNy04LTEyLTEyIDUtNCA3LTYgMTItMTJ6IiBzdHJva2U9IiNmZjE0OTMiIHN0cm9rZS13aWR0aD0iMy41Ii8+Cjwvc3ZnPgo=",
@@ -5621,7 +5640,7 @@
                 "action": "Scatter the sand and watch it gather again."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Hear the note that draws the figure."
               }
             ]
@@ -5663,11 +5682,11 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Open Menu for Guide, audio, Reload or Exit."
+                "action": "Turn the generated tone on or off."
               },
               {
                 "control": "K2 · Press",
-                "action": "Sound, then Listen, then off."
+                "action": "Listen to the input or stop listening. Starting either mode turns the other off."
               },
               {
                 "control": "K3 · Press",
@@ -5698,15 +5717,15 @@
           },
           {
             "title": "How it works",
-            "text": "The plate is always humming and the sand is always moving; K2 only decides whether you hear it. Sand jumps about wherever the plate shakes and comes to rest on the lines where it stands still. n and m choose the figure, and the pitch rises with them. The figures come from tidy formulas chosen for their looks."
+            "text": "The plate is always humming and the sand is always moving; K1 decides whether you hear it. Sand jumps about wherever the plate shakes and comes to rest on the lines where it stands still. n and m choose the figure, and the pitch rises with them. The figures come from tidy formulas chosen for their looks."
           },
           {
             "title": "Audio",
-            "text": "The App opens silent. K2 starts the note: sine waves with a few overtones, like a bowed plate; with a mode kept there are two notes. Changes of note and loudness glide, and nothing is louder than half of full level."
+            "text": "The App opens silent. K1 starts the note: sine waves with a few overtones, like a bowed plate; with a mode kept there are two notes. Changes of note and loudness glide, and nothing is louder than half of full level."
           },
           {
             "title": "Listen",
-            "text": "K2 pressed again after Sound is Listen: the App falls silent, opens the microphone or line in, and the plate takes the mode whose note is nearest the one it hears. Sing or play one long note and the figure stands; slide, and the sand flows from figure to figure. What is heard is used for nothing else and is not kept. The input is asked for only once K2 has rested on Listen for a moment, and is given back when you leave it."
+            "text": "K2 switches on Listen: the App falls silent, opens the microphone or line in, and the plate takes the mode whose note is nearest the one it hears. Sing or play one long note and the figure stands; slide, and the sand flows from figure to figure. What is heard is used for nothing else and is not kept. The input is asked for only once K2 has rested on Listen for a moment, and is given back when you leave it."
           },
           {
             "title": "Large output",
