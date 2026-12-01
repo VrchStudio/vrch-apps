@@ -2809,7 +2809,7 @@
     },
     "5b1752ad-ea1d-45cb-9ba1-9ad1dd89783f": {
       "slug": "disco-ball",
-      "latest": "1.8.1",
+      "latest": "1.9.0",
       "versions": {
         "1.7.0": {
           "version": "1.7.0",
@@ -2886,6 +2886,25 @@
             "updateApi": 1
           },
           "notes": "- Show Stopped instead of an audio error when the App opens before you press anything."
+        },
+        "1.9.0": {
+          "version": "1.9.0",
+          "name": "Disco Ball",
+          "tag": "disco-ball-v1.9.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/disco-ball-v1.9.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/disco-ball-v1.9.0/disco-ball-1.9.0.vrchapp",
+          "size": 53285,
+          "sha256": "85bde0bce7fa90247de4ae3f4fc527ef96fd12c264cb21d8e60eb03a54fed3c9",
+          "packageDigest": "85bde0bce7fa90247de4ae3f4fc527ef96fd12c264cb21d8e60eb03a54fed3c9",
+          "revision": "f0037d2ea807d3b9bef02d969b5e99463cee4660b03d469cd14f72bbafef4bf2",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The VibeCtrl Bar shows the K3 hold for the acid bass layer.\n- K1 starts the groove and K2 cycles the sparkle rate."
         }
       },
       "guide": {
@@ -2895,7 +2914,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Start the sparkle groove; press again to stop."
               },
               {
@@ -2945,11 +2964,11 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Open Menu for Guide, audio, Reload or Exit."
+                "action": "Start or stop the groove."
               },
               {
                 "control": "K2 · Press",
-                "action": "Start or stop."
+                "action": "Cycle the sparkle rate."
               },
               {
                 "control": "K3 · Press",
