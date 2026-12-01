@@ -1555,7 +1555,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.2.1",
+      "latest": "0.3.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1689,6 +1689,25 @@
             "updateApi": 1
           },
           "notes": "- Show the camera picture sharp on a large output or second screen: it now arrives at the camera's own size instead of a small, blurry copy."
+        },
+        "0.3.0": {
+          "version": "0.3.0",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.3.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.3.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.3.0/palmnotes-duo-0.3.0.vrchapp",
+          "size": 16741493,
+          "sha256": "17d54f3f5605eb54141654a91e015cc7d1458c90116237fbd323ee96ee1b9fd2",
+          "packageDigest": "17d54f3f5605eb54141654a91e015cc7d1458c90116237fbd323ee96ee1b9fd2",
+          "revision": "5c6b3174c3619ac6747da98dcd9a2fd6f20db08066dd2861f393a7706784470c",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 starts camera play and K2 selects the next voice."
         }
       },
       "guide": {
@@ -1698,7 +1717,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Start or stop the camera and sound."
               },
               {
@@ -1716,11 +1735,11 @@
             "controls": [
               {
                 "control": "K1 · Press",
-                "action": "Open Menu and Guide."
+                "action": "Start or stop camera play."
               },
               {
                 "control": "K2 · Press",
-                "action": "Start or stop."
+                "action": "Select the next voice."
               },
               {
                 "control": "E1 · Turn",
