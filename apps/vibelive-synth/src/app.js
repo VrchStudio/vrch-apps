@@ -49,7 +49,7 @@
   const S = {
     keywords: [], weights: {}, variation: 0.5, seed: 0, shuffle: false,
     generating: false, genProgress: 0, swapPending: false, lastGenMs: 0,
-    llmEnabled: true, macSeen: 0, sel: 0, muted: false, ideaBusy: 0, presetIdx: 0, blend: 0.5,
+    llmEnabled: true, macSeen: -Infinity, sel: 0, muted: false, ideaBusy: 0, presetIdx: 0, blend: 0.5,
   };
   const lastOn = {};             // keyword -> weight before it was muted
   const touched = {};            // control key -> time of the last local edit
@@ -93,6 +93,7 @@
     opening = true;
     try {
       const h = await VrchApp.websocket.open({channel: CHANNEL, format: 'json'});
+      S.macSeen = -Infinity;
       chan = h;
       h.onMessage(onMessage);
       h.onError(() => { if (chan === h) chan = null; setTimeout(openLink, 2000); });

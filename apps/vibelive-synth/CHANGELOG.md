@@ -3,6 +3,7 @@
 ## 0.4.0
 
 - K1 switches loop shuffle on and off.
+- Sending a vibe waits until the Mac is online.
 
 ## 0.3.2
 

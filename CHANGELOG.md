@@ -42,6 +42,8 @@
 
 ### Fixed
 
+- VibeLive Synth reports an offline Mac when sending a vibe at startup.
+
 - Visual picker cards use neutral gray for the current selection.
 
 - Attractor: a figure no longer thins out to a few dots while it performs, and a large output shows the same figure as the device.
