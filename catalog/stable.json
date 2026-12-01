@@ -1011,7 +1011,7 @@
     },
     "47178724-d446-4b53-b30b-77e9f7e7624a": {
       "slug": "flux-fx",
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1050,6 +1050,25 @@
             "updateApi": 1
           },
           "notes": "- Add a VRCH-style vector effects icon for Launcher, My Apps and Guide.\n- Fix device audio initialization while preserving saved deck settings."
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "name": "Flux FX",
+          "tag": "flux-fx-v1.1.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/flux-fx-v1.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/flux-fx-v1.1.0/flux-fx-1.1.0.vrchapp",
+          "size": 1567651,
+          "sha256": "debd8485da02fe2f0ba33d6daf2cb32af90ae9677e923c792c0986a685ec1df0",
+          "packageDigest": "debd8485da02fe2f0ba33d6daf2cb32af90ae9677e923c792c0986a685ec1df0",
+          "revision": "4e7d20c54f643a4ee8c3e881c4b642b1049bea8f6312a5572638b961b429eb57",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. K2 switches between effects and dry audio."
         }
       },
       "guide": {
@@ -1097,7 +1116,7 @@
               },
               {
                 "control": "K2 · Press",
-                "action": "Toggle FX / dry bypass. Start or retry if audio is stopped."
+                "action": "Toggle FX / dry bypass."
               },
               {
                 "control": "K4 · Hold",
@@ -1105,7 +1124,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "System Menu, routing/gains, Guide, Reload and Exit."
+                "action": "Start audio or retry after an error."
               }
             ]
           },
@@ -1132,7 +1151,7 @@
           },
           {
             "title": "Beat and audio",
-            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. K1 Menu owns routing and App gains. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
+            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
           },
           {
             "title": "Saved settings",
