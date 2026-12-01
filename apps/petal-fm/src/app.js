@@ -161,6 +161,7 @@
   let soundingKey = -1;
   const heldTypes = new Set(), heldExts = new Set();
   const latchTypes = new Set(), latchExts = new Set();
+  function clearModifiers() { latchTypes.clear(); latchExts.clear(); renderKeys(); }
   const meter = { peak: 0, levels: [0, 0, 0, 0, 0, 0], voices: 0 };
 
   /** the patch actually played: the preset with this session's edits */
@@ -259,7 +260,7 @@
       if (token !== epoch) return;
       phase = 'error'; render();
       const code = error.code || error.name;
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in the K1 Menu, then tap the display.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Menu → Audio, then tap the display.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.'
           : 'Tap the display to start audio.', true);
     }
@@ -366,6 +367,7 @@
       PAGES[state.page].keys.forEach((key, i) => {
         values['E' + (i + 1)] = { label: PARAMS[key].label, value: PARAMS[key].fmt(getValue(key)) };
       });
+      values.K1 = { label: 'Clear' };
       values.K2 = { label: 'Voice', value: PRESETS[state.preset].name };
       values.K3 = { label: 'Page', value: PAGES[state.page].title };
       values.K4 = { label: 'Hold', pressed: hold };
@@ -477,7 +479,8 @@
       return;
     }
     if (e.type !== 'down') return;
-    if (e.control === 'K2') selectPreset(state.preset + 1);
+    if (e.control === 'K1') clearModifiers();
+    else if (e.control === 'K2') selectPreset(state.preset + 1);
     else if (e.control === 'K3') setPage(state.page + 1);
     else if (e.control === 'K4') setHold(!hold);
   }
@@ -527,7 +530,7 @@
     for (const b of document.querySelectorAll('.mode')) b.addEventListener('click', () => setValue('mode', Number(b.dataset.m)));
     $('hold').addEventListener('click', () => setHold(!hold));
     $('keymode').addEventListener('click', () => { state.keyMode = !state.keyMode; render(); save(); });
-    $('clear').addEventListener('click', () => { latchTypes.clear(); latchExts.clear(); renderKeys(); });
+    $('clear').addEventListener('click', clearModifiers);
     // TAP: the average of the last few taps sets the BPM
     const taps = [];
     $('tap').addEventListener('pointerdown', () => {

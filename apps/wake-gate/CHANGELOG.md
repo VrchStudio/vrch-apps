@@ -1,5 +1,10 @@
 # Wake Gate
 
+## 1.1.0
+
+- The VibeCtrl Bar follows the two-key hold in the final gate.
+- K1 arms or disarms the alarm. Unlock challenges keep their original keys.
+
 ## 1.0.4
 
 - Use English controls, status messages and help throughout the App.

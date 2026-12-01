@@ -2,12 +2,13 @@
   "schema_version": 1,
   "id": "db065989-bdb9-4c22-8c80-a15f92c65154",
   "name": "Botanica Core",
-  "version": "2.2.3",
+  "version": "2.3.0",
   "entry": "index.html",
   "roles": [
     "output"
   ],
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -22,7 +23,7 @@
       {
         "title": "Quick start",
         "controls": [
-          { "control": "K4 · Press", "action": "Start or stop the self-playing garden." },
+          { "control": "K1 · Press", "action": "Start or stop the self-playing garden." },
           { "control": "K2 · Press", "action": "Next specimen: a new sound, tempo and chords." },
           { "control": "E1 · Turn", "action": "On GLITCH, turn up stutters, reverses and tape stops." }
         ]
@@ -34,7 +35,8 @@
           { "control": "E1–E4 · Press", "action": "Restore that parameter to the specimen value (KEY: switch major/minor)." },
           { "control": "K2 · Press", "action": "Next specimen." },
           { "control": "K3 · Press", "action": "Next page: BLOOM, GLITCH, LAYERS, AIR, FORM, HARMONY." },
-          { "control": "K4 · Press", "action": "GROW: auto-play on or off." },
+          { "control": "K1 · Press", "action": "GROW: auto-play on or off." },
+          { "control": "K4 · Press", "action": "Switch between major and minor." },
           { "control": "Crystal pad · Hold", "action": "Play that note of the key by hand." },
           { "control": "Parameter · Drag", "action": "Change it." },
           { "control": "KEY · Tap", "action": "Switch major/minor." },

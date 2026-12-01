@@ -43,7 +43,7 @@
   let pushTimer = 0;
   let monitorTimer = 0;
   const meter = { level: 0, voices: 0, tick: -1 };
-  let playing = false;
+  let playing = false, playWhenReady = false;
 
   const track = () => song.tracks[ui.track];
   const trackName = (t) => t.name === '\u9f13\u7ec4' ? 'Drums' : String(t.name).replace(/^\u8f68\u9053 (\d+)$/, 'Track $1');
@@ -111,11 +111,13 @@
       pushSong();
       e.node.port.postMessage({ type: 'params', vol: song.vol });
       renderGate();
-      setStatus('Ready · Tap Play');
+      if (playWhenReady) { playWhenReady = false; transport(true); }
+      else setStatus('Ready · Tap Play');
     } catch (error) {
       try { e.node?.disconnect(); e.outNode?.disconnect(); } catch (_) { /* startup did not finish */ }
       await Promise.allSettled([e.out?.close(), e.ctx?.close()]);
       if (token !== epoch) return;
+      playWhenReady = false;
       phase = 'error';
       const code = error.code || error.name;
       $('gate-msg').textContent = code === 'interaction_required' ? 'Tap Start to enable audio.' : 'Audio unavailable. Tap Retry.';
@@ -124,6 +126,13 @@
       renderGate();
     }
   }
+
+  function toggleTransport() {
+    if (engine) transport(!playing);
+    else { playWhenReady = !playWhenReady; void start(); }
+  }
+
+  function toggleLoop() { song.loop = !song.loop; pushSong(); save(); render(); }
 
   function transport(next) {
     playing = next;
@@ -270,7 +279,8 @@
           E2: { label: 'Tempo', value: String(song.bpm) },
           E3: { label: 'Velocity', value: String(ui.vel) },
           E4: { label: 'Length', value: String(ui.len) + 't' },
-          K2: { label: playing ? 'Stop' : 'Play' },
+          K2: { label: 'Loop', pressed: song.loop },
+          K1: { label: playing ? 'Stop' : 'Play' },
           K3: { label: 'View', value: ui.view === 'arrange' ? 'Arrange' : ui.view === 'roll' ? 'Piano Roll' : 'Sounds' },
           K4: { label: 'Mute', pressed: t.mute }
         });
@@ -379,7 +389,8 @@
       return;
     }
     if (e.type === 'down') {
-      if (e.control === 'K2') { if (!engine) { void start(); return; } transport(!playing); }
+      if (e.control === 'K1') toggleTransport();
+      else if (e.control === 'K2') toggleLoop();
       else if (e.control === 'K3') {
         setView(ui.view === 'arrange' ? 'roll' : ui.view === 'roll' ? 'inst' : 'arrange');
       } else if (e.control === 'K4') { track().mute = !track().mute; pushSong(); save(); render(); }
@@ -450,9 +461,9 @@
       b.addEventListener('click', () => setView(b.dataset.view));
     });
     $('gate-btn').addEventListener('click', () => { void start(); });
-    $('play').addEventListener('click', () => { if (!engine) { void start(); return; } transport(!playing); });
+    $('play').addEventListener('click', toggleTransport);
     $('stop').addEventListener('click', () => { transport(false); seekBar(0); });
-    $('loop').addEventListener('click', () => { song.loop = !song.loop; pushSong(); save(); render(); });
+    $('loop').addEventListener('click', toggleLoop);
 
     sdk.controls.onEvent(handleControl);
     render();

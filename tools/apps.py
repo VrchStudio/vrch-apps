@@ -18,6 +18,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'VrchStudio/vrch-apps'
+STABLE_ASSETS = f'https://raw.githubusercontent.com/{REPOSITORY}/main/catalog/assets/'
+CANDIDATES = 'https://dev-3090.vrch.ai/apps-catalog/candidates/'
 STABLE_VERSION = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z')
 UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z')
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
@@ -100,6 +102,8 @@ def source(app, root=ROOT):
     channels=caps.get('websocket',[])
     if not isinstance(channels,list) or len(channels)>32 or any(not isinstance(c,dict) or type(c.get('channel')) is not int or not 1<=c['channel']<=8 or c.get('format') not in ('json','midi','audio','image') for c in channels):
         raise ValueError('Invalid WebSocket capability.')
+    if 'requires_app_keys' in manifest and (type(manifest['requires_app_keys']) is not int or manifest['requires_app_keys'] != 4):
+        raise ValueError('Unsupported face key requirement.')
     digest=content_revision(records)
     baseline=legacy_baseline(root,app,manifest)
     icon=manifest.get('icon')
@@ -136,7 +140,7 @@ def committed_source(slug, commit, root=ROOT):
     return sorted(records,key=lambda record:record[0].encode('utf-8'))
 
 
-def store_asset(root, data, suffix, limit):
+def store_asset(root, data, suffix, limit, asset_base=STABLE_ASSETS):
     if not 0 < len(data) <= limit:
         raise ValueError('Catalog asset is too large.')
     digest = hashlib.sha256(data).hexdigest()
@@ -144,7 +148,7 @@ def store_asset(root, data, suffix, limit):
     path = root / 'catalog/assets' / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
-    return {'url': f'https://raw.githubusercontent.com/{REPOSITORY}/main/catalog/assets/{name}', 'sha256': digest, 'size': len(data)}
+    return {'url': asset_base + name, 'sha256': digest, 'size': len(data)}
 
 
 def read_presentation(root):
@@ -208,7 +212,8 @@ def release_dates(app, released):
     return released(app['versions'][versions[0]]['sourceCommit']), released(app['versions'][feature]['sourceCommit'])
 
 
-def write_playground_catalog(catalog, root=None, presentation=None, sources=committed_source, released=None):
+def write_playground_catalog(catalog, root=None, presentation=None, sources=committed_source, released=None,
+                             output_root=None, candidate_base=None):
     """Browser Playground catalog: the published release package plus its exact source files.
 
     Browsers fetch the package through a same-origin route to the GitHub Release (one request,
@@ -218,6 +223,8 @@ def write_playground_catalog(catalog, root=None, presentation=None, sources=comm
     reproduces the recorded content revision.
     """
     root = root or ROOT
+    output_root = output_root or root
+    asset_base = candidate_base + 'catalog/assets/' if candidate_base else STABLE_ASSETS
     released = released or (lambda commit: committed_time(commit, root))
     presentation = presentation or read_presentation(root)
     order = {c['id']: i for i, c in enumerate(presentation['categories'])}
@@ -240,14 +247,15 @@ def write_playground_catalog(catalog, root=None, presentation=None, sources=comm
                    'packageDigest': release['sha256'],
                    'base': f'https://raw.githubusercontent.com/{REPOSITORY}/{release["sourceCommit"]}/apps/{app["slug"]}/src/',
                    'files': [{'path': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for name, data in records]}
-        assets = {'files': store_asset(root, json.dumps(listing, ensure_ascii=False, separators=(',', ':')).encode(), 'json', PLAYGROUND_FILES_LIMIT)}
+        assets = {'files': store_asset(output_root, json.dumps(listing, ensure_ascii=False, separators=(',', ':')).encode(), 'json', PLAYGROUND_FILES_LIMIT, asset_base)}
         package = release.get('assetUrl')
-        if not isinstance(package, str) or not package.startswith(f'https://github.com/{REPOSITORY}/releases/download/') or not package.endswith('.vrchapp'):
+        candidate_package = candidate_base and package == candidate_base + f'packages/{app["slug"]}/{app["slug"]}-{release["version"]}.vrchapp'
+        if not candidate_package and (not isinstance(package, str) or not package.startswith(f'https://github.com/{REPOSITORY}/releases/download/') or not package.endswith('.vrchapp')):
             raise ValueError('Published release has no package asset: ' + app['slug'] + ' ' + release['version'])
         assets['package'] = {'url': package, 'size': release['size'], 'sha256': release['sha256']}
         icon = manifest.get('icon')
         if isinstance(icon, str) and icon in files and Path(icon).suffix.lower() in ('.svg', '.png'):
-            assets['icon'] = {**store_asset(root, files[icon], Path(icon).suffix.lower()[1:], 65536),
+            assets['icon'] = {**store_asset(output_root, files[icon], Path(icon).suffix.lower()[1:], 65536, asset_base),
                               'mediaType': 'image/svg+xml' if icon.lower().endswith('.svg') else 'image/png'}
         shots = []
         for relative in meta.get('screenshots', []):
@@ -255,7 +263,7 @@ def write_playground_catalog(catalog, root=None, presentation=None, sources=comm
             if path.is_symlink() or not path.is_file():
                 raise ValueError('Playground screenshot is missing: ' + relative)
             suffix = path.suffix.lower()
-            shots.append({**store_asset(root, path.read_bytes(), suffix[1:], SCREENSHOT_LIMIT), 'mediaType': SCREENSHOT_TYPES[suffix]})
+            shots.append({**store_asset(output_root, path.read_bytes(), suffix[1:], SCREENSHOT_LIMIT, asset_base), 'mediaType': SCREENSHOT_TYPES[suffix]})
         if shots:
             assets['screenshots'] = shots
         guide = manifest.get('guide') if isinstance(manifest.get('guide'), dict) else {}
@@ -278,7 +286,7 @@ def write_playground_catalog(catalog, root=None, presentation=None, sources=comm
         entries.append(entry)
     entries.sort(key=lambda e: (order[e['category']], e['name'].casefold()))
     result = {'schemaVersion': 1, 'categories': presentation['categories'], 'apps': entries}
-    (root / 'catalog/playground.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
+    (output_root / 'catalog/playground.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     return result
 
 
@@ -325,7 +333,7 @@ def build(app, root=ROOT, output=None, source_commit=None):
              'releaseUrl':f'https://github.com/{REPOSITORY}/releases/tag/{tag}',
              'assetUrl':f'https://github.com/{REPOSITORY}/releases/download/{tag}/{quote(name)}',
              'size':package.stat().st_size,'sha256':digest,'packageDigest':digest,'revision':revision,
-             'requires':{'schema':1,'sdk':1,'dataSchema':1,'updateApi':1},'notes':notes}
+             'requires':{'schema':1,'sdk':1,'dataSchema':1,'updateApi':2 if manifest.get('requires_app_keys') == 4 else 1},'notes':notes}
     result={'schemaVersion':1,'appId':manifest['id'],'slug':app,**release}
     save_json(output/'release.json',result)
     return package,result
@@ -364,7 +372,7 @@ def catalog_metadata(catalog):
     return result
 
 
-def write_catalog_index(catalog, root=None):
+def write_catalog_index(catalog, root=None, asset_base=STABLE_ASSETS):
     """Keep the discovery index text-only; hash-addressed artwork/guides load later."""
     root = root or ROOT
     index = json.loads(json.dumps(catalog))
@@ -389,7 +397,7 @@ def write_catalog_index(catalog, root=None):
             path = root / 'catalog/assets' / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-            assets[kind] = {'url': f'https://raw.githubusercontent.com/{REPOSITORY}/main/catalog/assets/{name}',
+            assets[kind] = {'url': asset_base + name,
                             'sha256': digest, 'size': len(data), 'mediaType': mime}
         app['assets'] = assets
     (root / 'catalog/index.json').write_text(json.dumps(index, ensure_ascii=False, separators=(',', ':')) + '\n')
@@ -494,12 +502,56 @@ def publish(app,version):
     print(json.dumps({'release':release['releaseUrl'],'catalog':'published','sha256':release['sha256']}))
 
 
+def build_candidates():
+    """Build an immutable dev snapshot, retaining all stable revisions for upgrades."""
+    if command('git', 'branch', '--show-current') != 'dev' or command('git', 'status', '--porcelain'):
+        raise ValueError('Build candidates from committed source on dev.')
+    commit = command('git', 'rev-parse', 'HEAD')
+    parent = ROOT / 'dist/candidates'
+    parent.mkdir(parents=True, exist_ok=True)
+    target = parent / commit
+    base = CANDIDATES + commit + '/'
+    catalog = read_json(ROOT / 'catalog/stable.json')
+    with tempfile.TemporaryDirectory(dir=parent) as staging:
+        out = Path(staging)
+        migrated = []
+        for identifier, app in catalog['apps'].items():
+            slug = app['slug']
+            manifest = read_json(ROOT / 'apps' / slug / 'src/app.json')
+            if manifest.get('requires_app_keys') != 4:
+                continue
+            package, release = build(slug, output=out / 'packages' / slug, source_commit=commit)
+            release.update(assetUrl=base + 'packages/' + slug + '/' + package.name,
+                           releaseUrl=f'https://github.com/{REPOSITORY}/commit/{commit}')
+            save_json(package.parent / 'release.json', release)
+            catalog = update_catalog(catalog, release)
+            migrated.append(slug)
+        if not migrated:
+            raise ValueError('No four-key Apps in this snapshot.')
+        catalog = catalog_metadata(catalog)
+        catalog['sourceCommit'] = commit
+        write_catalog_index(catalog, root=out, asset_base=base + 'catalog/assets/')
+        playground = write_playground_catalog(catalog, output_root=out, candidate_base=base)
+        playground['sourceCommit'] = commit
+        save_json(out / 'catalog/playground.json', playground)
+        if target.exists():
+            for path in out.rglob('*'):
+                if path.is_file() and path.read_bytes() != (target / path.relative_to(out)).read_bytes():
+                    raise ValueError('Existing snapshot differs at ' + str(path.relative_to(out)))
+        else:
+            out.rename(target)
+    print(target)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['check','build','release','publish','index'])
+    parser.add_argument('action',choices=['check','build','release','publish','index','candidates'])
     parser.add_argument('app',nargs='?')
     parser.add_argument('--version')
     args=parser.parse_args()
+    if args.action == 'candidates':
+        build_candidates()
+        return
     if args.action=='index':
         catalog=read_json(ROOT/'catalog/stable.json')
         write_catalog_index(catalog)

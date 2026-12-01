@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "b85e211d-307a-4c1a-b9a5-add0f3696826",
   "name": "Chladni 3D",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entry": "index.html",
   "icon": "assets/icon.svg",
   "roles": [
@@ -30,7 +31,7 @@
             "action": "Change the weave: the surfaces bend into another family."
           },
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Hear the note that shapes them."
           }
         ]
@@ -72,11 +73,11 @@
           },
           {
             "control": "K1 · Press",
-            "action": "Open Menu for Guide, audio, Reload or Exit."
+            "action": "Turn the generated tone on or off."
           },
           {
             "control": "K2 · Press",
-            "action": "Sound, then Listen, then off."
+            "action": "Listen to the input or stop listening. Starting either mode turns the other off."
           },
           {
             "control": "K3 · Press",
@@ -107,15 +108,15 @@
       },
       {
         "title": "How it works",
-        "text": "The box is always ringing and the sand is always moving; K2 only decides whether you hear it. n, m and l are how many half waves fit across the box each way. The same three numbers in any order ring at the same pitch, so the box rings with a mix of all six orders, and the weave chooses the mix: even takes them all alike, twist only the three that turn round in order, counter sets some against the others. Where the mix is still, the sand comes to rest: on surfaces in the box, as sand on a plate comes to rest on lines. On the far walls faint lines show where those surfaces meet them. The pitch rises with n*n + m*m + l*l, as a box of air's does."
+        "text": "The box is always ringing and the sand is always moving; K1 decides whether you hear it. n, m and l are how many half waves fit across the box each way. The same three numbers in any order ring at the same pitch, so the box rings with a mix of all six orders, and the weave chooses the mix: even takes them all alike, twist only the three that turn round in order, counter sets some against the others. Where the mix is still, the sand comes to rest: on surfaces in the box, as sand on a plate comes to rest on lines. On the far walls faint lines show where those surfaces meet them. The pitch rises with n*n + m*m + l*l, as a box of air's does."
       },
       {
         "title": "Audio",
-        "text": "The App opens silent. K2 starts the note: sine waves with a few overtones; with a mode kept there are two notes. Changes of note and loudness glide, and nothing is louder than half of full level."
+        "text": "The App opens silent. K1 starts the note: sine waves with a few overtones; with a mode kept there are two notes. Changes of note and loudness glide, and nothing is louder than half of full level."
       },
       {
         "title": "Listen",
-        "text": "K2 pressed again after Sound is Listen: the App falls silent, opens the microphone or line in, and the box takes the mode whose note is nearest the one it hears. Sing or play one long note and the surfaces stand; slide, and the sand drifts from one set to the next. What is heard is used for nothing else and is not kept. The input is asked for only once K2 has rested on Listen for a moment, and is given back when you leave it."
+        "text": "K2 switches on Listen: the App falls silent, opens the microphone or line in, and the box takes the mode whose note is nearest the one it hears. Sing or play one long note and the surfaces stand; slide, and the sand drifts from one set to the next. What is heard is used for nothing else and is not kept. The input is asked for only once K2 has rested on Listen for a moment, and is given back when you leave it."
       },
       {
         "title": "Large output",

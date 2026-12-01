@@ -17,12 +17,27 @@ function loopFrame(id){
    window.peak=0;window.meters=[];const N=AudioWorkletNode;window.AudioWorkletNode=class extends N{constructor(c,n,o){super(c,n,o);if(o?.processorOptions?.mode==='playback'){const m=c.createAnalyser();this.connect(m);meters.push(m);}}};function sample(){for(const m of meters){const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);for(const v of a)peak=Math.max(peak,Math.abs(v));}requestAnimationFrame(sample);}requestAnimationFrame(sample);
   });
   // Control callback injection avoids the driver's separate Console lease fixture.
-  await context.route('**/app.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('VrchApp.controls.onEvent((e) => {','VrchApp.controls.onEvent(globalThis.testControl = (e) => {')});});
+  await context.route('**/app.js',async route=>{
+    const response=await route.fetch();
+    const body=(await response.text())
+      .replace('VrchApp.controls.onEvent((e) => {','VrchApp.controls.onEvent(globalThis.testControl = (e) => {')
+      .replace('h.onMessage(onMessage);','h.onMessage(onMessage); globalThis.relayReady = true;');
+    await route.fulfill({response,body});
+  });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});await page.goto(config.url);
   async function launch(){await page.getByRole('button',{name:'Launch',exact:true}).click();const allow=page.getByRole('dialog').getByRole('button',{name:'Launch',exact:true});await Promise.race([allow.waitFor({state:'visible'}),page.waitForSelector('#mount iframe',{state:'attached'})]).catch(async e=>{console.log(await page.locator('body').innerText());throw e;});if(await allow.isVisible())await allow.click();await page.waitForSelector('#mount iframe',{state:'attached'});const frame=await(await page.locator('#mount iframe').elementHandle()).contentFrame();await frame.waitForSelector('#bank .slot',{state:'attached'}).catch(async e=>{console.log('HOST',await page.locator('body').innerText(),'APP',await frame.locator('body').innerText());throw e;});const start=page.getByRole('dialog').getByRole('button',{name:'Start',exact:true});await start.waitFor({state:'visible',timeout:1500}).catch(()=>{});if(await start.isVisible())await start.click();await frame.waitForFunction(()=>contexts.length>0);return frame;}
   let frame=await launch();
   if(process.env.EXPECT_BASELINE_FAILURE){await frame.waitForFunction(()=>sinkSwitches>0);await frame.waitForFunction(()=>document.getElementById('toast').textContent.includes('Speaker selection refused'));console.log('PASS original VibeLive Synth reproduces output sink-switch refusal');return;}
   await page.waitForFunction(()=>meters.length>0);assert.equal(await frame.evaluate(()=>contexts[0].sinkId.type),'none');assert.equal(await frame.evaluate(()=>sinkSwitches),0);
+  await frame.waitForFunction(()=>globalThis.relayReady);
+  // Exercise the first heartbeat window even when Chrome starts slowly on CI.
+  const offline=await frame.evaluate(()=>{
+    Object.defineProperty(performance,'now',{configurable:true,value:()=>500});
+    try { testControl({control:'K3',type:'down'}); testControl({control:'K3',type:'up'}); }
+    finally { delete performance.now; }
+    return [document.querySelector('#toast').textContent,document.querySelector('#idea').value];
+  });
+  assert.deepEqual(offline,['Mac is offline','']);
   const messages=[];mac=new WebSocket(config.ioUrl+'/json?channel=7',{rejectUnauthorized:false});await new Promise((r,j)=>{mac.once('open',r);mac.once('error',j);});mac.on('message',(b,binary)=>{if(binary)return;try{let m=JSON.parse(b.toString());if(typeof m==='string')m=JSON.parse(m);messages.push(m);}catch{}});
   const heartbeat=()=>mac.send(JSON.stringify({src:'mac',type:'state',data:{keywords:['Warm pad','Soft bass'],weights:{'Warm pad':1,'Soft bass':.6},variation:.5,seed:42}}));heartbeat();timer=setInterval(heartbeat,500);
   await frame.waitForFunction(()=>document.querySelector('#bank').textContent.includes('Warm pad'));
@@ -33,9 +48,9 @@ function loopFrame(id){
   await frame.evaluate(()=>contexts[0].suspend());await frame.locator('#audio-gate:not(.hidden)').click();await frame.waitForFunction(()=>contexts[0].state==='running');
   await frame.evaluate(()=>testControl({control:'K2',type:'down'}));try{await frame.waitForFunction(()=>!document.getElementById('rec-badge').classList.contains('hidden'));await page.waitForTimeout(450);}finally{await frame.evaluate(()=>testControl({control:'K2',type:'up'}));}
   for(let i=0;i<60&&!messages.some(m=>m.type==='take'&&m.fresh);i++)await page.waitForTimeout(50);const take=messages.find(m=>m.type==='take'&&m.fresh);assert(take?.n>=7200);assert.equal(take.codec,'mulaw8');
-  await frame.locator('#idea').fill('warm test loop');await frame.locator('#vibe-btn').click();let saved;for(let i=0;i<50;i++){saved=await frame.evaluate(()=>VrchApp.data.get('idea'));if(saved.value==='warm test loop')break;await page.waitForTimeout(100);}assert.equal(saved.value,'warm test loop');
+  await frame.locator('#idea').fill('warm test loop');await frame.evaluate(()=>{testControl({control:'K3',type:'down'});testControl({control:'K3',type:'up'});});for(let i=0;i<40&&!messages.some(m=>m.type==='idea');i++)await page.waitForTimeout(50);assert.deepEqual(messages.filter(m=>m.type==='idea').map(m=>m.value),['warm test loop']);let saved;for(let i=0;i<50;i++){saved=await frame.evaluate(()=>VrchApp.data.get('idea'));if(saved.value==='warm test loop')break;await page.waitForTimeout(100);}assert.equal(saved.value,'warm test loop');
   clearInterval(timer);mac.close();await frame.waitForFunction(()=>document.getElementById('r-status').textContent.includes('offline'));await page.evaluate(()=>peak=0);await page.waitForFunction(()=>peak>.001);
-  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:'Exit',exact:true}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>document.getElementById('idea').value==='warm test loop');assert.deepEqual(await frame.evaluate(()=>VrchApp.data.get('idea')),saved);assert.deepEqual(errors,[]);
+  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>document.getElementById('idea').value==='warm test loop');assert.deepEqual(await frame.evaluate(()=>VrchApp.data.get('idea')),saved);assert.deepEqual(errors,[]);
   console.log('PASS real WSS loop decode/playback, PCM, mute/unmute, resume, recorded take, offline continuation and saved idea reopen; Mac generation is a fixture');
  }finally{clearInterval(timer);mac?.close();await browser.close();driver.stdin.end();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

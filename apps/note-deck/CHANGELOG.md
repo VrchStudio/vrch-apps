@@ -1,5 +1,9 @@
 # Note Deck
 
+## 0.3.0
+
+- K1 sends Start/Stop on CC100 and K2 swaps the two macro banks.
+
 ## 0.2.0
 
 Audition melodies and drums with Local sound in Playground, or choose a browser MIDI output.

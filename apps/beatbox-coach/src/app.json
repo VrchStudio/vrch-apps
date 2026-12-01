@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "e90b992f-10ca-4b5f-a583-5758179d7f10",
   "name": "Beatbox Coach",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -35,6 +36,10 @@
       {
         "title": "Common controls",
         "controls": [
+          {
+            "control": "K1 · Press",
+            "action": "Start audio or retry after an error."
+          },
           {
             "control": "K2 · Press",
             "action": "Cycle Transform, Sound Lab and Rhythm."

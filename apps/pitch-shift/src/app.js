@@ -127,7 +127,7 @@
       if (token !== epoch) return;
       const code = error.code || error.name;
       fail(code === 'permission_required' ? (preview ? 'Allow microphone access, then tap Retry.' : 'Allow audio input in Device Access, then tap Retry.')
-        : code === 'audio_device_unavailable' ? (preview ? 'Connect a microphone, then tap Retry.' : 'Choose available IN and OUT in the K1 Menu, then tap Retry.')
+        : code === 'audio_device_unavailable' ? (preview ? 'Connect a microphone, then tap Retry.' : 'Choose available IN and OUT in Menu → Audio, then tap Retry.')
           : code === 'interaction_required' ? 'Tap Start to enable audio.'
             : 'Audio unavailable. Tap Retry.');
     }
@@ -254,7 +254,7 @@
       return;
     }
     if (e.type === 'down') {
-      if (!engine && (e.control === 'K2' || e.control === 'K3' || e.control === 'K4')) { void start(); return; }
+      if (e.control === 'K1') { void start(); return; }
       if (e.control === 'E1') { setPitch(0); setStatus('Pitch reset to original.'); }
       else if (e.control === 'E2') { setMix(1); setStatus('Mix reset to 100%.'); }
       else if (e.control === 'E3') { setFine(0); setStatus('Fine tuning reset to 0 cents.'); }
@@ -378,6 +378,7 @@
           E2: { label: 'Mix', value: Math.round(state.mix * 100) + '%' },
           E3: { label: 'Fine', value: signedCents(state.fine) },
           E4: { label: 'Volume', value: Math.round(state.vol * 100) + '%' },
+          K1: { label: phase === 'error' ? 'Retry' : 'Start' },
           K2: { label: 'Bypass', pressed: state.bypass },
           K3: { label: 'Preset' },
           K4: { label: 'Compare', pressed: compare }

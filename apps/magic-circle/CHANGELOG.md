@@ -1,5 +1,9 @@
 # Magic Circle
 
+## 1.2.0
+
+- K1 turns synthesized sound on and off.
+
 ## 1.1.0
 
 - Show the circle on a large output or second screen, following the device's pattern, palette, pulses and input.

@@ -426,6 +426,7 @@
       await restore(await store.getMeta(SESSION));
       makeControls();
       loaded = true;
+      void VrchApp.monitor.set({K1: {label: 'Choose'}, K2: {label: 'Mode'}, K3: {label: 'Save'}, K4: {label: 'Retry'}}).catch(() => {});
       parameters.setMode(mode, {force: true});
       showPreview(); render();
       // My Visuals is optional: without the API or the visitor's permission the App keeps its own visuals. The library
@@ -605,6 +606,17 @@
 
 
   if (isOutput) { void startOutput(); return; }
+  const pressedKeys = new Set();
+  VrchApp.controls.onEvent(({type, control}) => {
+    if (type === 'up' || type === 'cancel') { pressedKeys.delete(control); return; }
+    if (type !== 'down' || !loaded || pressedKeys.has(control) || picker?.isOpen() || deleting) return;
+    pressedKeys.add(control);
+    if (control === 'K1') $('chooseVisual').click();
+    else if (control === 'K2') selectMode(mode === 'simple' ? 'expert' : 'simple');
+    else if (control === 'K3') $('saveVisual').click();
+    else if (control === 'K4' && !$('trackingFeedback').hidden) $('retryTracking').click();
+  });
+  window.addEventListener('blur', () => pressedKeys.clear());
   setInterval(() => relayLive(performance.now()), AUDIO_MS);
   $('retryTracking').addEventListener('click', () => { media?.stop(); mirror?.hide(); showPreview(); });
   $('saveVisual').addEventListener('click', saveVisual);

@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "debc92f2-613a-4e03-9f41-1f8c070debd1",
   "name": "Wake Gate",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -27,8 +28,12 @@
             "action": "Set the alarm minute."
           },
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Arm the alarm; press again to disarm."
+          },
+          {
+            "control": "K2 · Press",
+            "action": "Use K2 in the ringing alarm’s unlock challenges."
           }
         ]
       },

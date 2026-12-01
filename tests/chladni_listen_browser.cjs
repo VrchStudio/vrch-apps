@@ -53,7 +53,7 @@ const apart = (a, b) => Math.abs(12 * Math.log2(a / b));
     await v.page.locator('#stageDevice').screenshot({path: path.join(OUT, 'device-two-modes.png')});
     fs.writeFileSync(path.join(OUT, 'two-modes.png'), Buffer.from((await t.bytes(out)).split(',')[1], 'base64'));
     // Heard: two notes, still under the ceiling, coming and going without a click.
-    await v.key(1);
+    await v.key(0);
     await app.waitForFunction(() => __chladni.stats().audible, null, {timeout: 15000});
     await v.page.waitForTimeout(1500);
     result.two.heard = await heard(v.page, 1200);
@@ -66,7 +66,7 @@ const apart = (a, b) => Math.abs(12 * Math.log2(a / b));
     assert((await heard(v.page, 650)).step < 0.05, 'letting go makes no click');
     assert.deepEqual(await everyFrame(v.page, () => window.__asked || []), [], 'none of this asks for an input');
 
-    /* ---- K2 again: Listen. The App falls silent, opens the input, and the plate follows the note it hears ---- */
+    /* ---- K2: Listen. The App falls silent, opens the input, and the plate follows the note it hears ---- */
     await v.key(1);
     assert.deepEqual([(await state(app)).sound, (await state(app)).listen], [false, true]);
     await app.waitForFunction(() => __chladni.stats().listening, null, {timeout: 15000});
@@ -104,7 +104,7 @@ const apart = (a, b) => Math.abs(12 * Math.log2(a / b));
     assert.deepEqual([(await state(app)).n, (await state(app)).m], [stays.n, stays.m], 'and the figure stays');
 
     /* ---- passing Listen on the way to off asks for nothing ---- */
-    await v.key(1); await v.key(1); await v.key(1);
+    await v.key(0); await v.key(1); await v.key(1);
     await v.page.waitForTimeout(1500);
     assert.deepEqual([(await state(app)).listen, (await state(app)).sound], [false, false]);
     assert.equal((await everyFrame(v.page, () => window.__asked || [])).length, 1, 'K2 pressed straight through Listen opens no input');
@@ -116,7 +116,7 @@ const apart = (a, b) => Math.abs(12 * Math.log2(a / b));
   t = await open({args: ['--use-fake-device-for-media-stream'], permissions: []});
   try {
     const v = await t.visit(''), app = await v.find('control');
-    await v.key(1); await v.key(1);
+    await v.key(0); await v.key(1);
     await app.waitForFunction(() => !__chladni.state().listen, null, {timeout: 15000});
     result.refused = await notice(app);
     assert.equal(result.refused, 'Audio input is not allowed.');

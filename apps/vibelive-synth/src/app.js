@@ -49,7 +49,7 @@
   const S = {
     keywords: [], weights: {}, variation: 0.5, seed: 0, shuffle: false,
     generating: false, genProgress: 0, swapPending: false, lastGenMs: 0,
-    llmEnabled: true, macSeen: 0, sel: 0, muted: false, ideaBusy: 0, presetIdx: 0, blend: 0.5,
+    llmEnabled: true, macSeen: -Infinity, sel: 0, muted: false, ideaBusy: 0, presetIdx: 0, blend: 0.5,
   };
   const lastOn = {};             // keyword -> weight before it was muted
   const touched = {};            // control key -> time of the last local edit
@@ -93,6 +93,7 @@
     opening = true;
     try {
       const h = await VrchApp.websocket.open({channel: CHANNEL, format: 'json'});
+      S.macSeen = -Infinity;
       chan = h;
       h.onMessage(onMessage);
       h.onError(() => { if (chan === h) chan = null; setTimeout(openLink, 2000); });
@@ -797,6 +798,7 @@
         E2: {label: 'Weight', value: w.toFixed(2)},
         E3: {label: 'Variation', value: S.variation.toFixed(2)},
         E4: {label: 'Blend', value: R.buf ? S.blend.toFixed(2) : '—'},
+        K1: {label: 'Shuffle', value: S.shuffle ? 'On' : 'Off'},
         K2: {label: 'Record', value: R.live ? '● rec' : R.buf ? 'take' : 'hold'},
         K3: {label: kb && kb.isOpen() ? 'Send' : 'Vibe', value: S.ideaBusy ? '…' : ''},
         K4: {label: 'Mute', value: S.muted ? 'muted' : ''},
@@ -859,6 +861,7 @@
         else if (e.control === 'E2') { const kw = selKw(); if (kw) setWeight(kw, 1); }
         else if (e.control === 'E3') setVariation(0.5);
         else if (e.control === 'E4') reroll();
+        else if (e.control === 'K1') toggleShuffle();
         else if (e.control === 'K2') recStart();
         else if (e.control === 'K3') vibe();
         else if (e.control === 'K4') setMuted(!S.muted);

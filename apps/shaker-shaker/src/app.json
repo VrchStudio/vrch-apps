@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "id": "94f420c4-fd6e-4b50-835e-8577322ed483",
   "name": "Shaker Shaker",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "roles": [
     "output"
   ],
@@ -55,6 +56,10 @@
           {
             "control": "E4 · Turn",
             "action": "Change chamber size and resonance."
+          },
+          {
+            "control": "K1 · Press",
+            "action": "Open Tune."
           },
           {
             "control": "K2 · Press",

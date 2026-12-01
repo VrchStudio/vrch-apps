@@ -64,10 +64,10 @@ function render() {
   const role=config.handRoles.find(r=>r.id===settings.melodyHand);
   if (phase === 'error') message('Let’s try again.', errorText);
   else if (phase === 'starting') message('Getting ready…', 'Preparing hand tracking');
-  else if (phase === 'idle') message(preview ? 'Hear the seven notes.' : 'Play with your hands.', preview ? 'Choose Listen, then tap a note below.' : role.hint + ' Press K2 to begin.');
+  else if (phase === 'idle') message(preview ? 'Hear the seven notes.' : 'Play with your hands.', preview ? 'Choose Listen, then tap a note below.' : role.hint + ' Press K1 to begin.');
   else message();
   $('tracking').textContent = preview ? 'SOUND PREVIEW' : phase === 'live' ? 'SHOW BOTH HANDS' : '';
-  void sdk.monitor.set({K2: {label: preview ? '' : phase === 'live' ? 'Stop' : 'Start'}, E1: {label: 'Volume', value: settings.volume + '%'}, E2: {label: 'Tone', value: voice.name}, K3: {label: 'Note hand', value: role.monitor}}).catch(() => {});
+  void sdk.monitor.set({K2: {label: 'Voice', value: voice.name}, K1: {label: preview ? '' : phase === 'live' ? 'Stop' : 'Start'}, E1: {label: 'Volume', value: settings.volume + '%'}, E2: {label: 'Tone', value: voice.name}, K3: {label: 'Note hand', value: role.monitor}}).catch(() => {});
 }
 
 function tone(value, leaseMs = config.tracking.staleMs) {
@@ -199,7 +199,7 @@ async function start() {
     await release(value);
     if (error.cancelled || token !== epoch || closed) return;
     current = null; previewPending = null; phase = 'error';
-    errorText = error.code === 'permission_required' ? 'Allow the camera, then Retry.' : preview ? 'Choose Listen in Apps, then tap a note.' : error.code === 'interaction_required' ? 'Allow sound, then press K2.' : step;
+    errorText = error.code === 'permission_required' ? 'Allow the camera, then Retry.' : preview ? 'Choose Listen in Apps, then tap a note.' : error.code === 'interaction_required' ? 'Allow sound, then press K1.' : step;
     render();
   }
 }
@@ -273,7 +273,8 @@ async function initialize() {
       pressed.add(event.control);
       if (event.control === 'E2') rotateVoice(1);
       if (event.control === 'K3') change({melodyHand:settings.melodyHand==='left'?'right':'left'});
-      if (!preview && event.control === 'K2') void primary();
+      if (!preview && event.control === 'K1') void primary();
+      if (event.control === 'K2') rotateVoice(1);
     }
   });
   watchdog = setInterval(() => {

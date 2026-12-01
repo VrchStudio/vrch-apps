@@ -1,5 +1,9 @@
 # Chladni
 
+## 0.4.0
+
+- K1 switches sound on or off. K2 switches input listening on or off.
+
 ## 0.3.1
 
 - The device keeps its full amount of sand at the frame rates it runs at.

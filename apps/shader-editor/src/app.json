@@ -1,16 +1,18 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "a591c7e9-3faa-4207-a1c2-2a88153ed934",
   "name": "Shader Editor",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "roles": [
     "output"
   ],
   "icon": "assets/shader-editor.svg",
   "entry": "index.html",
   "capabilities": {
+    "controls": true,
     "audio_input": true,
     "video_input": true,
     "websocket": [
@@ -97,8 +99,17 @@
         "text": "Includes all 63 visuals with hand, face and body tracking. Choose local camera/audio inputs or image/audio WebSocket channels below the preview. The tracking kind is shown beside the image input it uses. Local inputs run on the device; maker Preview uses silent audio and isolated channels. AI creation and applying to a Viewer are not included."
       },
       {
+        "title": "Face keys",
+        "controls": [
+          {"control": "K1 · Press", "action": "Open Choose a Visual."},
+          {"control": "K2 · Press", "action": "Switch between Simple and Advanced."},
+          {"control": "K3 · Press", "action": "Save or update the current visual when Save is available."},
+          {"control": "K4 · Press", "action": "Retry tracking when the retry prompt appears."}
+        ]
+      },
+      {
         "title": "Leave and return",
-        "text": "Open the My Apps menu to Exit. Launch this App again to restore the last confirmed workspace. K1 remains reserved for the system menu."
+        "text": "Open the My Apps menu to Exit. Launch this App again to restore the last confirmed workspace."
       }
     ]
   }

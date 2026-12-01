@@ -1,7 +1,7 @@
 // Camera Apps in a browser Preview, through the real Playground page, SDK, opaque runner and browser media. Chromium's
 // synthetic camera replaces the physical one only. Where the host hands the App this browser's camera (the Playground),
 // Body Vibes, PalmNotes Duo and Hardware Check open it as on the device; where the browser cannot capture frames
-// (no MediaStreamTrackProcessor, as in Safari or Firefox) they keep their preview screens and open nothing.
+// (no getUserMedia), they keep their preview screens and open nothing.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const {execFileSync} = require('node:child_process');
 const {chromium} = require('playwright');
@@ -33,8 +33,12 @@ function build(app) {
       const context = await browser.newContext({permissions: ['camera', 'microphone'], viewport: {width: 1440, height: 1100}});
       await context.addInitScript(capture => {
         if (window !== top) return;
-        if (!capture) delete window.MediaStreamTrackProcessor;
-        window.videoTracks = []; const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        window.videoTracks = [];
+        if (!capture) {
+          Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {value: undefined});
+          return;
+        }
+        const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getUserMedia = async c => {const s = await gum(c); videoTracks.push(...s.getVideoTracks()); return s;};
       }, capture);
       const page = await context.newPage(), errors = [], routine = {loud: [], quiet: 0}; page.on('pageerror', e => errors.push(e.message)); page.setDefaultTimeout(30000);
@@ -49,10 +53,26 @@ function build(app) {
       const start = page.locator('#modal').getByRole('button', {name: 'Start', exact: true});
       const frame = await (await page.locator('#previewMount iframe').elementHandle()).contentFrame();
       await page.waitForTimeout(1500); if (await start.isVisible()) await start.click();
-      // PalmNotes asks for sound on K2; an imported App confirms it in the host's Start audio dialog.
-      if (app === 'palmnotes-duo' && capture) {await page.waitForTimeout(1500); await page.click('[data-input="K2"]'); await start.waitFor({state: 'visible', timeout: 10000}); await start.click();}
-      // BODY VIBES waits for K2 before it asks for the camera.
-      if (app === 'body-vibes' && capture) {await frame.waitForFunction(() => BodyVibesDiagnostics.snapshot().phase === 'ready', null, {timeout: 30000}); assert.equal(await page.evaluate(() => videoTracks.length), 0); await page.click('[data-input="K2"]'); if (await start.isVisible().catch(() => false)) await start.click();}
+      // PalmNotes asks for sound on K1; an imported App confirms it in the host's Start audio dialog.
+      if (app === 'palmnotes-duo' && capture) {
+        await frame.waitForFunction(() => !!window.PalmNotesDuo);
+        await page.click('[data-input="K1"]');
+        await start.waitFor({state: 'visible', timeout: 10000});
+        await start.click();
+      }
+      // BODY VIBES waits for K1 before it asks for the camera.
+      if (app === 'body-vibes' && capture) {
+        await frame.waitForFunction(() => BodyVibesDiagnostics.snapshot().phase === 'ready', null, {timeout: 30000});
+        assert.equal(await page.evaluate(() => videoTracks.length), 0);
+        const faceKey = page.locator('[data-input="K1"]');
+        await faceKey.click();
+        await Promise.race([
+          start.waitFor({state: 'visible'}),
+          frame.waitForFunction(() => ['live', 'error'].includes(BodyVibesDiagnostics.snapshot().phase)),
+        ]);
+        if (await start.isVisible()) await start.click();
+        if (await frame.locator('#headline').innerText() === 'Sound is waiting.') await faceKey.click();
+      }
       // 1440x1100 shows the 2D screen 1:1, where Playwright's clicks inside the App frame land where they aim.
       if (app === 'hardware-check') await frame.click('#cameraTab');
       const live = () => page.waitForFunction(() => videoTracks.some(t => t.readyState === 'live'), null, {timeout: 45000});
@@ -71,7 +91,7 @@ function build(app) {
         await page.waitForTimeout(4000);
         assert.equal(await page.evaluate(() => videoTracks.length), 0, app + ' opens no camera');
         const text = await frame.evaluate(() => document.body.innerText);
-        if (app === 'body-vibes') assert.match(text, /Press K2 to begin/);
+        if (app === 'body-vibes') assert.match(text, /Launch on the device to play with your arms/);
         if (app === 'palmnotes-duo') assert.equal(await frame.evaluate(() => document.body.classList.contains('is-preview')), true);
         if (app === 'hardware-check') assert.match(text, /Launch on the device to test its camera/);
       }

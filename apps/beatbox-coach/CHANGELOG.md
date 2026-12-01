@@ -1,5 +1,10 @@
 # Beatbox Coach
 
+## 1.1.0
+
+- The guide and audio instructions now use the same Menu name as the controls.
+- K1 starts or retries audio in all three modes.
+
 ## 1.0.2
 
 - Use English controls, status messages and help throughout the App.

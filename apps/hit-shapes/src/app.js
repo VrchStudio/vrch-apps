@@ -372,7 +372,8 @@ if (!isOutput) VrchApp.controls.onEvent(event => {
       clearTimeout(shapeTimer);
       shapeTimer = setTimeout(() => { shapeLong = true; nextShape(); }, HOLD_MS);
     }
-    else if (c === 'K2') togglePlay();
+    else if (c === 'K1') togglePlay();
+    else if (c === 'K2') setRecord(!ui.rec);
     else if (c === 'K3') hold();
     else if (c === 'K4') {
       // A press changes the pattern when the key comes up; a hold changes the style instead.
@@ -463,7 +464,7 @@ function updateMonitor() {
     E1: item('BPM', state.bpm + (state.swing ? ' · ' + SWING[state.swing][0] + ' swing' : '')),
     E2: item('Voice', id + ((state.mutes >> state.sel) & 1 ? ' · Muted' : '')),
     E3: item('Tune', tune > 0 ? '+' + tune : tune), E4: item('Decay', state.decay[state.sel]),
-    K2: item(ui.playing ? 'Stop' : 'Start', ''), K3: item(ui.rec ? 'Rec' : 'Hit', id), K4: item(STYLES[state.style], pattern),
+    K1: item(ui.playing ? 'Stop' : 'Start', ''), K2: item('Record', ui.rec ? 'On' : 'Off'), K3: item(ui.rec ? 'Rec' : 'Hit', id), K4: item(STYLES[state.style], pattern),
   }).catch(() => {}).finally(() => { monitorBusy = false; });
 }
 function layout() {
@@ -553,9 +554,10 @@ if (isOutput) {
   VrchApp.ready().then(async () => {
     try { state = restore(((await saved) || await VrchApp.data.get('state'))?.value); }
     catch (_) { status('Saved settings unavailable'); }
-    // A share link opens as a still picture of its rhythm; sound waits for K2.
+    // A share link opens as a still picture of its rhythm; sound waits for K1.
     applyShare(VrchApp.context?.share);
     shareSoon();
+    VrchApp.monitor.hold?.({E1:HOLD_MS,E2:HOLD_MS,E3:HOLD_MS,E4:HOLD_MS,K4:HOLD_MS})?.catch(() => {});
     ready = true; layout(); invalidate();
     requestAnimationFrame(frame);
     // Warm the engine up so the first hit or Start has no setup delay. Before the visitor acts a browser may refuse

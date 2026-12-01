@@ -1,5 +1,9 @@
 # Shader Editor
 
+## 0.4.0
+
+- Use the four keys to choose a visual, change editing mode, save, and retry tracking.
+
 ## 0.3.0
 
 - Open your works from My Visuals under My Library, each by itself even when two use the same visual.

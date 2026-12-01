@@ -9,6 +9,6 @@ function createSystemTest(changed){
   },onChange:changed});
   window.systemCheck=view.state;
   return{isOpen:view.isOpen,enter:view.show,close:view.close,
-    handle(event){if(event.type==='down'&&event.control==='K2')void view.refresh();if(event.type==='rotate'&&event.control==='E2')view.changeTab(Number(event.delta)||0);if(event.type==='rotate'&&event.control==='E1')view.scroll((Number(event.delta)||0)*60);},
-    monitor(){return Object.fromEntries(['E1','E2','E3','E4','K2','K3','K4'].map(id=>[id,{label:id==='E1'?'SCROLL':id==='E2'?'TAB':id==='K2'?'REFRESH':'',value:id==='E2'?view.state.tab:id==='K2'&&view.state.phase==='loading'?'READING':'',pressed:false}]));}};
+    handle(event){if(event.type==='down'&&event.control==='K1')void view.refresh();if(event.type==='rotate'&&event.control==='E2')view.changeTab(Number(event.delta)||0);if(event.type==='rotate'&&event.control==='E1')view.scroll((Number(event.delta)||0)*60);},
+    monitor(){return Object.fromEntries(['E1','E2','E3','E4','K1','K2','K3','K4'].map(id=>[id,{label:id==='E1'?'SCROLL':id==='E2'?'TAB':id==='K1'?'REFRESH':'',value:id==='E2'?view.state.tab:id==='K1'&&view.state.phase==='loading'?'READING':'',pressed:false}]));}};
 }

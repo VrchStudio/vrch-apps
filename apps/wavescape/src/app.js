@@ -337,7 +337,7 @@
       phase = 'error';
       render();
       const code = error.code || error.name;
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in the K1 Menu, then tap START.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Menu → Audio, then tap START.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.'
           : code === 'interaction_required' ? 'Tap START to begin audio.'
             : 'Audio did not start. Tap START to retry.', true);
@@ -359,6 +359,7 @@
     if (hold && state.mode === 'NOTE') return;
     post({ type: 'note', on: false, note: n });
   }
+  const modes = ['NOTE', 'ARP', 'SEQ'];
   function setMode(m) {
     if (state.mode === m) return;
     for (const n of [...downNotes]) noteOff(n);
@@ -767,7 +768,7 @@
   /* ── render ────────────────────────────────────────────────────────── */
   function render() {
     $('patchName').textContent = String(state.patchIndex + 1).padStart(2, '0') + ' ' + P().name;
-    for (const m of ['NOTE', 'ARP', 'SEQ']) $('m' + m).classList.toggle('lit', state.mode === m);
+    for (const m of modes) $('m' + m).classList.toggle('lit', state.mode === m);
     $('start').classList.toggle('lit', playing);
     $('hold').classList.toggle('lit', hold);
     $('rnd').hidden = state.mode !== 'SEQ';
@@ -789,7 +790,8 @@
         const v = getValue(key);
         values['E' + (i + 1)] = { label: spec.label, value: spec.names ? lib.TABLES[v].name : spec.fmt(v) };
       });
-      values.K2 = { label: playing ? 'Stop' : 'Start', pressed: playing };
+      values.K2 = { label: 'Mode', value: state.mode };
+      values.K1 = { label: playing ? 'Stop' : 'Start', pressed: playing };
       values.K3 = { label: 'Page', value: PAGES[state.page].title };
       values.K4 = { label: 'Patch', value: P().name };
       void sdk.monitor.set(values).catch(() => {});
@@ -846,13 +848,14 @@
       return;
     }
     if (e.type !== 'down') return;
-    if (e.control === 'K2') togglePlay();
+    if (e.control === 'K1') togglePlay();
+    else if (e.control === 'K2') setMode(modes[(modes.indexOf(state.mode) + 1) % modes.length]);
     else if (e.control === 'K3') setPage(state.page + 1);
     else if (e.control === 'K4') selectPatch(state.patchIndex + 1);
   }
 
   function wireButtons() {
-    for (const m of ['NOTE', 'ARP', 'SEQ']) $('m' + m).addEventListener('click', () => setMode(m));
+    for (const m of modes) $('m' + m).addEventListener('click', () => setMode(m));
     $('start').addEventListener('click', togglePlay);
     $('hold').addEventListener('click', () => setHold(!hold));
     // PATCH: tap for next, hold to restore the factory version

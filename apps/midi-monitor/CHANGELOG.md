@@ -1,5 +1,9 @@
 ## 0.2.1
 
+## 0.3.0
+
+- K1 toggles incoming-note playback and K2 opens the MIDI input chooser.
+
 MIDI Monitor starts with Listen on and connects the instrument input and computer output automatically on supported devices.
 
 ## 0.2.0

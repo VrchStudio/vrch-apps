@@ -36,11 +36,11 @@ function createCameraTest(onChange) {
   }
   function clear(){if(paintRequest)cancelAnimationFrame(paintRequest);paintRequest=0;canvas.hidden=true;drawing.clearRect(0,0,canvas.width,canvas.height);source.width=source.height=0;get('cameraTracking').hidden=true;get('cameraSize').textContent='— × —';get('cameraRate').textContent='— fps';}
   function errorText(error){
-    if(error.code==='permission_required')return 'Allow camera access for My Apps, then press K2.';
-    if(error.code==='camera_disconnected')return 'Camera disconnected. Reconnect it and press K2.';
+    if(error.code==='permission_required')return 'Allow camera access for My Apps, then press K1.';
+    if(error.code==='camera_disconnected')return 'Camera disconnected. Reconnect it and press K1.';
     if(error.code==='preview_io_disabled')return 'Launch on the device to test its camera.';
-    if(error.code==='instance_not_active')return 'Camera stopped. Press K2 to continue.';
-    return 'Camera unavailable. Check the connection and press K2.';
+    if(error.code==='instance_not_active')return 'Camera stopped. Press K1 to continue.';
+    return 'Camera unavailable. Check the connection and press K1.';
   }
   async function failed(error,request){
     let missing=false;
@@ -49,11 +49,11 @@ function createCameraTest(onChange) {
     }
     if(request!==epoch)return;
     starting=false;current=null;tracker.stop();state.state=missing?'missing':'error';clear();
-    show(missing?'Connect a camera, then press K2.':errorText(error),!missing);changed();
+    show(missing?'Connect a camera, then press K1.':errorText(error),!missing);changed();
   }
   async function stop(){
     ++epoch;starting=false;const opened=current;current=null;tracker.stop();state.state='off';clear();changed();
-    show(preview?'Launch on the device to test its camera.':'Press K2 to start the camera.');
+    show(preview?'Launch on the device to test its camera.':'Press K1 to start the camera.');
     if(opened)await opened.close().catch(()=>{});
   }
   async function start(){
@@ -92,7 +92,7 @@ function createCameraTest(onChange) {
     stop,
     leave(){held.clear();return stop();},
     handle(event){
-      if(!['E1','E2','E3','K2','K3','K4'].includes(event.control))return false;
+      if(!['E1','E2','E3','K1','K3','K4'].includes(event.control))return false;
       if(event.control==='E3'&&tracker.state.mode!=='hand'&&!['up','cancel'].includes(event.type))return true;
       if(event.type==='rotate'){
         const delta=Number(event.delta)||0;if(!delta)return true;
@@ -107,14 +107,14 @@ function createCameraTest(onChange) {
       if(event.control==='E1'){if(tracker.state.mode==='off'){tracker.select('face');remember();}else tracker.retry();}
       if(event.control==='E3'&&tracker.state.mode==='hand'){tracker.setHandCount(tracker.state.handCount===1?2:1);remember();}
       if(event.control==='E2'){display=display==='overlay'?'skeleton':'overlay';remember();}
-      if(event.control==='K2')void (current||starting?stop():start());
+      if(event.control==='K1')void (current||starting?stop():start());
       if(event.control==='K3'){rotation=(rotation+90)%360;remember();}
       if(event.control==='K4'){mirror=!mirror;remember();}
       requestPaint();trackingStatus();changed();return true;
     },
     monitor(){
       return {E1:{label:'Track',value:tracker.state.mode==='off'?'Off':tracker.state.mode[0].toUpperCase()+tracker.state.mode.slice(1),pressed:held.has('E1')},E2:{label:'View',value:display==='overlay'?'Overlay':'Skeleton',pressed:held.has('E2')},E3:{label:tracker.state.mode==='hand'?'Hands':'',value:tracker.state.mode==='hand'?String(tracker.state.handCount):'',pressed:tracker.state.mode==='hand'&&held.has('E3')},E4:{label:'',value:'',pressed:false},
-        K2:{label:current||starting?'Stop':state.state==='error'?'Retry':'Start',value:preview?'Device':starting?'Opening':current?'Live':state.state==='missing'?'No cam':state.state==='error'?'Error':'Off',pressed:held.has('K2')},
+        K1:{label:current||starting?'Stop':state.state==='error'?'Retry':'Start',value:preview?'Device':starting?'Opening':current?'Live':state.state==='missing'?'No cam':state.state==='error'?'Error':'Off',pressed:held.has('K1')},
         K3:{label:'Rotate',value:rotation+'°',pressed:held.has('K3')},K4:{label:'Mirror',value:mirror?'On':'Off',pressed:held.has('K4')}};
     }
   };

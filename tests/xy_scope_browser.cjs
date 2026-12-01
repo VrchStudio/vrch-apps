@@ -36,7 +36,7 @@ async function main() {
     await v.page.waitForFunction(() => document.body.dataset.output === 'panel', null, {timeout: 30000}); await v.settled();
     const out = await v.find('output');
     const before = await view(app);
-    await v.key(1);
+    await v.key(0);
     await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000});
     await v.page.waitForTimeout(700);
     const after = await view(app), timing = await app.evaluate(() => { const t = __xy.timing(); delete t.frames; return t; });
@@ -81,7 +81,7 @@ async function main() {
     result.outputTrace = await out.evaluate(() => __xy.trace);
 
     /* ---- strike: sound and picture die away together within Decay ---- */
-    await v.control('encoders', 2).click(); await v.key(1); await v.page.waitForTimeout(400);   // no drift, hold off
+    await v.control('encoders', 2).click(); await v.key(0); await v.page.waitForTimeout(400);   // no drift, hold off
     assert.equal((await state(app)).holding, false);
     const quiet = await probe(app); assert(quiet.rmsL < 1e-4 && quiet.rmsR < 1e-4, 'hold off is silent: ' + JSON.stringify(quiet));
     const decay = (await state(app)).decay, keyBox = await v.control('keys', 2).boundingBox();
@@ -126,9 +126,9 @@ async function main() {
     const faint = {device: await seen(app), output: await seen(out), probes: await Promise.all([probe(app), probe(out)]), heardPeak: await v.page.evaluate(() => __host.peak)};
     assert.deepEqual([(await state(app)).ghost, (await state(out)).ghost], [true, true], 'the faint preview is on, on both screens');
     await v.page.locator('#stageDevice').screenshot({path: path.join(OUT, 'faint-preview.png')});
-    await v.key(1); await app.waitForFunction(() => __xy.state().holding && __xy.probe().rmsL > 0.2, null, {timeout: 8000}); await v.page.waitForTimeout(500);
+    await v.key(0); await app.waitForFunction(() => __xy.state().holding && __xy.probe().rmsL > 0.2, null, {timeout: 8000}); await v.page.waitForTimeout(500);
     faint.held = {device: await seen(app), output: await seen(out), ghost: [(await state(app)).ghost, (await state(out)).ghost]};
-    await v.key(1); await v.page.waitForTimeout(400);
+    await v.key(0); await v.page.waitForTimeout(400);
     result.faint = faint;
     assert(faint.device.wide > 0.3 && faint.output.wide > 0.15, 'the preview shows the whole figure, not a dot: ' + JSON.stringify(faint));
     for (const screen of ['device', 'output']) assert(faint[screen].light > faint.held[screen].light * 0.04 && faint[screen].light < faint.held[screen].light * 0.5, 'the preview is clearly fainter than the sounding figure, and can be seen: ' + JSON.stringify(faint));
@@ -136,8 +136,8 @@ async function main() {
     assert.deepEqual(faint.held.ghost, [false, false], 'a sounding figure is drawn at full light');
 
     /* ---- no clicks: fast turns of pitch, ratio and drift, and hold on and off ---- */
-    await v.key(1); await v.page.waitForTimeout(300); await v.page.evaluate(() => __host.reset()); await app.evaluate(() => __tap.reset());
-    for (let i = 0; i < 4; i++) { await v.turn(0, 36); await v.turn(1, 9); await v.turn(2, 60); await v.turn(0, -30); await v.turn(1, -9); await v.turn(2, -90); await v.key(1); await v.key(1); }
+    await v.key(0); await v.page.waitForTimeout(300); await v.page.evaluate(() => __host.reset()); await app.evaluate(() => __tap.reset());
+    for (let i = 0; i < 4; i++) { await v.turn(0, 36); await v.turn(1, 9); await v.turn(2, 60); await v.turn(0, -30); await v.turn(1, -9); await v.turn(2, -90); await v.key(0); await v.key(0); }
     await v.page.waitForTimeout(300);
     // A full-scale sine at the highest pitch here (A4 x 4:1 + 2 Hz) moves at most this far between two samples. The
     // engine's stream is what the App answers for; the host output is reported too (a starved test machine can drop
@@ -167,7 +167,7 @@ async function main() {
     assert(/^v1\./.test(link.searchParams.get('s') || ''), 'the address carries the figure: ' + link.search);
     result.shareState = link.searchParams.get('s');
     await v.page.locator('#stageDevice').screenshot({path: path.join(OUT, 'figure-5-4.png')});
-    await v.key(1); await v.page.waitForTimeout(200);
+    await v.key(0); await v.page.waitForTimeout(200);
     const w = await visit('&s=' + encodeURIComponent(result.shareState)), theirs = await w.find('control');
     await theirs.waitForFunction(() => __xy.firstFrameAt !== null); await w.page.waitForTimeout(800);
     const got = await state(theirs), gotView = await view(theirs);

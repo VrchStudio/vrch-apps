@@ -40,6 +40,7 @@ function restore(saved) {
 // Output role: a picture-only instance (Playground's output, a second screen) mirrors the controlling instance through
 // VrchApp.output with the same messages as the laptop link: state (published), sparks, beats and gongs (events).
 // It plays no sound, opens no link, reads no controls, saves nothing and shows only the ball.
+const K3_HOLD_MS = 450;
 const isOutput = (() => { try { return VrchApp.context?.role === 'output'; } catch (_) { return false; } })();
 const relay = VrchApp.output || null;
 document.documentElement.dataset.role = isOutput ? 'output' : 'control';
@@ -355,14 +356,15 @@ VrchApp.controls.onEvent(event => {
     else if (c === 'E2') cycleScale();
     else if (c === 'E3') cyclePalette();
     else if (c === 'E4') cycleTimbre();
-    else if (c === 'K2') togglePlay();
+    else if (c === 'K1') togglePlay();
+    else if (c === 'K2') cycleRate();
     else if (c === 'K3') ui.k3At = performance.now();
     else if (c === 'K4') cycleGroove();
   } else if (event.type === 'up' || event.type === 'cancel') {
     held.delete(c);
     if (c === 'K3' && event.type === 'up') {
       // Short press bursts; a hold toggles the acid bass layer.
-      if (performance.now() - (ui.k3At || 0) < 450) burst(); else toggleAcid();
+      if (performance.now() - (ui.k3At || 0) < K3_HOLD_MS) burst(); else toggleAcid();
     }
   }
 });
@@ -516,7 +518,7 @@ function updateMonitor() {
   VrchApp.monitor.set({
     E1: item('BPM', state.bpm), E2: item('Density', state.density),
     E3: item('Energy', state.energy),
-    E4: item('Drive', state.drive), K2: item(ui.playing ? 'Stop' : 'Start', ''),
+    E4: item('Drive', state.drive), K2: item('Rate', RATES[state.rate]), K1: item(ui.playing ? 'Stop' : 'Start', ''),
     K3: item('Burst', state.acid ? 'Acid' : ''), K4: item('Groove', GROOVES[state.groove]),
   }).catch(() => {}).finally(() => { monitorBusy = false; });
 }
@@ -583,6 +585,7 @@ if (isOutput) VrchApp.ready().then(() => {
   requestAnimationFrame(frame);
 }).catch(() => {});
 else VrchApp.ready().then(async () => {
+  VrchApp.monitor.hold?.({K3:K3_HOLD_MS})?.catch(() => {});
   try { const saved = await VrchApp.data.get('state'); state = restore(saved?.value); status('Stopped'); }
   catch (_) { status('Saved settings unavailable', true); }
   buildFreqs();

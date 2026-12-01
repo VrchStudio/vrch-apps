@@ -100,6 +100,11 @@ button.scene-preset-item.has-thumbnail { grid-template-columns: 42px minmax(0, 1
 .scene-picker-entry-summary__meta { min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; color: var(--scene-muted); font-size:var(--vrch-type-size); text-transform: uppercase; letter-spacing:var(--vrch-type-tracking); }
 .scene-picker-entry-summary__meta:empty { display: none; }
 
+/* App selection is identified by its border and mark on a neutral card. */
+[data-vrch-app-ui] .scene-picker-dialog {
+  --vrch-theme-selection: var(--vrch-surface-3);
+  --vrch-theme-wine: var(--vrch-surface-hover);
+}
 .ui-modal__dialog.scene-picker-dialog {
   --scene-picker-inline: 12px;
   width: min(920px, calc(100vw - 28px));

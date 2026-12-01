@@ -250,6 +250,7 @@
       const formula = FORMULAS[motion.formula], on = presetNow(), values = {};
       'abcd'.split('').forEach((name, i) => { values['E' + (i + 1)] = {label: name, value: two(motion.p[i] / 100) + (coarse[i] ? ' ×10' : '')}; });
       if (panel) values.E1 = {label: 'Choose', value: ''};
+      values.K1 = {label: $('speaker').getAttribute('aria-label') || 'Music'};
       values.K2 = {label: 'Next', value: (on < 0 ? '–' : on + 1) + '/' + formula.presets.length};
       values.K3 = {label: panel === 'figures' ? 'Close' : 'Figures', value: '', pressed: panel === 'figures'};
       values.K4 = {label: panel === 'player' ? 'Close' : 'Player', value: '', pressed: panel === 'player'};
@@ -514,7 +515,7 @@
   const KEYS = {K2: nextFigure, K3: () => openPanel(panel === 'figures' ? null : 'figures'), K4: () => openPanel(panel === 'player' ? null : 'player')};
   function onControl(event) {
     const control = event.control, knob = ['E1', 'E2', 'E3', 'E4'].indexOf(control);
-    if (player) player.wake();
+    if (player && control !== 'K1') player.wake();
     if (event.type === 'rotate') {
       const detents = Math.trunc(Number(event.delta) || 0);
       if (!detents || knob < 0) return;
@@ -522,6 +523,7 @@
     } else if (event.type === 'down') {
       if (held[control]) return;
       held[control] = true;
+      if (control === 'K1') { speakerTapped(); return; }
       if (knob < 0) return;
       if (panel && knob === 0) panelPress(); else { coarse[knob] = !coarse[knob]; label(); }
     } else if (event.type === 'up' || event.type === 'cancel') {
@@ -652,7 +654,7 @@
     button.firstElementChild.className = 'fas ' + (wanted ? 'fa-volume-high' : 'fa-volume-xmark');
   }
   function speakerTapped(event) {
-    event.stopPropagation();
+    event?.stopPropagation();
     if (!player) return;
     if (player.source !== 'music') { player.setMuted(false); setSource('music'); }
     else if (!player.muted && !player.audible && !player.sounding) { player.retryAt = 0; player.wake(); }

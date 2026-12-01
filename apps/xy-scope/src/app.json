@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "110249b3-0bb3-4f82-be29-1aa191df36dc",
   "name": "XY Scope",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entry": "index.html",
   "icon": "assets/icon.svg",
   "roles": [
@@ -23,7 +24,7 @@
         "title": "Quick start",
         "controls": [
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Hold the tone. The figure is now drawn by the sound itself."
           },
           {
@@ -110,11 +111,11 @@
         "title": "Keys",
         "controls": [
           {
-            "control": "K1 · Press",
-            "action": "Open Menu for Guide, audio, Reload or Exit."
+            "control": "Menu",
+            "action": "Open the menu for Guide, audio, Reload or Exit."
           },
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Hold on or off."
           },
           {
@@ -126,8 +127,8 @@
             "action": "Other page: Tone or Motion."
           },
           {
-            "control": "K4 · Hold",
-            "action": "Input mode, and back to the synth."
+            "control": "K2 · Press",
+            "action": "Switch between input mode and synth."
           }
         ]
       },
@@ -163,7 +164,7 @@
             "action": "Back to the default glow."
           },
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Freeze the picture, or let it run."
           }
         ]
@@ -177,7 +178,7 @@
           },
           {
             "control": "Synth, Input · Tap",
-            "action": "Switch mode, same as holding K4."
+            "action": "Switch mode, same as pressing K2."
           },
           {
             "control": "Value · Drag",
@@ -193,7 +194,7 @@
           },
           {
             "control": "Hold, Freeze · Tap",
-            "action": "Same as K2."
+            "action": "Hold the tone or freeze the input, like K1."
           }
         ]
       },

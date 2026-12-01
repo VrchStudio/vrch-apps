@@ -308,7 +308,8 @@ VrchApp.controls.onEvent(event => {
     else if (c === 'E2') toggleMute();
     else if (c === 'E3') cycleStep(ui.cursor);
     else if (c === 'E4') chooseParam(state.param + 1);
-    else if (c === 'K2') togglePlay();
+    else if (c === 'K1') togglePlay();
+    else if (c === 'K2') cycleSwing();
     else if (c === 'K3') hit();
     else if (c === 'K4') nextPattern();
   } else if (event.type === 'up' || event.type === 'cancel') {
@@ -378,7 +379,7 @@ function render() {
     const value = state.cells[cellIndex(state.pattern, state.sel, s)];
     toggle(b, 'on', value > 0); toggle(b, 'accent', value === 2); toggle(b, 'cursor', s === ui.cursor);
   });
-  $('play').innerHTML = (ui.playing ? 'Stop' : 'Start') + ' <small>K2</small>';
+  $('play').innerHTML = (ui.playing ? 'Stop' : 'Start') + ' <small>K1</small>';
   toggle($('play'), 'on', ui.playing);
 }
 function updateMonitor() {
@@ -387,7 +388,7 @@ function updateMonitor() {
   const item = (label, value) => ({label, value: String(value)}), p = PARAMS[state.param], v = state.voices[state.sel][p.key];
   VrchApp.monitor.set({
     E1: item('BPM', state.bpm), E2: item('Voice', VOICES[state.sel][0]), E3: item('Step', ui.cursor + 1),
-    E4: item(p.name, p.key === 'tune' && v > 0 ? '+' + v : v), K2: item(ui.playing ? 'Stop' : 'Start', ''),
+    E4: item(p.name, p.key === 'tune' && v > 0 ? '+' + v : v), K1: item(ui.playing ? 'Stop' : 'Start', ''), K2: item('Swing', SWING[state.swing][0]),
     K3: item('Hit', ''), K4: item('Pattern', PATTERN_NAMES[ui.queued >= 0 ? ui.queued : state.pattern]),
   }).catch(() => {}).finally(() => { monitorBusy = false; });
 }

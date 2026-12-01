@@ -13,7 +13,8 @@
   "name": "Hardware Check",
   "schema_version": 1,
   "sdk_version": 1,
-  "version": "1.6.8",
+  "requires_app_keys": 4,
+  "version": "1.7.0",
   "guide": {
     "description": "Check controls, sound, touch, camera and motion.",
     "sections": [
@@ -38,10 +39,6 @@
         "title": "Common controls",
         "controls": [
           {
-            "control": "K1 \u00b7 Press",
-            "action": "Open Menu and this guide."
-          },
-          {
             "control": "Tabs \u00b7 Tap",
             "action": "Choose a test."
           },
@@ -59,12 +56,12 @@
             "action": "Check counts and direction."
           },
           {
-            "control": "E1\u2013E4 / K2\u2013K4 \u00b7 Press",
+            "control": "E1\u2013E4 / K1\u2013K4 \u00b7 Press",
             "action": "Check press and release feedback."
           },
           {
             "control": "Pressure keys \u00b7 Press slowly",
-            "action": "Watch 0\u2013100% and release back to zero. K1 still opens Menu; use Console Monitor for its full travel."
+            "action": "Watch 0\u2013100% and release back to zero."
           }
         ]
       },
@@ -72,15 +69,15 @@
         "title": "Audio",
         "controls": [
           {
-            "control": "Record / Stop",
+            "control": "K2 \u00b7 Record / Stop",
             "action": "Capture up to 30 seconds, preserving both input channels."
           },
           {
-            "control": "Play recording / Stop playback",
+            "control": "K3 \u00b7 Play recording / Stop playback",
             "action": "Replay both channels through the selected output at the original level."
           },
           {
-            "control": "Play / Stop music",
+            "control": "K1 \u00b7 Play / Stop music",
             "action": "Test sound output."
           }
         ]
@@ -114,7 +111,7 @@
             "action": "Choose one or two hands; one is faster."
           },
           {
-            "control": "K2 \u00b7 Press",
+            "control": "K1 \u00b7 Press",
             "action": "Stop or start the camera."
           },
           {
@@ -140,7 +137,7 @@
             "action": "Adjust acceleration-curve sensitivity."
           },
           {
-            "control": "K2 \u00b7 Press",
+            "control": "K1 \u00b7 Press",
             "action": "Stop or start detection."
           },
           {
@@ -159,11 +156,11 @@
       },
       {
         "title": "System",
-        "text": "Tap the info icon beside Reset test. E2 chooses Device, Running or Battery; E1 scrolls; K2 refreshes."
+        "text": "Tap the info icon beside Reset test. E2 chooses Device, Running or Battery; E1 scrolls; K1 refreshes."
       },
       {
         "title": "Audio settings",
-        "text": "Choose audio ports and levels in Menu."
+        "text": "Choose audio ports and levels in Menu → Audio."
       },
       {
         "title": "Recording",

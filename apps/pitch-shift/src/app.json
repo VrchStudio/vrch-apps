@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "57e105f1-1e03-4283-8124-11020e5601d2",
   "name": "Pitch Shift",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -66,6 +67,10 @@
           {
             "control": "E4 · Press",
             "action": "Reset output volume to 75%."
+          },
+          {
+            "control": "K1 · Press",
+            "action": "Start audio or retry after an error."
           },
           {
             "control": "K2 · Press",

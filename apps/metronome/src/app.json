@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "2f91a6d2-f0b3-49dc-84fb-f168d6d98592",
   "name": "Metronome",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "entry": "index.html",
   "capabilities": {
     "controls": true,
@@ -41,11 +42,11 @@
         "controls": [
           {
             "control": "K1",
-            "action": "Open Menu for Guide, audio routing, Reload or Exit."
+            "action": "Start or stop playback."
           },
           {
             "control": "K2",
-            "action": "Start or stop playback."
+            "action": "Cycle subdivisions from 1× to 4×."
           },
           {
             "control": "K3",

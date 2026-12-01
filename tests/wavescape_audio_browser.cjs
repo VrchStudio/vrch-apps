@@ -83,7 +83,7 @@ const {chromium} = require('playwright');
     assert.equal(saved.value?.patchIndex,1,'Wait for the actual asynchronous save before Exit');
     const retained = JSON.stringify(saved.value);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', {name: 'Exit', exact: true}).click();
+    await page.getByRole('button', {name:/^Exit(?: App)?$/}).click();
     await page.waitForSelector('#library:not([hidden])');
     frame = await launch();await play();
     assert.equal(await frame.evaluate(async () => JSON.stringify((await VrchApp.data.get('wavescape')).value)), retained);

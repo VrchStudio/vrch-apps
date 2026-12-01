@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+- PitchPlay can stop and restart live audio or the demo with K1.
+
 ### Added
+
+- All 30 official Apps now use the four performance keys and describe them in Guide.
+
+- Test four-key Apps from a separate candidate catalog with the same packages on device and in the Playground.
 
 - MIDI Monitor starts with Listen on and connects the instrument input and computer output automatically on supported devices.
 
@@ -37,6 +43,10 @@
 - Turn the Visuals Player camera on or off from a button beside mute.
 
 ### Fixed
+
+- VibeLive Synth reports an offline Mac when sending a vibe at startup.
+
+- Visual picker cards use neutral gray for the current selection.
 
 - Attractor: a figure no longer thins out to a few dots while it performs, and a large output shows the same figure as the device.
 - Install Visuals Player from Official Apps on the device without the "package or installed App changed" error.

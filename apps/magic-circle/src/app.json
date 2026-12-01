@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "ce96ad6b-8e44-4661-83f4-823bd546aa19",
   "name": "Magic Circle",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "entry": "index.html",
   "roles": [
     "output"
@@ -23,7 +24,7 @@
         "controls": [
           {
             "control": "K1",
-            "action": "Open the shared Menu, including Guide and audio routing."
+            "action": "Turn synthesized sound on or off."
           },
           {
             "control": "E1 press",

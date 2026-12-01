@@ -213,7 +213,7 @@
   }
   function audioLost() {
     closeAudio(); holding = false; striking = false; dirty = true; publish();
-    notice('Sound stopped. Press K2 to retry.', true);
+    notice('Sound stopped. Press K1 to retry.', true);
   }
   // First sound. The engine starts from where the figure on screen will be when its first samples are shown, so the
   // picture carries on without a jump.
@@ -234,7 +234,7 @@
       if (error?.code === 'stale') return;
       holding = false; striking = false; dirty = true;
       const code = error?.code || error?.name;
-      notice(['capability_denied', 'io_not_authorized', 'permission_denied'].includes(code) ? 'Allow audio in Menu, then press K2.' : 'Sound unavailable. Press K2 to retry.', true);
+      notice(['capability_denied', 'io_not_authorized', 'permission_denied'].includes(code) ? 'Allow audio in Menu, then press K1.' : 'Sound unavailable. Press K1 to retry.', true);
     } finally { engaging = false; }
   }
   function onEngine(from, m) {
@@ -267,14 +267,14 @@
         for (let i = 0, frames = samples.length / 2; i < frames; i++) { const at = ((heard + i) % HEARD) * 2; heardRing[at] = samples[2 * i]; heardRing[at + 1] = samples[2 * i + 1]; }
         heard += samples.length / 2;
       });
-      opened.onError(() => { if (input === opened) { input = null; inputWaits = true; notice('Audio input stopped. Hold K4 for synth.', true); } });
+      opened.onError(() => { if (input === opened) { input = null; inputWaits = true; notice('Audio input stopped. Press K2 for synth.', true); } });
       notice('');
     } catch (error) {
       if (mine !== inputEpoch || mode !== 'input') return;
       const code = error?.code || error?.name, refused = ['permission_required', 'permission_denied', 'capability_denied', 'io_not_authorized', 'NotAllowedError'].includes(code);
       // A missing device is waited for; a refusal is not asked again until the visitor switches to input once more.
       inputWaits = !refused;
-      notice((refused ? 'Audio input is not allowed.' : 'No audio input.') + ' Hold K4 for synth.', true);
+      notice((refused ? 'Audio input is not allowed.' : 'No audio input.') + ' Press K2 for synth.', true);
     }
   }
   function closeInput() {
@@ -538,10 +538,9 @@
 
   /* ---------- controls ---------- */
   const downAt = {};
-  let modeTimer = 0;
   function setHold(on) { if (holding !== on) { holding = on; gate(); } }
   function setStrike(on) { if (striking !== on) { striking = on; gate(); } }
-  // K2: hold the tone, or in input mode freeze the picture.
+  // K1: hold the tone, or in input mode freeze the picture.
   const second = () => mode === 'input' ? setFrozen(!frozen) : setHold(!holding);
   function onControl(event) {
     const control = event.control, encoder = ['E1', 'E2', 'E3', 'E4'].indexOf(control);
@@ -552,14 +551,13 @@
       if (control in downAt) return;
       downAt[control] = performance.now();
       if (encoder >= 0) CONTROLS[page().keys[encoder]].press();
-      else if (control === 'K2') second();
+      else if (control === 'K1') second();
+      else if (control === 'K2') setMode(mode === 'input' ? 'synth' : 'input');
       else if (control === 'K3' && mode === 'synth') setStrike(true);
-      // K4 held: the other mode. A short press turns the page (on release).
-      else if (control === 'K4') modeTimer = setTimeout(() => { modeTimer = 0; setMode(mode === 'input' ? 'synth' : 'input'); }, 600);
+      else if (control === 'K4' && mode === 'synth') set('page', 1 - state.page);
     } else if (event.type === 'up' || event.type === 'cancel') {
       delete downAt[control];
       if (control === 'K3') setStrike(false);
-      else if (control === 'K4' && modeTimer) { clearTimeout(modeTimer); modeTimer = 0; if (event.type === 'up' && mode === 'synth') set('page', 1 - state.page); }
     }
   }
   function build() {
@@ -610,9 +608,10 @@
     monitorTimer = setTimeout(() => {
       const values = {};
       shown.keys.forEach((key, i) => { values['E' + (i + 1)] = {label: CONTROLS[key].label, value: CONTROLS[key].text()}; });
-      values.K2 = listening ? {label: 'Freeze', pressed: frozen} : {label: 'Hold', pressed: holding};
+      values.K2 = {label: 'Mode', value: listening ? 'Input' : 'Synth'};
+      values.K1 = listening ? {label: 'Freeze', pressed: frozen} : {label: 'Hold', pressed: holding};
       values.K3 = listening ? {label: ''} : {label: 'Strike', pressed: striking};
-      values.K4 = listening ? {label: 'Hold', value: 'Synth'} : {label: 'Page', value: shown.name};
+      values.K4 = listening ? {label: ''} : {label: 'Page', value: shown.name};
       try { void sdk.monitor.set(values).catch(() => {}); } catch (_) { /* unavailable */ }
     }, 40);
   }

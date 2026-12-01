@@ -109,7 +109,7 @@
     if (text && !keep) noticeTimer = setTimeout(() => { el.hidden = true; }, 3500);
   }
   function toneChanged() {
-    if (tone.problem) { if (mode === 'sound') mode = 'off'; notice(tone.problem === 'menu' ? 'Allow audio in Menu, then press K2.' : 'Sound unavailable. Press K2 to retry.', true); }
+    if (tone.problem) { if (mode === 'sound') mode = 'off'; notice(tone.problem === 'menu' ? 'Allow audio in Menu, then press K1.' : 'Sound unavailable. Press K1 to retry.', true); }
     label();
   }
   let listenTimer = 0;
@@ -216,8 +216,8 @@
         E1: {label: 'n', value: state.kn ? state.n + ' + ' + state.kn : String(state.n), pressed: !!state.kn}, E2: {label: 'm', value: state.km ? state.m + ' + ' + state.km : String(state.m)},
         // (For a moment after E3 is pressed its label says what the output now shows.)
         E3: performance.now() < outputShown ? {label: 'Output', value: OUTPUTS[state.output].name} : {label: 'Drive', value: state.drive + '%'}, E4: {label: 'Shape', value: shapeName()},
-        K2: mode === 'listen' ? {label: 'Listen', value: heard === null ? '' : noteName(LOWEST_HZ * 2 ** (heard / 12)), pressed: true}
-          : {label: 'Sound', value: mode === 'sound' ? 'on · ' + noteName(hertz()) : 'off', pressed: mode === 'sound'},
+        K1: {label: 'Sound', value: mode === 'sound' ? noteName(hertz()) : 'off', pressed: mode === 'sound'},
+        K2: {label: 'Listen', value: mode === 'listen' && heard !== null ? noteName(LOWEST_HZ * 2 ** (heard / 12)) : '', pressed: mode === 'listen'},
         K3: {label: 'Scatter', value: '', pressed: shaking},
         K4: {label: 'Preset', value: (on < 0 ? '–' : on + 1) + '/' + PRESETS.length},
       };
@@ -330,14 +330,15 @@
     E3: () => { if (!relay) return; state.output = (state.output + 1) % OUTPUTS.length; outputShown = performance.now() + 1600; setTimeout(label, 1650); changed(); },
     // Between two plates: to the nearer one. On a plate: to the next, and from the last back to the first.
     E4: () => { const near = Math.round(state.shape / 100) * 100; state.shape = state.shape !== near ? near : near === LAST ? 0 : near + 100; changed(JUMP_MS); },
-    K2: () => setMode(mode === 'off' ? 'sound' : mode === 'sound' ? 'listen' : 'off'),
+    K1: () => setMode(mode === 'sound' ? 'off' : 'sound'),
+    K2: () => setMode(mode === 'listen' ? 'off' : 'listen'),
     K3: () => { scatter(); shake(true); },
     K4: nextPreset,
   };
   const down = {};
   function onControl(event) {
     const control = event.control;
-    // The first knob or key opens the sound, silent, so that K2 finds it ready.
+    // The first knob or key opens the sound, silent, so that K1 finds it ready.
     tone.ready();
     if (event.type === 'rotate') {
       const detents = Math.trunc(Number(event.delta) || 0);

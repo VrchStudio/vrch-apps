@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "7302bb7a-d821-46c5-8c70-67ce366d0579",
   "name": "MIDI Monitor",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "entry": "index.html",
   "icon": "icon.svg",
   "capabilities": {
@@ -55,11 +56,11 @@
         "title": "Press a key",
         "controls": [
           {
-            "control": "K1 · Menu",
-            "action": "Open the system Menu."
+            "control": "K2 · Press",
+            "action": "Open the MIDI input chooser."
           },
           {
-            "control": "K2 · Listen",
+            "control": "K1 · Press",
             "action": "Incoming notes sound by default. Press to mute or listen again."
           },
           {

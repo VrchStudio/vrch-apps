@@ -54,7 +54,8 @@ function monitor() {
     if (closed) return;
     void sdk.monitor.set({
       ...Object.fromEntries(config.parameters.map(p=>[p.control,{label:p.label,value:parameterText(p)}])),
-      K2: {label: primaryAction().monitor, pressed: phase === 'live' && state.bypass},
+      K1: {label: phase === 'live' ? 'Stop' : primaryAction().monitor},
+      K2: {label: phase === 'live' ? primaryAction().monitor : '', pressed: phase === 'live' && state.bypass},
       K3: {label: 'Prev voice'}, K4: {label: 'Next voice'}
     }).catch(() => {});
   }, 32);
@@ -134,7 +135,7 @@ async function stop() {
 function errorMessage(error) {
   if (preview) return 'Choose Listen to preview in Apps.';
   if (error.code === 'voice_engine_unavailable') return 'Voice engine could not start. Retry.';
-  if (error.code === 'echo_cancellation_unavailable') return 'Choose another input or turn off Echo cancellation in Device → Audio.';
+  if (error.code === 'echo_cancellation_unavailable') return 'Choose another input or turn off Echo cancellation in Menu → Audio.';
   if (error.code === 'echo_cancellation_sdk_required') return 'Update My Apps to enable echo control.';
   if (error.code === 'unsupported_environment') return 'Audio unavailable in this browser.';
   if (error.code === 'permission_required') return 'Allow microphone in browser.';
@@ -314,7 +315,8 @@ async function init() {
         const value = p.id === 'texture' ? config.voices[voiceIndex()].texture : p.default;
         if (p.id === 'level') change({level:value}); else adjust({[p.id]:value});
       }
-      if (event.control === 'K2') void primary();
+      if (event.control === 'K1') void controlAudio();
+      if (event.control === 'K2' && phase === 'live') void primary();
       if (event.control === 'K3') nextVoice(-1);
       if (event.control === 'K4') nextVoice(1);
     }

@@ -1,5 +1,10 @@
 # Drum 808
 
+## 1.1.0
+
+- The guide and audio instructions now use the same Menu name as the controls.
+- K1 starts and stops the beat. K2 changes swing.
+
 ## 1.0.3
 
 - Show Stopped instead of an audio error when the App opens before you press anything.

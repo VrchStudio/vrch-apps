@@ -2,12 +2,13 @@
   "schema_version": 1,
   "id": "13c783df-6a9a-4a60-80b1-1754d8293291",
   "name": "Vape Grain",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "roles": [
     "output"
   ],
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -27,7 +28,7 @@
           },
           {
             "control": "K2 · Press",
-            "action": "Cycle the nine instruments; hold K2 to switch between the cat and the stick figure."
+            "action": "Cycle the nine instruments."
           },
           {
             "control": "Vape · Breathe",
@@ -60,11 +61,11 @@
           },
           {
             "control": "K2 · Press",
-            "action": "Next instrument (on release)."
+            "action": "Next instrument."
           },
           {
-            "control": "K2 · Hold",
-            "action": "Switch the character: cat or stick figure. The top-bar CAT / MAN button does the same."
+            "control": "K1 · Press",
+            "action": "Switch between the cat and the stick figure."
           },
           {
             "control": "K3 · Hold",
@@ -79,8 +80,8 @@
             "action": "Play a steady breath while touched."
           },
           {
-            "control": "K1 · Press",
-            "action": "System Menu: Guide, audio routing and gains, Exit."
+            "control": "Menu",
+            "action": "Open the menu for Guide, audio routing and Exit."
           }
         ]
       },

@@ -1,5 +1,9 @@
 # Attractor
 
+## 0.9.0
+
+- K1 operates the speaker button to play, mute or unmute music.
+
 ## 0.8.1
 
 - Output in Figures has three choices, Whole, Three and Mirror, in one row. Close is gone; an output that was set to it shows the whole figure.

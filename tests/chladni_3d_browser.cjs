@@ -1,6 +1,6 @@
 // Chladni 3D in the real Playground, with the Chladni harness (tests/chladni_playground.cjs, CHLADNI_SLUG=chladni-3d):
 // it opens silent with the box and its sand and asks for nothing; E1, E2 and E4 change n, m and l, a press of E4 the
-// weave; K2 plays the note through the host; a large output follows the device; the figure comes back after a reload.
+// weave; K1 plays the note through the host; a large output follows the device; the figure comes back after a reload.
 //   node tests/chladni_3d_browser.cjs            (CHLADNI_GPU=1 and CHLADNI_ORIGIN work as for Chladni)
 process.env.CHLADNI_SLUG = 'chladni-3d'; process.env.CHLADNI_OUT = process.env.CHLADNI_OUT || '/tmp/chladni-3d-test';
 const assert = require('node:assert/strict'), path = require('node:path');
@@ -26,10 +26,10 @@ const {open, OUT, GPU} = require('./chladni_playground.cjs');
     await v.press(3); await v.page.waitForTimeout(400);
     const woven = await state(app); assert.notEqual(woven.weave, turned.weave, 'a press of E4 changes the weave');
 
-    await v.key(1); await v.page.waitForTimeout(1200);
+    await v.key(0); await v.page.waitForTimeout(1200);
     const sounding = await state(app), heard = await t.heard(v.page, 800);
     result.sound = {state: sounding.sound, note: sounding.note, heard};
-    assert.equal(sounding.sound, true); assert(heard.left > 0.001, 'K2 plays the note through the host: ' + JSON.stringify(heard));
+    assert.equal(sounding.sound, true); assert(heard.left > 0.001, 'K1 plays the note through the host: ' + JSON.stringify(heard));
     assert.deepEqual(await everyFrame(v.page, () => window.__asked || []), [], 'sound asks for no input');
     await v.key(1); await v.key(1); await v.page.waitForTimeout(400);
 
