@@ -1370,7 +1370,7 @@
     },
     "13c783df-6a9a-4a60-80b1-1754d8293291": {
       "slug": "vape-grain",
-      "latest": "1.11.0",
+      "latest": "1.12.0",
       "versions": {
         "1.9.0": {
           "version": "1.9.0",
@@ -1447,6 +1447,25 @@
             "updateApi": 1
           },
           "notes": "- Show the stage on a large output or second screen: the figure, vapour and light follow every breath on the device."
+        },
+        "1.12.0": {
+          "version": "1.12.0",
+          "name": "Vape Grain",
+          "tag": "vape-grain-v1.12.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/vape-grain-v1.12.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/vape-grain-v1.12.0/vape-grain-1.12.0.vrchapp",
+          "size": 101953,
+          "sha256": "d66a847dffe48f12a3a22d4200425d170e3bbdd39881616e01c904b3e534f85e",
+          "packageDigest": "d66a847dffe48f12a3a22d4200425d170e3bbdd39881616e01c904b3e534f85e",
+          "revision": "860faaf4e654af5b2ef0a01ed48909b0535693efd850b5c77794e666859ecd2d",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 switches characters and K2 selects the next instrument."
         }
       },
       "guide": {
@@ -1461,7 +1480,7 @@
               },
               {
                 "control": "K2 · Press",
-                "action": "Cycle the nine instruments; hold K2 to switch between the cat and the stick figure."
+                "action": "Cycle the nine instruments."
               },
               {
                 "control": "Vape · Breathe",
@@ -1494,11 +1513,11 @@
               },
               {
                 "control": "K2 · Press",
-                "action": "Next instrument (on release)."
+                "action": "Next instrument."
               },
               {
-                "control": "K2 · Hold",
-                "action": "Switch the character: cat or stick figure. The top-bar CAT / MAN button does the same."
+                "control": "K1 · Press",
+                "action": "Switch between the cat and the stick figure."
               },
               {
                 "control": "K3 · Hold",
@@ -1513,8 +1532,8 @@
                 "action": "Play a steady breath while touched."
               },
               {
-                "control": "K1 · Press",
-                "action": "System Menu: Guide, audio routing and gains, Exit."
+                "control": "Menu",
+                "action": "Open the menu for Guide, audio routing and Exit."
               }
             ]
           },
