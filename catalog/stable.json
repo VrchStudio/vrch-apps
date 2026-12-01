@@ -5996,7 +5996,7 @@
     },
     "59388a02-eddb-46de-b431-2d2ccdef7b2e": {
       "slug": "palmnotes-beat",
-      "latest": "0.1.1",
+      "latest": "0.2.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -6035,6 +6035,25 @@
             "updateApi": 1
           },
           "notes": "- Open the songbook and show the live camera on both screens on earlier Playground hosts."
+        },
+        "0.2.0": {
+          "version": "0.2.0",
+          "name": "PalmNotes Beat",
+          "tag": "palmnotes-beat-v0.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-beat-v0.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-beat-v0.2.0/palmnotes-beat-0.2.0.vrchapp",
+          "size": 16873634,
+          "sha256": "9bfd98234ee53bab029e99e593a42d97e87c188134a0ac4619137f9a71970878",
+          "packageDigest": "9bfd98234ee53bab029e99e593a42d97e87c188134a0ac4619137f9a71970878",
+          "revision": "a4f43539db2bc11f0c8054f8ecae64641b74be8d509b19ef23ec7ec3167e0304",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 controls camera play and K2 controls touch play.\n\n- Open the songbook and show the live camera on both screens on earlier Playground hosts."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iI2RlZGVkZSIgZD0iTTEwIDM2cS0yLTcgMy04dDggNlYxM3EwLTcgNi02IDMgMCAzIDZ2MTZoMlY4cTAtNiA1LTZ0NSA2djIyaDJWMTRxMC02IDUtNnQ1IDZ2MjZxMCAxOS0xOCAyMS0xMiAxLTE4LTl6Ii8+PHBhdGggZmlsbD0iI2ZmMTQ5MyIgZD0iTTMwIDM2aDE3djVIMzZ2OXEwIDYtNyA1dC0yLTlsMy0xeiIvPjwvc3ZnPgo=",
@@ -6043,7 +6062,7 @@
         "sections": [
           {
             "title": "Play with your hands",
-            "text": "Choose Start camera or press K2. Show both hands. Play with your left hand and make a fist with your right. Raise 1–5 fingers for Do–Sol, extend your thumb and pinky for La, or make an OK sign for Si. Close and reopen your hand to repeat a note. Point your other thumb up or down to change octave."
+            "text": "Choose Start camera or press K1. Show both hands. Play with your left hand and make a fist with your right. Raise 1–5 fingers for Do–Sol, extend your thumb and pinky for La, or make an OK sign for Si. Close and reopen your hand to repeat a note. Point your other thumb up or down to change octave."
           },
           {
             "title": "Choose your pace",
@@ -6054,11 +6073,11 @@
             "controls": [
               {
                 "control": "K1",
-                "action": "Host menu"
+                "action": "Start or stop camera play."
               },
               {
                 "control": "K2",
-                "action": "Start or stop the camera and sound"
+                "action": "Start or stop Play by touch."
               },
               {
                 "control": "K3",
