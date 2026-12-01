@@ -1693,7 +1693,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.6.3",
+      "latest": "0.7.0",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -1865,6 +1865,25 @@
             "updateApi": 1
           },
           "notes": "- Keep the sound on when you press K2 on the device: the music and body tracking now load while the App waits for K2, so playing starts sooner."
+        },
+        "0.7.0": {
+          "version": "0.7.0",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.0/body-vibes-0.7.0.vrchapp",
+          "size": 43695307,
+          "sha256": "3b1a23bcd1a241cba5c63715417cea7e31dbd09cd49c29c9c86fb6feb0ffc60b",
+          "packageDigest": "3b1a23bcd1a241cba5c63715417cea7e31dbd09cd49c29c9c86fb6feb0ffc60b",
+          "revision": "b78f60eee3459374fb8f5118a1a9191136f78183eacefa365493dfb2f66f3aaa",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 starts or retries tracking and K2 calibrates the midpoint when live."
         }
       },
       "guide": {
@@ -1907,6 +1926,10 @@
                 "action": "Hold both hands clearly above the top of your head to switch to vocals. Once playing, vocals continue if your hands leave through the top of the picture while your head and shoulders stay visible. Bring either hand back below your head to stop vocals."
               },
               {
+                "control": "K1 · Press",
+                "action": "Start tracking, or retry after a camera or sound error."
+              },
+              {
                 "control": "K2 · Press / CALIBRATE",
                 "action": "Immediately set your current position as the tone midpoint. Keep your face visible. Raising your arms does not reset or change the tone midpoint. Press again after changing position. The midpoint survives brief tracking loss; Reload starts a fresh session."
               },
@@ -1920,7 +1943,7 @@
               },
               {
                 "control": "E2–E4 / K3–K4",
-                "action": "No App actions. K1 opens the shared Menu, Guide and Exit."
+                "action": "No App actions."
               }
             ]
           },
