@@ -872,7 +872,7 @@
     },
     "ebdf21dc-2abf-40af-af1d-20d032fe5862": {
       "slug": "wavescape",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -930,6 +930,25 @@
             "updateApi": 1
           },
           "notes": "- Show the wavetable full screen on a large output or second screen, glowing with the sound and pulsing with the sequencer."
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "name": "Wavescape",
+          "tag": "wavescape-v1.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/wavescape-v1.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/wavescape-v1.2.0/wavescape-1.2.0.vrchapp",
+          "size": 95317,
+          "sha256": "2110b0439e0d249e18c08ecc5d83a93940cbccdf12b262ae8d40b62259c039e4",
+          "packageDigest": "2110b0439e0d249e18c08ecc5d83a93940cbccdf12b262ae8d40b62259c039e4",
+          "revision": "05c26d53ba8049f1a4d7354a335eb4ffec081bb41289fbb3d1432f64e1e34056",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts the sequence and K2 cycles Note, Arp and Seq modes."
         }
       },
       "guide": {
@@ -939,7 +958,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Start or stop the patch's sequence."
               },
               {
@@ -964,8 +983,12 @@
                 "action": "Return that parameter to the patch's factory value."
               },
               {
+                "control": "K1 · Press",
+                "action": "Start or stop the sequencer."
+              },
+              {
                 "control": "K2 · Press",
-                "action": "Sequencer start / stop."
+                "action": "Cycle Note, Arp and Seq modes."
               },
               {
                 "control": "K3 · Press",
