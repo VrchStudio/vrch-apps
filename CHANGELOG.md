@@ -4,6 +4,8 @@
 
 ### Added
 
+- All 30 official Apps now use the four performance keys and describe them in Guide.
+
 - Test four-key Apps from a separate candidate catalog with the same packages on device and in the Playground.
 
 - MIDI Monitor starts with Listen on and connects the instrument input and computer output automatically on supported devices.

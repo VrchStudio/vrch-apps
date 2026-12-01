@@ -355,7 +355,8 @@ VrchApp.controls.onEvent(event => {
     else if (c === 'E2') cycleScale();
     else if (c === 'E3') cyclePalette();
     else if (c === 'E4') cycleTimbre();
-    else if (c === 'K2') togglePlay();
+    else if (c === 'K1') togglePlay();
+    else if (c === 'K2') cycleRate();
     else if (c === 'K3') ui.k3At = performance.now();
     else if (c === 'K4') cycleGroove();
   } else if (event.type === 'up' || event.type === 'cancel') {
@@ -516,7 +517,7 @@ function updateMonitor() {
   VrchApp.monitor.set({
     E1: item('BPM', state.bpm), E2: item('Density', state.density),
     E3: item('Energy', state.energy),
-    E4: item('Drive', state.drive), K2: item(ui.playing ? 'Stop' : 'Start', ''),
+    E4: item('Drive', state.drive), K2: item('Rate', RATES[state.rate]), K1: item(ui.playing ? 'Stop' : 'Start', ''),
     K3: item('Burst', state.acid ? 'Acid' : ''), K4: item('Groove', GROOVES[state.groove]),
   }).catch(() => {}).finally(() => { monitorBusy = false; });
 }

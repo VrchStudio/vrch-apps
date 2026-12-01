@@ -1,5 +1,9 @@
 # PitchPlay
 
+## 0.2.0
+
+- K1 controls audio startup and retry. K2 compares the original sound while live.
+
 ## 0.1.1
 
 - Add a VRCH-style vector microphone and pitch icon.

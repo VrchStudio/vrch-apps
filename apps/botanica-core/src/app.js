@@ -176,7 +176,7 @@
       phase = 'error'; dirty = true;
       const code = error.code || error.name;
       if (code !== 'unsupported_environment') scheduleRetry();
-      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in the K1 Menu, then tap the garden.'
+      notice(code === 'audio_device_unavailable' ? 'Choose an available OUT in Device, then tap the garden.'
         : code === 'unsupported_environment' ? 'Audio is unavailable here. Launch on the device.' : 'Tap the garden to start audio.', true);
     }
   }
@@ -277,9 +277,10 @@
       return;
     }
     if (e.type !== 'down') return;
-    if (e.control === 'K2') { ensureAudio(); selectSpecimen(state.specimen + 1, hostToast); }
+    if (e.control === 'K1') setPlaying(!state.playing);
+    else if (e.control === 'K2') { ensureAudio(); selectSpecimen(state.specimen + 1, hostToast); }
     else if (e.control === 'K3') setPage(state.page + 1);
-    else if (e.control === 'K4') setPlaying(!state.playing);
+    else if (e.control === 'K4') toggleMode();
   }
 
   /* ── build & wire ─────────────────────────────────────────────────── */
@@ -304,7 +305,7 @@
   }
   function buildForm() {
     const el = $('form');
-    if (!form.length) { el.innerHTML = '<div class="seg on"><span>STANDBY · PRESS K4 TO GROW</span></div>'; return; }
+    if (!form.length) { el.innerHTML = '<div class="seg on"><span>STANDBY · PRESS K1 TO GROW</span></div>'; return; }
     el.innerHTML = form.map((n, i) => `<div class="seg${i === secIdx ? ' on' : i < secIdx ? ' done' : ''}" style="flex-grow:${(lens[i] || 1) + (i === secIdx ? 6 : 0)}"><i></i><span>${i === secIdx ? SECTIONS[n].en : ''}</span></div>`).join('');
   }
   function build() {
@@ -364,7 +365,8 @@
       PAGES[state.page].keys.forEach((key, i) => { values['E' + (i + 1)] = { label: PARAMS[key].label, value: PARAMS[key].fmt(state[key]) }; });
       values.K2 = { label: 'Specimen', value: SPECIMENS[state.specimen].name };
       values.K3 = { label: 'Page', value: PAGES[state.page].title };
-      values.K4 = { label: 'Grow', pressed: state.playing };
+      values.K4 = { label: 'Scale', value: MODES[state.mode] };
+      values.K1 = { label: 'Grow', pressed: state.playing };
       try { void sdk.monitor.set(values).catch(() => {}); } catch (_) { /* unavailable */ }
     }, 40);
   }

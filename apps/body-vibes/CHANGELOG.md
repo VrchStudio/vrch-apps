@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.7.0
+
+- K1 starts or retries tracking and K2 calibrates the midpoint when live.
+
 ## 0.6.3
 
 - Keep the sound on when you press K2 on the device: the music and body tracking now load while the App waits for K2, so playing starts sooner.

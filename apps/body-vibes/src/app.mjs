@@ -43,12 +43,12 @@ async function release(){
   parts.player?.port.postMessage({type:'stop'});parts.tracker?.close();
   await Promise.allSettled([parts.camera?.close(),parts.output?.close(),parts.ac?.close()]);
 }
-// Opening links must not ask for the camera before the visitor acts: the App waits in 'ready' until K2.
+// Opening links must not ask for the camera before the visitor acts: the App waits in 'ready' until K1.
 function failureText(error){
-  if(error?.code==='permission_required')return ['Camera blocked.','Allow the camera, then press K2 to try again.'];
-  if(error?.code==='interaction_required')return ['Sound is waiting.','Press K2 to start.'];
-  if(error?.code==='camera_unavailable'||error?.code==='camera_closed')return ['No camera picture.','Connect a camera, then press K2 to try again.'];
-  return ['Let’s try again.','Check camera and sound in Menu, then press K2.'];
+  if(error?.code==='permission_required')return ['Camera blocked.','Allow the camera, then press K1 to try again.'];
+  if(error?.code==='interaction_required')return ['Sound is waiting.','Press K1 to start.'];
+  if(error?.code==='camera_unavailable'||error?.code==='camera_closed')return ['No camera picture.','Connect a camera, then press K1 to try again.'];
+  return ['Let’s try again.','Check camera and sound in Menu, then press K1.'];
 }
 function fail(error){if(closed||phase==='error'||phase==='preview')return;if(error?.code!=='camera_closed'&&error?.code!=='permission_required')console.error('BODY VIBES',error);phase='error';audio={bass:0,synth:0,vocal:0};void release();prompt(...failureText(error));renderSensitivity();$('tracking').textContent='STOPPED';for(const key of ['bass','synth','vocal']){$(key).classList.remove('active');$(key+'-value').textContent='OFF';$(key+'-meter').style.width='0';}}
 async function start(){
@@ -58,10 +58,10 @@ async function start(){
     for(const key of ['bass','synth','vocal'])document.documentElement.style.setProperty('--'+key,config.colors[key]);
     // A browser Preview that hands this App its own camera plays like the device; without one it stays a preview.
     if(sdk.context.mode==='preview'&&!await sdk.camera.devices().then(()=>true,()=>false)){phase='preview';prompt('Your body is the instrument.','Launch on the device to play with your arms.');return;}
-    phase='ready';prompt('Your body is the instrument.','Press K2 to begin.');renderSensitivity();prepare();
+    phase='ready';prompt('Your body is the instrument.','Press K1 to begin.');renderSensitivity();prepare();
   }catch(error){fail(error);}
 }
-// Music and tracking load while the App waits for K2: they need no permission, and loading them with the sound
+// Music and tracking load while the App waits for K1: they need no permission, and loading them with the sound
 // already open can keep a small device so busy that its audio port closes.
 let stems=null;
 function prepare(){
@@ -86,7 +86,7 @@ async function begin(){
   try{
     prepare();const trackingReady=tracker.ready,music=stems;
     prompt('Make some room.','Allow camera and sound when asked.');
-    // Sound first, while the K2 press still counts as the visitor's action; the camera can take seconds to open.
+    // Sound first, while the K1 press still counts as the visitor's action; the camera can take seconds to open.
     output=await sdk.audio.openOutput({channels:2});if(closed||phase==='error'){await release();return;}output.onError(fail);
     camera=await sdk.camera.open({width:640,height:480,frameRate:24});if(closed||phase==='error'){await release();return;}camera.onError(fail);
     ac=new AudioContext({sampleRate:48000,latencyHint:'interactive',sinkId:{type:'none'}});await ac.audioWorklet.addModule(new URL('player-worklet.js',import.meta.url));
@@ -117,7 +117,7 @@ function normalizeSensitivity(value){
 function renderSensitivity(){
   clearTimeout(sensitivityMonitorTimer);
   sensitivityMonitorTimer=setTimeout(()=>{
-    if(!closed&&config)void sdk.monitor.set({E1:{label:sensitivitySaveIssue?'Not saved':config.controls.toneSensitivity.label,value:sensitivity+'%'},K2:{label:phase==='live'?'Calibrate':phase==='ready'||phase==='error'?'Start':''}}).catch(()=>{});
+    if(!closed&&config)void sdk.monitor.set({E1:{label:sensitivitySaveIssue?'Not saved':config.controls.toneSensitivity.label,value:sensitivity+'%'},K1:{label:phase==='ready'?'Start':phase==='error'?'Retry':''},K2:{label:phase==='live'?'Calibrate':''}}).catch(()=>{});
   },32);
 }
 async function loadSensitivity(){
@@ -159,9 +159,10 @@ function startCalibration(){
 if(!isOutput)$('calibrate-tone').addEventListener('click',startCalibration);
 if(!isOutput)sdk.controls.onEvent(event=>{
   if(event.type==='rotate'&&event.control==='E1'){adjustSensitivity(event.delta);return;}
+  if(event.control==='K1' && event.type==='down' && (phase==='ready'||phase==='error'))void begin();
   if(event.control!=='K2')return;
   if(event.type==='up'||event.type==='cancel')calibrationKeyDown=false;
-  else if(event.type==='down'&&!calibrationKeyDown){calibrationKeyDown=true;if(phase==='ready'||phase==='error')void begin();else startCalibration();}
+  else if(event.type==='down'&&!calibrationKeyDown){calibrationKeyDown=true;startCalibration();}
 });
 addEventListener('blur',()=>{calibrationKeyDown=false;});
 function renderIndicators(v){

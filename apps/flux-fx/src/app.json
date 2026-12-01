@@ -1,5 +1,6 @@
 {
- "schema_version":1,"id":"47178724-d446-4b53-b30b-77e9f7e7624a","name":"Flux FX","version":"1.0.1","entry":"index.html","icon":"assets/flux-fx.svg","sdk_version":1,"data_schema_version":1,
+ "schema_version":1,"id":"47178724-d446-4b53-b30b-77e9f7e7624a","name":"Flux FX","version":"1.1.0","entry":"index.html","icon":"assets/flux-fx.svg","sdk_version":1,
+  "requires_app_keys": 4,"data_schema_version":1,
  "capabilities":{"controls":true,"audio_input":true,"audio_output":true,"websocket":[]},
  "guide":{"description":"Perform a live DJ set with beat repeats, filter sweeps, echo throws and rhythmic cuts over your real IN.","sections":[
   {"title":"Quick start","controls":[
@@ -13,9 +14,9 @@
    {"control":"E3 · Turn","action":"Color: filter resonance and echo tone."},
    {"control":"E4 · Turn","action":"Mix: dry IN to the performed effects."},
    {"control":"E2–E4 · Press","action":"Unassigned."},
-   {"control":"K2 · Press","action":"Toggle FX / dry bypass. Start or retry if audio is stopped."},
+   {"control":"K2 · Press","action":"Toggle FX / dry bypass."},
    {"control":"K4 · Hold","action":"Perform a fast Roll + Echo fill. Release or open Menu to end it."},
-   {"control":"K1 · Press","action":"System Menu, routing/gains, Guide, Reload and Exit."}
+   {"control":"K1 · Press","action":"Start audio or retry after an error."}
   ]},
   {"title":"Touch performance","controls":[
    {"control":"Sweep","action":"Hold for a filter sweep. Drag left/right from low-pass to high-pass; up/down changes resonance."},
@@ -23,7 +24,7 @@
    {"control":"Echo","action":"Throw an echo. Drag left/right for beat time; up/down sets feedback."},
    {"control":"Chop","action":"Cut the live sound rhythmically. Drag left/right for rate; up/down sets gate width."}
   ]},
-  {"title":"Beat and audio","text":"Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. K1 Menu owns routing and App gains. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."},
+  {"title":"Beat and audio","text":"Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Device. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."},
   {"title":"Saved settings","text":"Tempo, Energy, Color, Mix, Auto and FX state save automatically. Preview/device data are separate. Pads and Fill are momentary and never saved. Previous sound settings remain in App data. Changing audio routes reopens audio and clears held gestures. Reload restarts processing; Exit releases audio."}
  ]}
 }

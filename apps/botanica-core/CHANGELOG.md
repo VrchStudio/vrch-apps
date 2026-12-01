@@ -1,5 +1,9 @@
 # Botanica Core
 
+## 2.3.0
+
+- K1 toggles Grow and K4 changes between major and minor.
+
 ## 2.2.3
 
 - Turning a knob, restoring a value or changing the specimen with K2 now shows the new value once, at the top of the screen, instead of also over the garden.

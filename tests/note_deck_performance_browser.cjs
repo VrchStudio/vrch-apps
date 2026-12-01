@@ -29,7 +29,7 @@ const {chromium} = require('playwright');
     const pad = page.locator('[data-note="48"]');
     await pad.click();
     assert.equal(await status.textContent(),'Not sent · Connect USB');
-    await page.evaluate(() => window.control({type:'down',control:'K2'}));
+    await page.evaluate(() => window.control({type:'down',control:'K1'}));
     assert.deepEqual(await page.evaluate(() => window.sent),[]);
     await button('Connect USB').click();
     assert(await button('USB · Ch 1').isVisible());
@@ -41,20 +41,25 @@ const {chromium} = require('playwright');
     assert(velocities[0]>=24 && velocities[0]<35 && velocities[4]>=120);
     assert(velocities[1]>=70 && velocities[2]>=79 && velocities[3]<=90);
     assert.equal(new Set(velocities).size,5);
-    await button('Macros 1–4').click();
+    await page.evaluate(() => {
+      window.control({type:'down',control:'K2'});
+      window.control({type:'down',control:'K2'});
+      window.control({type:'up',control:'K2'});
+    });
+    assert(await button('Macros 5–8').isVisible());
     await button('C Major').click();
     assert(await page.locator('#velocity-tip').isVisible());
     assert(await status.evaluate(e => document.elementFromPoint(e.getBoundingClientRect().right-4,e.getBoundingClientRect().top+4)===e));
     await page.evaluate(() => {
       window.sent.length=0;
       window.control({type:'rotate',control:'E1',delta:4});
-      window.control({type:'down',control:'K2'});
+      window.control({type:'down',control:'K1'});
     });
     // Changing root while a performance key is held must preserve its release.
     await page.locator('#roots button').nth(2).click();
     assert.deepEqual(await page.evaluate(() => window.sent),[[176,24,68],[176,100,127]]);
     await page.evaluate(() => {
-      window.control({type:'up',control:'K2'});
+      window.control({type:'up',control:'K1'});
       window.control({type:'down',control:'K3'});
       window.control({type:'up',control:'K3'});
       window.control({type:'down',control:'K4'});

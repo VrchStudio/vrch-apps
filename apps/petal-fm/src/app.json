@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "b542c073-74de-4fd7-86a7-b9a5c025e130",
   "name": "Petal FM",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -42,6 +43,10 @@
           {
             "control": "E1–E4 · Press",
             "action": "Return that parameter to its default."
+          },
+          {
+            "control": "K1 · Press",
+            "action": "Clear latched chord modifiers."
           },
           {
             "control": "K2 · Press",

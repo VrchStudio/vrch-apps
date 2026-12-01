@@ -1,5 +1,9 @@
 # Vape Grain
 
+## 1.12.0
+
+- K1 switches characters and K2 selects the next instrument.
+
 ## 1.11.0
 
 - Show the stage on a large output or second screen: the figure, vapour and light follow every breath on the device.

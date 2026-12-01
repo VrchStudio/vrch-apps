@@ -91,7 +91,7 @@ async function boot(){
     const voice=config.voices.find(v=>v.id===settings.voice);
     void sdk.monitor.set({E1:{label:'Volume',value:settings.volume+'%'},E2:{label:'Voice',value:voice.name},
       E3:{label:active?'':'Song',value:active?'':String(index+1)},E4:{label:active?'':'Tempo',value:active?'':String(bpm)},
-      K2:{label:active?'Stop':'Start'},K3:{label:active?'':'Swap'},K4:{label:active?'':'Songs'}}).catch(()=>{});
+      K1:{label:active?(manual?'':'Stop'):'Camera'},K2:{label:active?(manual?'Stop':''):'Touch'},K3:{label:active?'':'Swap'},K4:{label:active?'':'Songs'}}).catch(()=>{});
   }
   function stop(){held=null;readyHands=false;sounding=null;void audio.stop();}
   async function start(tap){
@@ -146,7 +146,8 @@ async function boot(){
     }
     if(e.type==='up'||e.type==='cancel')pressed.delete(e.control);
     if(e.type!=='down'||pressed.has(e.control))return;pressed.add(e.control);
-    if(e.control==='K2')void start(false);
+    if(e.control==='K1'&&(!busy()||!manual))void start(false);
+    if(e.control==='K2'&&(!busy()||manual))void start(true);
     if(e.control==='K3'&&!busy()){settings.melodyHand=settings.melodyHand==='left'?'right':'left';save();dirty=true;controls();}
     if(e.control==='K4')book();
   });

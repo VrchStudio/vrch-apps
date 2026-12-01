@@ -124,12 +124,12 @@
     "start": {
       "text": "START",
       "monitor": "Start",
-      "hint": "K2 \u00b7 AUDIO"
+      "hint": "K1 \u00b7 AUDIO"
     },
     "demo": {
       "text": "DEMO",
       "monitor": "Demo",
-      "hint": "K2 \u00b7 PREVIEW"
+      "hint": "K1 \u00b7 PREVIEW"
     },
     "waiting": {
       "text": "START",

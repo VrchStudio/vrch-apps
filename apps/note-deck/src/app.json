@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "f2802ccb-7ba2-4397-86ba-7737f4c71eee",
   "name": "Note Deck",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "entry": "index.html",
   "icon": "icon.svg",
   "capabilities": {
@@ -41,12 +42,12 @@
             "action": "Turn the four encoders. Tap Macros 1–4 or Macros 5–8 to switch groups (CC20–27). Bind each encoder to its target in Note."
           },
           {
-            "control": "K2 / K3 / K4",
+            "control": "K1 / K3 / K4",
             "action": "Map Start / Stop, Capture and Undo in Note to CC100, CC101 and CC102. Press sends 127, release sends 0. The encoders and performance keys also work in Root & scale."
           },
           {
-            "control": "K1 · Menu",
-            "action": "Open the system menu."
+            "control": "K2 · Press",
+            "action": "Switch between macros 1–4 and 5–8."
           }
         ]
       }

@@ -2,11 +2,12 @@
   "schema_version": 1,
   "id": "59388a02-eddb-46de-b431-2d2ccdef7b2e",
   "name": "PalmNotes Beat",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "roles": [
     "output"
   ],
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "entry": "index.html",
   "icon": "assets/beat.svg",
@@ -20,7 +21,7 @@
     "sections": [
       {
         "title": "Play with your hands",
-        "text": "Choose Start camera or press K2. Show both hands. Play with your left hand and make a fist with your right. Raise 1–5 fingers for Do–Sol, extend your thumb and pinky for La, or make an OK sign for Si. Close and reopen your hand to repeat a note. Point your other thumb up or down to change octave."
+        "text": "Choose Start camera or press K1. Show both hands. Play with your left hand and make a fist with your right. Raise 1–5 fingers for Do–Sol, extend your thumb and pinky for La, or make an OK sign for Si. Close and reopen your hand to repeat a note. Point your other thumb up or down to change octave."
       },
       {
         "title": "Choose your pace",
@@ -31,11 +32,11 @@
         "controls": [
           {
             "control": "K1",
-            "action": "Host menu"
+            "action": "Start or stop camera play."
           },
           {
             "control": "K2",
-            "action": "Start or stop the camera and sound"
+            "action": "Start or stop Play by touch."
           },
           {
             "control": "K3",

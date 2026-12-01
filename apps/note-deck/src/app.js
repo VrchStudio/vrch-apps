@@ -12,8 +12,9 @@ const scales = [
   ['Whole Tone',[0,2,4,6,8,10]], ['Half–Whole Diminished',[0,1,3,4,6,7,9,10]],
   ['Whole–Half Diminished',[0,2,3,5,6,8,9,11]], ['Chromatic',[0,1,2,3,4,5,6,7,8,9,10,11]]
 ];
-const actions = {K2:['Start / Stop',100], K3:['Capture',101], K4:['Undo',102]};
+const actions = {K1:['Start / Stop',100], K3:['Capture',101], K4:['Undo',102]};
 const macros = Array(8).fill(64);
+let bankKeyDown = false;
 const touches = new Map(), voices = new Map(), pressed = new Map();
 let drums = false, root = 0, scale = 0, bank = 0, output = null;
 let choosing = false, ready = false, monitorPending = false, monitorDirty = false;
@@ -83,6 +84,7 @@ function releasePads() {
   for (const id of touches.keys()) noteOff(id);
 }
 function releaseAll() {
+  bankKeyDown = false;
   releasePads();
   for (const key of pressed.keys()) keyUp(key);
 }
@@ -146,6 +148,7 @@ function syncMonitor() {
       const index = 4 * bank + i;
       labels['E' + (i + 1)] = {label:'Macro ' + (index + 1), value:String(macros[index])};
     }
+    labels.K2 = {label:'Macros',value:bank ? '5–8' : '1–4'};
     for (const [control,[label]] of Object.entries(actions)) labels[control] = {label, pressed:pressed.has(control)};
     try { await sdk.monitor.set(labels); }
     catch (error) { console.warn(error.message); }
@@ -153,8 +156,12 @@ function syncMonitor() {
   });
 }
 function onControl({control, type, delta}) {
-  if (type === 'up' || type === 'cancel') { keyUp(control); return; }
+  if (type === 'up' || type === 'cancel') {
+    if (control === 'K2') bankKeyDown = false;
+    keyUp(control); return;
+  }
   if (choosing) return;
+  if (control === 'K2' && type === 'down' && !bankKeyDown) { bankKeyDown = true; toggleBank(); return; }
   if (type === 'rotate' && /^E[1-4]$/.test(control) && Number.isFinite(delta)) {
     const port = performanceOutput();
     if (!port) return;
@@ -297,11 +304,12 @@ for (const button of document.querySelectorAll('[data-mode]')) {
     if (document.elementFromPoint(touch.clientX, touch.clientY) === button) button.click();
   }, {passive:false});
 }
-el('bank').onclick = () => {
+function toggleBank() {
   bank = 1 - bank;
   el('bank').textContent = bank ? 'Macros 5–8' : 'Macros 1–4';
   syncMonitor();
-};
+}
+el('bank').onclick = toggleBank;
 addEventListener('blur', releaseAll);
 addEventListener('pagehide', () => { leaving = true; releaseAll(); void stopSound(); });
 addEventListener('pageshow', () => { leaving = false; renderSound(); });

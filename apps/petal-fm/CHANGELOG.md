@@ -1,5 +1,9 @@
 # Petal FM
 
+## 1.2.0
+
+- K1 clears latched chord modifiers.
+
 ## 1.1.1
 
 - Add an official VRCH icon.

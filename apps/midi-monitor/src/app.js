@@ -13,7 +13,7 @@ const parameters = [
   {control:'E4', label:'CC1', min:0, max:127, value:127}
 ];
 const [sendChannel, sendNote, sendVelocity, sendCC] = parameters;
-const actions = {K2:'listen', K3:'testNote', K4:'testCC'};
+const actions = {K1:'listen', K2:'input', K3:'testNote', K4:'testCC'};
 const heldKeys = new Set();
 let controlsReady = false, monitorFrame = 0, publishing = false;
 
@@ -28,7 +28,8 @@ function refreshMonitor() {
   monitorFrame = requestAnimationFrame(async () => {
     monitorFrame = 0;
     const values = Object.fromEntries(parameters.map(p => [p.control, {label:p.label, value:displayParameter(p)}]));
-    values.K2 = {label:'Listen', pressed:listening};
+    values.K2 = {label:'Input'};
+    values.K1 = {label:'Listen', pressed:listening};
     values.K3 = {label:'Send note', pressed:testing};
     values.K4 = {label:'Send CC1', pressed:heldKeys.has('K4')};
     publishing = true;

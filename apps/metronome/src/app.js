@@ -13,7 +13,7 @@ function render(){
   $('sound').querySelector('strong').textContent=sounds[settings.sound];
   if($('beats').children.length!==settings.beats){$('beats').replaceChildren(...Array.from({length:settings.beats},(_,i)=>{const el=document.createElement('span');el.className='beat';el.textContent=i+1;return el;}));}
   const active=metronome.state==='playing'||metronome.state==='starting';
-  $('toggle').innerHTML=(active?'Stop':'Start')+' <small>K2</small>';
+  $('toggle').innerHTML=(active?'Stop':'Start')+' <small>K1</small>';
   $('toggle').setAttribute('aria-pressed',String(active));
   monitorDirty=true;
 }
@@ -58,13 +58,13 @@ $('toggle').onclick=toggle;$('tap').onclick=tap;$('reset').onclick=reset;
 VrchApp.controls.onEvent(event=>{
   if(!metronome.ready)return;
   if(event.type==='rotate'){const delta=Math.trunc(Number(event.delta)||0);if(event.control==='E1')update({bpm:settings.bpm+delta});else if(event.control==='E2')cycle('beats',delta);else if(event.control==='E3')cycle('division',delta);else if(event.control==='E4')cycle('sound',delta);}
-  if(event.type==='down'&&!held.has(event.control)){held.add(event.control);if(event.control==='K2')toggle();if(event.control==='K3')tap();if(event.control==='K4')reset();}
+  if(event.type==='down'&&!held.has(event.control)){held.add(event.control);if(event.control==='K1')toggle();if(event.control==='K2')cycle('division');if(event.control==='K3')tap();if(event.control==='K4')reset();}
   if(event.type==='up'||event.type==='cancel')held.delete(event.control);
 });
 function frame(){
   if(disposed)return;
   if(run?.latest){beat(run.latest);run.latest=null;}
-  if(metronome.ready&&monitorDirty&&!monitorBusy){monitorDirty=false;monitorBusy=true;const item=(label,value)=>({label,value:String(value)});VrchApp.monitor.set({E1:item('BPM',settings.bpm),E2:item('Beats',settings.beats),E3:item('Split',settings.division+'x'),E4:item('Sound',sounds[settings.sound]),K2:item(metronome.state==='playing'?'Stop':'Start',''),K3:item('Tap',''),K4:item('Reset','')}).catch(()=>{}).finally(()=>monitorBusy=false);}
+  if(metronome.ready&&monitorDirty&&!monitorBusy){monitorDirty=false;monitorBusy=true;const item=(label,value)=>({label,value:String(value)});VrchApp.monitor.set({E1:item('BPM',settings.bpm),E2:item('Beats',settings.beats),E3:item('Split',settings.division+'x'),E4:item('Sound',sounds[settings.sound]),K2:item('Split',settings.division+'x'),K1:item(metronome.state==='playing'?'Stop':'Start',''),K3:item('Tap',''),K4:item('Reset','')}).catch(()=>{}).finally(()=>monitorBusy=false);}
   requestAnimationFrame(frame);
 }
 VrchApp.ready().then(async()=>{

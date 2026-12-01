@@ -1,5 +1,9 @@
 # VibeLive Synth
 
+## 0.4.0
+
+- K1 switches loop shuffle on and off.
+
 ## 0.3.2
 
 - Add a VRCH-style vector synth icon.

@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "eff41831-449d-4e58-93ec-88aa610fb2c6",
   "name": "GM Studio",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "entry": "index.html",
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "capabilities": {
     "controls": true,
@@ -94,8 +95,12 @@
             "action": "Length of new notes: 3, 6, 12 or 24 ticks."
           },
           {
-            "control": "K2 · Press",
+            "control": "K1 · Press",
             "action": "Play or stop."
+          },
+          {
+            "control": "K2 · Press",
+            "action": "Turn looping on or off."
           },
           {
             "control": "K4 · Press",

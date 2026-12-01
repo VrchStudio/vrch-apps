@@ -1,5 +1,9 @@
 # Vocal Chain
 
+## 1.3.0
+
+- K1 starts or retries audio. The other keys keep their performance controls.
+
 ## 1.2.4
 
 - Play through your own microphone in the browser Playground.

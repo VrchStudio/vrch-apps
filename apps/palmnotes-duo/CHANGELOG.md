@@ -1,5 +1,9 @@
 # PalmNotes Duo
 
+## 0.3.0
+
+- K1 starts camera play and K2 selects the next voice.
+
 ## 0.2.1
 
 - Show the camera picture sharp on a large output or second screen: it now arrives at the camera's own size instead of a small, blurry copy.

@@ -1,5 +1,9 @@
 # Shaker Shaker
 
+## 0.3.0
+
+- K1 opens the Tune panel.
+
 ## 0.2.1
 
 - Show no sound error when the App opens before you tap; the first tap starts the sound.

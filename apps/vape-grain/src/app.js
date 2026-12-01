@@ -259,7 +259,7 @@
       const code = error.code || error.name;
       notice(
         code === 'permission_required' ? 'Allow audio input in Device Access, then Retry.'
-          : code === 'audio_device_unavailable' ? 'Choose an available IN and OUT in the K1 Menu, then Retry.'
+          : code === 'audio_device_unavailable' ? 'Choose an available IN and OUT in Device, then Retry.'
             : code === 'unsupported_environment' ? 'Audio is unavailable in this preview. Launch on the device.'
               : 'Audio did not start. Choose Retry.',
         true
@@ -306,6 +306,7 @@
       MACROS.forEach((m, i) => {
         values[m.enc] = { label: labels[i], value: Math.round(state.macros[m.id] * 100) + '%' };
       });
+      values.K1 = { label: 'Figure', value: state.figure === 'cat' ? 'Cat' : 'Man' };
       values.K2 = { label: 'Preset', value: PRESETS[state.preset].name };
       values.K3 = { label: 'Hold', pressed: holders.has('K3') };
       values.K4 = { label: muted ? 'Muted' : 'Mute', pressed: muted };
@@ -814,7 +815,7 @@
     g.fillStyle = '#000';
     g.fillRect(0, 0, W, H);
 
-    // the cat or the stick figure, switched with a long K2 or the bar button
+    // the cat or the stick figure, switched with K1 or the bar button
     let P, tip;
     if (state.figure === 'stick') {
       P = poseStick(t);
@@ -848,9 +849,7 @@
   }
 
   /* ── input ─────────────────────────────────────────────────────────── */
-  const K2_LONG_MS = 600;
-  let k2Timer = 0;
-  let k2Long = false;
+  const faceKeys = new Set();
 
   function handleControl(e) {
     if (e.type === 'rotate') {
@@ -868,21 +867,17 @@
         setTimeout(() => cell.classList.remove('touched'), 220);
         return;
       }
-      if (e.control === 'K2') {
-        // short press: next preset (on release); hold: switch cat / stick figure
-        clearTimeout(k2Timer);
-        k2Long = false;
-        k2Timer = setTimeout(() => { k2Long = true; toggleFigure(); }, K2_LONG_MS);
+      if (e.control === 'K1' || e.control === 'K2') {
+        if (faceKeys.has(e.control)) return;
+        faceKeys.add(e.control);
+        if (e.control === 'K1') toggleFigure();
+        else cyclePreset(1);
       }
       if (e.control === 'K3') hold('K3', true);
       if (e.control === 'K4') setMuted(true);
     }
     if (e.type === 'up' || e.type === 'cancel') {
-      if (e.control === 'K2' && k2Timer) {
-        clearTimeout(k2Timer);
-        k2Timer = 0;
-        if (!k2Long && e.type === 'up') cyclePreset(1);
-      }
+      faceKeys.delete(e.control);
       if (e.control === 'K3') hold('K3', false);
       if (e.control === 'K4') setMuted(false);
     }

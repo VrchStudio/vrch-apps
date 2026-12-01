@@ -29,6 +29,7 @@
           {"control": "E3 · Press", "action": "Variation back to 0.50."},
           {"control": "E4 · Turn", "action": "Blend: loop only to take only, heard and rewritten."},
           {"control": "E4 · Press", "action": "Reroll the seed."},
+          {"control": "K1 · Press", "action": "Turn Shuffle on or off."},
           {"control": "K2 · Hold", "action": "Record up to one loop; release to rewrite it in."},
           {"control": "K3 · Press", "action": "Send the typed vibe, or the next preset."},
           {"control": "K4 · Press", "action": "Mute or unmute the output."}
@@ -73,6 +74,7 @@
   "name": "VibeLive Synth",
   "schema_version": 1,
   "sdk_version": 1,
-  "version": "0.3.2",
+  "requires_app_keys": 4,
+  "version": "0.4.0",
   "icon": "assets/vibelive-synth.svg"
 }

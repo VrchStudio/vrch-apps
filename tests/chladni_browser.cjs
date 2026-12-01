@@ -77,8 +77,8 @@ const COLOURS = ['Sand', 'Night', 'Brass'], PRESETS = 10;
     assert(result.outputAlike > 0.8, 'device and output show the same figure: ' + result.outputAlike);
     await v.page.screenshot({path: path.join(OUT, 'page.png')});
 
-    /* ---- K2: the note is heard; a turn of E1 changes figure and pitch together, without a click ---- */
-    await v.key(1);
+    /* ---- K1: the note is heard; a turn of E1 changes figure and pitch together, without a click ---- */
+    await v.key(0);
     await app.waitForFunction(() => __chladni.stats().audible, null, {timeout: 15000});
     await v.page.waitForTimeout(800);
     const before = await stats(app);
@@ -238,7 +238,7 @@ const COLOURS = ['Sand', 'Night', 'Brass'], PRESETS = 10;
     result.shareState = link.searchParams.get('s');
     assert.deepEqual(sent, {n: 4, m: 5, drive: 0.7, shape: 1, palette: 'Night'});
     assert.equal(result.shareState, 'v2.4.5.70.100.1.0.0', 'the address carries the figure: ' + link.search);
-    await v.key(1);
+    await v.key(0);
     await app.waitForFunction(() => __chladni.stats().audible, null, {timeout: 15000});
     await v.page.goto(v.page.url().replace(/[?&]s=[^&]*/, ''));
     const again = await v.find('control');

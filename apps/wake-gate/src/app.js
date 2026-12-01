@@ -426,13 +426,13 @@
 
   function updateMonitor() {
     try {
-      const v = {};
+      const v = {K1: {label: ''}, K2: {label: ''}};
       if (!ringing) {
         v.E1 = { label: 'Hour', value: pad2(st.hour) };
         v.E2 = { label: 'Minute', value: pad2(st.minute) };
         v.E3 = { label: 'Volume', value: Math.round(st.volume * 100) + '%' };
         v.E4 = { label: 'Gates', value: st.gates + '' };
-        v.K2 = { label: st.enabled ? 'Disable' : 'Enable', pressed: st.enabled };
+        v.K1 = { label: st.enabled ? 'Disable' : 'Enable', pressed: st.enabled };
         v.K3 = { label: '10s test' };
         v.K4 = { label: 'Audition' };
       } else if (gateIdx === 1) {
@@ -476,7 +476,7 @@
     $('ringView').hidden = false;
     beginGate(1);
     await armAudio();
-    if (!audio) $('ringHint').textContent = 'No audio output. Choose OUT in the K1 Menu.';
+    if (!audio) $('ringHint').textContent = 'No audio output. Choose OUT in Device.';
   }
 
   function beginGate(n) {
@@ -621,7 +621,7 @@
   }
 
   function onSetKey(k) {
-    if (k === 'K2') {
+    if (k === 'K1') {
       st.enabled = !st.enabled;
       dueAt = nextDue();
       save();

@@ -1,5 +1,9 @@
 # Wavescape
 
+## 1.2.0
+
+- K1 starts the sequence and K2 cycles Note, Arp and Seq modes.
+
 ## 1.1.0
 
 - Show the wavetable full screen on a large output or second screen, glowing with the sound and pulsing with the sequencer.

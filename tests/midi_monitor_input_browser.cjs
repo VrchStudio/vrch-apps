@@ -27,7 +27,7 @@ const {chromium} = require('playwright');
     const choose = () => page.locator('#input').click();
     const count = () => page.locator('#count').textContent();
     const raw = () => page.locator('#raw').textContent();
-    await choose();
+    await page.evaluate(() => { window.control({type:'down',control:'K2'}); window.control({type:'up',control:'K2'}); });
     await page.evaluate(() => portsUnderTest.pad.emit(Uint8Array.of(0x99,78,94)));
     await page.waitForFunction(() => document.querySelector('#count').textContent === '1 received');
     await choose(); // Cancel keeps the original port and its measurement.

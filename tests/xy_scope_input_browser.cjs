@@ -16,7 +16,6 @@ function tone(hz) {
   fs.writeFileSync(file, Buffer.concat([head, data])); return file;
 }
 const microphone = hz => ['--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + tone(hz)];
-const HOLD_MS = 800;   // longer than the App's 600 ms for a long K4 press
 
 async function session(options) {
   const playground = await open(options), v = await playground.visit(''), app = await v.find('control');
@@ -25,8 +24,8 @@ async function session(options) {
   const tracks = () => v.page.evaluate(() => __tracks.map(track => track.readyState));
   // What probe() says over the next frames: every reading, one a frame.
   const watch = (frames, pick) => app.evaluate(([n, key]) => new Promise(resolve => { const seen = []; const tick = () => { seen.push(__xy.probe()[key]); if (seen.length < n) requestAnimationFrame(tick); else resolve(seen); }; requestAnimationFrame(tick); }), [frames, pick]);
-  const toInput = async () => { await v.key(3, HOLD_MS); await app.waitForFunction(() => __xy.state().mode === 'input', null, {timeout: 5000}); };
-  const toSynth = async () => { await v.key(3, HOLD_MS); await app.waitForFunction(() => __xy.state().mode === 'synth', null, {timeout: 5000}); };
+  const toInput = async () => { await v.key(1); await app.waitForFunction(() => __xy.state().mode === 'input', null, {timeout: 5000}); };
+  const toSynth = async () => { await v.key(1); await app.waitForFunction(() => __xy.state().mode === 'synth', null, {timeout: 5000}); };
   const showing = async name => { for (let i = 0; i < 12 && (await playground.state(app)).view !== name; i++) await v.turn(2, 2); assert.equal((await playground.state(app)).view, name); await v.page.waitForTimeout(700); };
   return {playground, v, app, asked, tracks, watch, toInput, toSynth, showing, shot: name => v.page.locator('#stageDevice').screenshot({path: path.join(OUT, name + '.png')})};
 }
@@ -35,7 +34,7 @@ async function listens(hz, result) {
   const s = await session({args: microphone(hz), permissions: ['microphone']}), {playground, v, app} = s, {state, probe} = playground;
   try {
     /* ---- nothing asks for the microphone until input mode is chosen ---- */
-    await v.key(1); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.key(1); await v.page.waitForTimeout(400);
+    await v.key(0); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.key(0); await v.page.waitForTimeout(400);
     assert.equal(await s.asked(), 0, 'no microphone request while the synth is used');
 
     await s.toInput();
@@ -80,10 +79,10 @@ async function listens(hz, result) {
 
     /* ---- Freeze holds the picture, and lets go ---- */
     await s.showing('Wave');
-    await v.key(1); await app.waitForFunction(() => __xy.state().frozen);
+    await v.key(0); await app.waitForFunction(() => __xy.state().frozen);
     const still = [await app.evaluate(() => __xy.probe().fx), await v.page.waitForTimeout(600), await app.evaluate(() => __xy.probe().fx)];
     assert.equal(still[0], still[2], 'nothing new is taken in while frozen');
-    await v.key(1); await app.waitForFunction(() => !__xy.state().frozen);
+    await v.key(0); await app.waitForFunction(() => !__xy.state().frozen);
 
     /* ---- the output shows the same picture and no text ---- */
     await v.page.keyboard.press('Shift');
@@ -99,7 +98,7 @@ async function listens(hz, result) {
     await v.page.waitForFunction(() => __tracks.length > 0 && __tracks.every(track => track.readyState === 'ended'), null, {timeout: 5000})
       .catch(async () => { throw new Error('the microphone is released on leaving input mode: ' + JSON.stringify(await s.tracks())); });
     await v.page.evaluate(() => __host.reset());
-    await v.key(1); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.page.waitForTimeout(500);
+    await v.key(0); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.page.waitForTimeout(500);
     assert((await v.page.evaluate(() => __host.peak)) > 0.1, 'the synth sounds again');
     assert.equal(await s.asked(), 1, 'the microphone was not asked for again');
     assert.deepEqual(playground.errors, []);
@@ -112,7 +111,7 @@ async function refused(result) {
     await s.toInput();
     await app.waitForFunction(() => __xy.probe().notice !== '', null, {timeout: 15000});
     result.refused = {notice: (await probe(app)).notice, asked: await s.asked()};
-    assert.equal(result.refused.notice, 'Audio input is not allowed. Hold K4 for synth.');
+    assert.equal(result.refused.notice, 'Audio input is not allowed. Press K2 for synth.');
     await v.page.waitForTimeout(3000);
     assert.equal(await s.asked(), result.refused.asked, 'a refusal is not asked again');
     assert.deepEqual(v.prompts, [], 'no dialog is raised');
@@ -121,7 +120,7 @@ async function refused(result) {
     await s.toSynth();
     assert.equal((await probe(app)).source === 'input', false);
     assert.equal(await app.evaluate(() => document.getElementById('notice').hidden), true, 'the notice goes with input mode');
-    await v.key(1); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.page.waitForTimeout(500);
+    await v.key(0); await app.waitForFunction(() => __xy.probe().source === 'audio', null, {timeout: 8000}); await v.page.waitForTimeout(500);
     assert((await v.page.evaluate(() => __host.peak)) > 0.1, 'the synth still plays after a refusal');
     assert.deepEqual(playground.errors, []);
   } finally { await playground.close(); }

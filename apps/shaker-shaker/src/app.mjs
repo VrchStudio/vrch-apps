@@ -17,7 +17,8 @@ function shareSnapshot(data){if(isOutput||!relay||!data?.positions)return;try{re
 let lastMotion=null,audioError='',hintTimer=0;
 const tune=$('settings');
 $('closeSettings').onclick=()=>tune.close();
-$('tune').onclick=()=>{setGrip(false);tune.showModal();};
+function openTune(){setGrip(false);if(!tune.open)tune.showModal();}
+$('tune').onclick=openTune;
 tune.addEventListener('close',()=>$('tune').focus());
 tune.addEventListener('keydown',event=>{if(event.key==='Escape')tune.close();});
 tune.addEventListener('click',event=>{if(event.target!==tune)return;const r=tune.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)tune.close();});
@@ -75,9 +76,9 @@ VrchApp.controls.onEvent(event=>{
  if(event.type==='rotate'){const names=['material','sensitivity','fill','body'],index=Number(event.control.slice(1))-1;if(index>=0&&index<4)change(names[index],settings[names[index]]+event.delta*(index===0?1:index===1?.05:.02));return;}
  if(event.type==='up'||event.type==='cancel'){keys.delete(event.control);if(event.control==='K3')setGrip(false);return;}
  if(event.type!=='down'||keys.has(event.control))return;keys.add(event.control);
- if(event.control==='K2')void sound();if(event.control==='K3')setGrip(true);if(event.control==='K4')void tap();
+ if(event.control==='K1')openTune();if(event.control==='K2')void sound();if(event.control==='K3')setGrip(true);if(event.control==='K4')void tap();
 });
-function monitor(){if(isOutput||!ready||!monitorDirty||monitorBusy||disposed)return;monitorDirty=false;monitorBusy=true;VrchApp.monitor.set({E1:{label:'Material',value:MATERIALS[settings.material].name},E2:{label:'Sense',value:settings.sensitivity.toFixed(2)+'×'},E3:{label:'Fill',value:Math.round(settings.fill*100)+'%'},E4:{label:'Body',value:Math.round(settings.body*100)+'%'},K2:{label:'Sound',value:muted?'Off':'On'},K3:{label:'Grip',value:grip?'Held':'Hold',pressed:grip},K4:{label:'Tap',value:'Shake'}}).catch(()=>{}).finally(()=>monitorBusy=false);}
+function monitor(){if(isOutput||!ready||!monitorDirty||monitorBusy||disposed)return;monitorDirty=false;monitorBusy=true;VrchApp.monitor.set({E1:{label:'Material',value:MATERIALS[settings.material].name},E2:{label:'Sense',value:settings.sensitivity.toFixed(2)+'×'},E3:{label:'Fill',value:Math.round(settings.fill*100)+'%'},E4:{label:'Body',value:Math.round(settings.body*100)+'%'},K1:{label:'Tune'},K2:{label:'Sound',value:muted?'Off':'On'},K3:{label:'Grip',value:grip?'Held':'Hold',pressed:grip},K4:{label:'Tap',value:'Shake'}}).catch(()=>{}).finally(()=>monitorBusy=false);}
 function frame(now){if(disposed)return;monitor();visual.draw(now,isOutput?{material:followed.material,grip:followed.grip,muted:followed.muted,motion:followedMotion||undefined}:{material:settings.material,grip,muted,motion:lastMotion?.accel});if(snapshot){const level=muted?'Muted':snapshot.peak>.008?'Rattling':'Settled';if($('level').textContent!==level)$('level').textContent=level;}requestAnimationFrame(frame);}
 configure();requestAnimationFrame(frame);
 if(isOutput){window.shaker.role='output';window.shaker.followed=0;VrchApp.ready().then(()=>{relay?.onMessage(({kind,data}={})=>{if(!data||typeof data!=='object')return;

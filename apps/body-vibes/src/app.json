@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "sdk_version": 1,
+  "requires_app_keys": 4,
   "data_schema_version": 1,
   "id": "95d295da-7cf2-40ec-934a-07818d892b68",
   "name": "BODY VIBES",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "roles": [
     "output"
   ],
@@ -55,7 +56,11 @@
             "action": "Hold both hands clearly above the top of your head to switch to vocals. Once playing, vocals continue if your hands leave through the top of the picture while your head and shoulders stay visible. Bring either hand back below your head to stop vocals."
           },
           {
-            "control": "K2 \u00b7 Press / CALIBRATE",
+            "control": "K1 · Press",
+            "action": "Start tracking, or retry after a camera or sound error."
+          },
+          {
+            "control": "K2 · Press / CALIBRATE",
             "action": "Immediately set your current position as the tone midpoint. Keep your face visible. Raising your arms does not reset or change the tone midpoint. Press again after changing position. The midpoint survives brief tracking loss; Reload starts a fresh session."
           },
           {
@@ -68,7 +73,7 @@
           },
           {
             "control": "E2\u2013E4 / K3\u2013K4",
-            "action": "No App actions. K1 opens the shared Menu, Guide and Exit."
+            "action": "No App actions."
           }
         ]
       },

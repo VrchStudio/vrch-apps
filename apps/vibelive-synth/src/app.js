@@ -797,6 +797,7 @@
         E2: {label: 'Weight', value: w.toFixed(2)},
         E3: {label: 'Variation', value: S.variation.toFixed(2)},
         E4: {label: 'Blend', value: R.buf ? S.blend.toFixed(2) : '—'},
+        K1: {label: 'Shuffle', value: S.shuffle ? 'On' : 'Off'},
         K2: {label: 'Record', value: R.live ? '● rec' : R.buf ? 'take' : 'hold'},
         K3: {label: kb && kb.isOpen() ? 'Send' : 'Vibe', value: S.ideaBusy ? '…' : ''},
         K4: {label: 'Mute', value: S.muted ? 'muted' : ''},
@@ -859,6 +860,7 @@
         else if (e.control === 'E2') { const kw = selKw(); if (kw) setWeight(kw, 1); }
         else if (e.control === 'E3') setVariation(0.5);
         else if (e.control === 'E4') reroll();
+        else if (e.control === 'K1') toggleShuffle();
         else if (e.control === 'K2') recStart();
         else if (e.control === 'K3') vibe();
         else if (e.control === 'K4') setMuted(!S.muted);

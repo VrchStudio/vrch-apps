@@ -167,7 +167,7 @@
       if (token !== epoch) return;
       const code = error.code || error.name;
       fail(code === 'permission_required' ? 'Allow audio input in Device Access, then tap Retry.'
-        : code === 'audio_device_unavailable' ? 'Choose available IN and OUT in the K1 Menu, then tap Retry.'
+        : code === 'audio_device_unavailable' ? 'Choose available IN and OUT in Device, then tap Retry.'
           : code === 'interaction_required' ? 'Tap Start to enable audio.'
             : 'Audio unavailable. Tap Retry.');
     }
@@ -417,14 +417,15 @@
         else if (m === 'rhythm') setBpm(PATTERNS[state.pattern].bpm);
       } else if (e.control === 'E3') { state.sens = DEFAULTS.sens; pushParams(); }
       else if (e.control === 'E4') { state.vol = DEFAULTS.vol; pushParams(); }
+      else if (e.control === 'K1') { void start(); return; }
       else if (e.control === 'K2') k2Down = true;
       else if (e.control === 'K3') {
-        if (!engine) { void start(); return; }
+        if (!engine) return;
         if (m === 'transform') setMetro(!metro);
         else if (m === 'lab') playDemo(state.sound, true);
         else toggleRhythmDemo();
       } else if (e.control === 'K4') {
-        if (!engine) { void start(); return; }
+        if (!engine) return;
         if (m === 'transform') { muted = true; pushParams(); }
         else if (m === 'lab') playAB();
         else togglePractice();
@@ -566,6 +567,7 @@
       const v = {
         E3: { label: 'Sensitivity', value: Math.round(state.sens * 100) + '%' },
         E4: { label: 'Volume', value: Math.round(state.vol * 100) + '%' },
+        K1: { label: phase === 'error' ? 'Retry' : 'Start' },
         K2: { label: 'Mode', value: MODES[state.mode].name }
       };
       if (m === 'transform') {

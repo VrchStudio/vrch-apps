@@ -1,5 +1,9 @@
 # Flux FX
 
+## 1.1.0
+
+- K1 starts or retries audio. K2 switches between effects and dry audio.
+
 ## 1.0.1
 
 - Add a VRCH-style vector effects icon for Launcher, My Apps and Guide.

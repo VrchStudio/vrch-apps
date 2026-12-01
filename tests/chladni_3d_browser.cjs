@@ -26,7 +26,7 @@ const {open, OUT, GPU} = require('./chladni_playground.cjs');
     await v.press(3); await v.page.waitForTimeout(400);
     const woven = await state(app); assert.notEqual(woven.weave, turned.weave, 'a press of E4 changes the weave');
 
-    await v.key(1); await v.page.waitForTimeout(1200);
+    await v.key(0); await v.page.waitForTimeout(1200);
     const sounding = await state(app), heard = await t.heard(v.page, 800);
     result.sound = {state: sounding.sound, note: sounding.note, heard};
     assert.equal(sounding.sound, true); assert(heard.left > 0.001, 'K2 plays the note through the host: ' + JSON.stringify(heard));

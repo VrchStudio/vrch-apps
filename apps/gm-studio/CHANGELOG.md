@@ -1,5 +1,9 @@
 # GM Studio
 
+## 2.1.0
+
+- K1 controls playback and K2 switches looping on and off.
+
 ## 2.0.3
 
 - Use English controls, status messages and help throughout the App.

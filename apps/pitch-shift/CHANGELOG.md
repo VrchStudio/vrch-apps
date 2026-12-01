@@ -1,5 +1,9 @@
 # Pitch Shift
 
+## 1.2.0
+
+- K1 starts or retries audio. The other keys keep their performance controls.
+
 ## 1.1.7
 
 - Play through your own microphone in the browser Playground.
