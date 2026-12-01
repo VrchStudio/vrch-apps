@@ -5274,7 +5274,7 @@
     },
     "110249b3-0bb3-4f82-be29-1aa191df36dc": {
       "slug": "xy-scope",
-      "latest": "0.1.0",
+      "latest": "0.2.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -5294,6 +5294,25 @@
             "updateApi": 1
           },
           "notes": "- First version: an oscilloscope synthesizer whose left and right channels draw the figure you hear, on the device and on a large output, with an input mode that shows any incoming sound as a wave, XY figure or spectrum with a tuner."
+        },
+        "0.2.0": {
+          "version": "0.2.0",
+          "name": "XY Scope",
+          "tag": "xy-scope-v0.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/xy-scope-v0.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/xy-scope-v0.2.0/xy-scope-0.2.0.vrchapp",
+          "size": 87758,
+          "sha256": "00433eb5b5c8d50792ef04ac071ff83d31f01a3ef117f9c5fa320ee12628692e",
+          "packageDigest": "00433eb5b5c8d50792ef04ac071ff83d31f01a3ef117f9c5fa320ee12628692e",
+          "revision": "f10cfbd7728ff8e40f478df845757b1ac01c596deedb7e015c91f9f13a50f88b",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 holds or freezes, K2 switches input and synth, and K4 changes the synth page."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+T3NjaWxsb3Njb3BlPC90aXRsZT4KICA8cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHJ4PSIxMyIgc3Ryb2tlPSIjZThlOGUzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMiAxNHYzNk0xNCAzMmgzNiIgc3Ryb2tlPSIjYWFhOWE1IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iLjU1Ii8+CiAgPHBhdGggZD0iTTMyIDMyYzUtMTEgMTctMTEgMTcgMHMtMTIgMTEtMTcgMFMxNSAyMSAxNSAzMnMxMiAxMSAxNyAwIiBzdHJva2U9IiNmZjE0OTMiIHN0cm9rZS13aWR0aD0iMy41Ii8+Cjwvc3ZnPgo=",
@@ -5304,7 +5323,7 @@
             "title": "Quick start",
             "controls": [
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Hold the tone. The figure is now drawn by the sound itself."
               },
               {
@@ -5391,11 +5410,11 @@
             "title": "Keys",
             "controls": [
               {
-                "control": "K1 · Press",
-                "action": "Open Menu for Guide, audio, Reload or Exit."
+                "control": "Menu",
+                "action": "Open the menu for Guide, audio, Reload or Exit."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Hold on or off."
               },
               {
@@ -5407,8 +5426,8 @@
                 "action": "Other page: Tone or Motion."
               },
               {
-                "control": "K4 · Hold",
-                "action": "Input mode, and back to the synth."
+                "control": "K2 · Press",
+                "action": "Switch between input mode and synth."
               }
             ]
           },
@@ -5444,7 +5463,7 @@
                 "action": "Back to the default glow."
               },
               {
-                "control": "K2 · Press",
+                "control": "K1 · Press",
                 "action": "Freeze the picture, or let it run."
               }
             ]
@@ -5458,7 +5477,7 @@
               },
               {
                 "control": "Synth, Input · Tap",
-                "action": "Switch mode, same as holding K4."
+                "action": "Switch mode, same as pressing K2."
               },
               {
                 "control": "Value · Drag",
@@ -5474,7 +5493,7 @@
               },
               {
                 "control": "Hold, Freeze · Tap",
-                "action": "Same as K2."
+                "action": "Hold the tone or freeze the input, like K1."
               }
             ]
           },
