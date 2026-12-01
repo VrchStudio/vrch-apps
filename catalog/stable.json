@@ -1977,7 +1977,7 @@
     },
     "6842f0ea-418a-4295-92df-fc9c2f254b2d": {
       "slug": "pitchplay",
-      "latest": "0.1.1",
+      "latest": "0.2.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2016,6 +2016,25 @@
             "updateApi": 1
           },
           "notes": "- Add a VRCH-style vector microphone and pitch icon.\n- Fix Demo audio initialization while retaining voice settings and live audio processing."
+        },
+        "0.2.0": {
+          "version": "0.2.0",
+          "name": "PitchPlay",
+          "tag": "pitchplay-v0.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/pitchplay-v0.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/pitchplay-v0.2.0/pitchplay-0.2.0.vrchapp",
+          "size": 459570,
+          "sha256": "dec799748fa1a083cefc9bc7992480818317fc0a4038866d241ba4ac1dbf02c7",
+          "packageDigest": "dec799748fa1a083cefc9bc7992480818317fc0a4038866d241ba4ac1dbf02c7",
+          "revision": "08d4e817e2a82d73d5dc46b9097ea29777797508c1e74c254de16c8af58939e9",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts and stops audio or the demo. K2 compares the original sound while live."
         }
       },
       "guide": {
@@ -2034,7 +2053,7 @@
               },
               {
                 "control": "K2 / Hear Original",
-                "action": "Compare and return. Start, Cancel or Retry appears here before Live."
+                "action": "While live, compare with the original sound and return."
               }
             ]
           },
@@ -2062,14 +2081,14 @@
                 "action": "Previous / next voice. Returning recalls Pitch, Size and Texture for this launch."
               },
               {
-                "control": "K1 · Menu",
-                "action": "Shared Guide, audio routes, Device settings and Exit."
+                "control": "K1 · Press",
+                "action": "Start or stop audio. During startup, cancel or retry if audio fails."
               }
             ]
           },
           {
             "title": "Audio and saved settings",
-            "text": "Echo cancellation defaults ON in Menu → Device → Audio; your choice is remembered. Preview never captures a microphone: choose Listen to preview, then Demo. Voice, Pitch, Size, Texture, Output and comparison save automatically; other voices’ adjustments last for this launch. Original comparison shares timing and output volume. Goblin preserves high-band articulation during large pitch changes."
+            "text": "Echo cancellation defaults ON in Menu → Audio; your choice is remembered. Preview never captures a microphone: choose Listen to preview, then Demo. Voice, Pitch, Size, Texture, Output and comparison save automatically; other voices’ adjustments last for this launch. Original comparison shares timing and output volume. Goblin preserves high-band articulation during large pitch changes."
           }
         ]
       },
