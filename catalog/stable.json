@@ -334,7 +334,7 @@
     },
     "ce96ad6b-8e44-4661-83f4-823bd546aa19": {
       "slug": "magic-circle",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -430,6 +430,25 @@
             "updateApi": 1
           },
           "notes": "- Show the circle on a large output or second screen, following the device's pattern, palette, pulses and input."
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "name": "Magic Circle",
+          "tag": "magic-circle-v1.2.0",
+          "sourceCommit": "84ad8a501e32e5393e1e5d872501d5842f1b4bb8",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/magic-circle-v1.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/magic-circle-v1.2.0/magic-circle-1.2.0.vrchapp",
+          "size": 269016,
+          "sha256": "fb1b1de9ca575f5107cbf3c6d82b8c477b6c36a8414b193180907836f0c3f1d3",
+          "packageDigest": "fb1b1de9ca575f5107cbf3c6d82b8c477b6c36a8414b193180907836f0c3f1d3",
+          "revision": "1d3a18e6122981e2d35b2d315ab9ea71389493c909dd5e640093fcbd29a42dde",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- K1 turns synthesized sound on and off."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPk1hZ2ljIENpcmNsZTwvdGl0bGU+CiAgPHBhdGggZD0iTTE2IDF2NG0wIDIydjRNMSAxNmg0bTIyIDBoNCIgc3Ryb2tlPSIjYWFhOWE1IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxMSIgc3Ryb2tlPSIjZjBlZWU4IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJtMTYgOSAyLjIgNC44TDIzIDE2bC00LjggMi4yTDE2IDIzbC0yLjItNC44TDkgMTZsNC44LTIuMloiIGZpbGw9IiNmZjE0OTMiLz4KPC9zdmc+Cg==",
@@ -441,7 +460,7 @@
             "controls": [
               {
                 "control": "K1",
-                "action": "Open the shared Menu, including Guide and audio routing."
+                "action": "Turn synthesized sound on or off."
               },
               {
                 "control": "E1 press",
