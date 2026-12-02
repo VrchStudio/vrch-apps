@@ -1,5 +1,9 @@
 # Visuals Player
 
+## 0.7.1
+
+- A work from My Visuals with its own pictures plays with them; the camera replaces them while it is on.
+
 ## 0.7.0
 
 - Press K1 to play music or toggle mute.

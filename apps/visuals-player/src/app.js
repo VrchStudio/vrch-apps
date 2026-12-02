@@ -45,6 +45,7 @@
       picture: active && needsPicture(active.definition) && !camera?.on ? pictures[pictureIndex]?.id || null : null,
       camera: cameraState, music: music?.state() || null, playlist: playlistKeys.map(key => catalog.get(key)?.definition.scene_id),
       params: clone(active?.instance.params || {}), audio: clone(active?.instance.modulation_master?.audio || null),
+      work_images: {key: work.key, loaded: work.images.map(Boolean), failed: [...work.failed], shown: [0, 1].map(slot => !camera?.on && !(isOutput && followed?.camera) && !!work.images[slot] && work.key === workKey(active))},
       performance: mirror?.getPerformanceState() || null, analysis: mirror?.getAnalysisStatus?.() || null,
       drawing_buffer: mirror?.renderer ? {width: mirror.renderer.domElement.width, height: mirror.renderer.domElement.height} : null}),
     signal: id => mirror?.effect?.signalBus?.values[id] ?? null};
@@ -106,6 +107,7 @@
       pictureImage(pictureIndex + 1);
     }
     active = {key, definition: item.definition, entry: item.entry, instance: instanceFor(key, item)};
+    loadWork(active);
     applySources();
     if (!mirror.show(active.definition, active.instance, item.entry.trusted === true)) {
       active = previous;
@@ -134,10 +136,30 @@
   function applySources() {
     const live = isOutput ? (followed?.camera ? picture.canvas : null) : camera?.on ? camera.canvas : null;
     if (live) { mirror?.setSources(live, live); return; }
-    if (!active || !needsPicture(active.definition)) { mirror?.setSources(null, null); return; }
-    const a = pictureImage(pictureIndex), b = pictureImage(pictureIndex + 1);
+    // A work's own picture fills its slot; only a slot without one takes the built-in pictures.
+    const own = active && work.key === workKey(active) ? work : {images: [null, null], pending: [], failed: []};
+    const slot = index => own.images[index] || (own.pending.includes(index) ? blank() : null);
+    if (!active || !needsPicture(active.definition) && !own.images[0] && !own.images[1]) { mirror?.setSources(null, null); return; }
+    if (!needsPicture(active.definition)) { mirror?.setSources(slot(0), slot(1) || slot(0)); return; }
+    const a = slot(0) || pictureImage(pictureIndex), b = slot(1) || pictureImage(pictureIndex + 1);
     // Until a picture is decoded the visual sees black, never the runtime's sample pattern.
     mirror?.setSources(a || blank(), b || a || blank());
+  }
+  // The playing work's own pictures from My Visuals (camera off). While they load the slot stays black; a slot whose
+  // picture cannot be read takes the built-in pictures.
+  let work = {key: null, images: [null, null], pending: [], failed: []};
+  function workKey(item) { return item?.entry?.visual_id && item.entry.default_images?.length ? item.entry.visual_id + '/' + item.entry.package_digest : null; }
+  function loadWork(item) {
+    const key = workKey(item);
+    if (work.key === key) return;
+    work.images.forEach(image => image?.close?.());
+    work = {key, images: [null, null], pending: key && library ? item.entry.default_images.map(entry => entry.slot) : [], failed: []};
+    if (!key || !library) return;
+    library.workImages(item).then(({images, failed}) => {
+      if (work.key !== key) { images.forEach(image => image?.close?.()); return; }
+      work.images = images; work.failed = failed; work.pending = [];
+      applySources();
+    });
   }
   let blankCanvas = null;
   function blank() {
