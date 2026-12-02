@@ -5,7 +5,7 @@ const {spawn,execFileSync}=require('node:child_process'), readline=require('node
 (async()=>{
   const repo=path.resolve(__dirname,'..'),pages=process.env.VRCH_PAGES_ROOT||path.resolve(repo,'../vrch-web-viewer-pages');
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ferro-imu-'));
-  const pack=process.env.FERRO_PACKAGE||path.join(repo,'dist','ferrofluid','ferrofluid-0.1.0.vrchapp');
+  const pack=process.env.FERRO_PACKAGE||path.join(repo,'dist','ferrofluid','ferrofluid-'+require('../apps/ferrofluid/src/app.json').version+'.vrchapp');
   const src=path.join(tmp,'app');fs.mkdirSync(src);
   execFileSync('unzip',['-q',pack,'-d',src]);
   const child=spawn('python3',[pages+'/tests/vrch_apps_player_browser_driver.py','--audio-only','--imu','--app-source='+src],{env:{...process.env,TMPDIR:tmp}});

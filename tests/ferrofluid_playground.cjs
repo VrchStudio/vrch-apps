@@ -19,6 +19,23 @@ async function run() {
       };
       // Controlled audio source at the host capture boundary. All App input goes through the real SDK PCM bridge.
       if(window!==top){
+        // Compare the same stereo recording before and after its fader, independently of how loud each note is.
+        const connect=AudioBufferSourceNode.prototype.connect;
+        window.musicTakes=[];
+        AudioBufferSourceNode.prototype.connect=function(volume,...args){
+          const output=connect.call(this,volume,...args);
+          if(!(volume instanceof GainNode))return output;
+          const ctx=this.context,pair=ctx.createChannelMerger(2),probe=ctx.createScriptProcessor(512,2,1);
+          const levels=[];window.musicTakes.push(levels);
+          connect.call(this,pair,0,0);volume.connect(pair,0,1);pair.connect(probe);probe.connect(ctx.destination);
+          probe.onaudioprocess=event=>{
+            const dry=event.inputBuffer.getChannelData(0),wet=event.inputBuffer.getChannelData(1);
+            let before=0,after=0;
+            for(let i=0;i<dry.length;i++){before+=dry[i]*dry[i];after+=wet[i]*wet[i];}
+            if(before>1e-5)levels.push([event.playbackTime,Math.sqrt(after/before)]);
+          };
+          return output;
+        };
         const put=CanvasRenderingContext2D.prototype.putImageData;
         CanvasRenderingContext2D.prototype.putImageData=function(...args){(window.paintTimes||=[]).push(performance.now());return put.apply(this,args);};return;
       }
@@ -52,7 +69,7 @@ async function run() {
     if(process.argv[2])await p.goto(process.argv[2]);
     else{
       await p.goto('https://dev-3090.vrch.ai/playground');
-      const bytes=fs.readFileSync(path.resolve(__dirname,'../dist/ferrofluid/ferrofluid-0.1.0.vrchapp'));
+      const bytes=fs.readFileSync(path.resolve(__dirname,'../dist/ferrofluid/ferrofluid-'+require('../apps/ferrofluid/src/app.json').version+'.vrchapp'));
       const id=await p.evaluate(async text=>{
         const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
         const store=await openLocalProjects();const app=await store.importPackage(Uint8Array.from(atob(text),c=>c.charCodeAt(0)));store.close();return app.projectId;
@@ -214,7 +231,26 @@ async function run() {
     await sourceDialog.waitFor({state:'hidden'});
     assert.equal(await app.locator('#groove').getAttribute('data-live'),'true','Choosing a source preserves the demo');
     console.log('PASS E1 cancel, hold/release without audio toggle, gain preserved, K4 back and slow confirmation');
+    // Reverse an audible fade twice. Each press must continue from its current level on the same track.
+    const turns=await app.evaluate(async()=>{
+      const button=document.querySelector('#groove'),levels=musicTakes.at(-1);
+      const count=musicTakes.length,mark=levels.length;
+      button.click();await new Promise(r=>setTimeout(r,180));button.click();
+      await new Promise(r=>setTimeout(r,360));
+      return {count,after:musicTakes.length,levels:levels.slice(mark).map(p=>p[1]),live:button.dataset.live};
+    });
+    assert.equal(turns.count,1);assert.equal(turns.after,1);assert.equal(turns.live,'true');
+    const jump=Math.max(...turns.levels.slice(1).map((v,i)=>Math.abs(v-turns.levels[i])));
+    assert(jump<.16&&Math.min(...turns.levels)>.25&&Math.min(...turns.levels)<.85&&turns.levels.at(-1)>.96,
+      'A rapid restart reverses the fade before silence and reaches full volume: '+JSON.stringify(turns));
+    const stopMark=await app.evaluate(()=>musicTakes[0].length);
     await press(0);await pause(2200);
+    const levels=await app.evaluate(()=>musicTakes[0]);
+    const rise=levels.find(p=>p[1]>=.9)[0]-levels.find(p=>p[1]>=.1)[0];
+    const release=levels.slice(stopMark),fall=release.find(p=>p[1]<=.1)[0]-release.find(p=>p[1]<=.9)[0];
+    assert(rise>.18&&rise<.3&&fall>.27&&fall<.45&&release.at(-1)[1]<.002,
+      'Smooth start and stop through to silence: '+JSON.stringify({rise,fall,last:release.at(-1)}));
+    console.log('Groove PCM fades (10–90% rise, 90–10% fall)',{rise,fall,quiet:release.at(-1)[1]});
     assert.equal(await app.locator('#groove').getAttribute('data-live'),'false');
     if(!process.env.FERRO_DEMO)fs.writeFileSync(path.join(out,'performance.webm'),Buffer.from(await app.evaluate(()=>endFilm()),'base64'));
     assert.match(await app.locator('#groove').innerText(),/K1.*Play/s);
