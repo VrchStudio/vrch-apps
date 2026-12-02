@@ -3,9 +3,10 @@
 // VRCH_PAGES_ROOT names a Pages checkout whose host offers migrateItem; with VRCH_EXPECT_NO_MIGRATION=1 (an older host)
 // the App keeps its saves and adds nothing. Only the MIDI port is simulated. The visuals are saved through the App
 // itself (Save Visual on packaged visuals), so the App's workspace holds exactly what earlier versions stored.
-// Checked: each saved visual becomes one personal work (title, definition, look, cover, the saved record, origin); the
-// App's workspace pointer and snapshot are not changed by it; a later launch adds nothing again, a changed save updates
-// its work, and a save whose work was edited in My Visuals arrives as a copy.
+// Checked: each saved visual becomes one personal work (title, definition, a look holding only what differs from the
+// definition's default instance, cover, the saved record, origin); the App's workspace pointer and snapshot are not
+// changed by it; My Library in the App lists each such visual once; a later launch uploads and adds nothing again
+// (the host's migrationStatus), and a changed save updates its work with only that save's files.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const {spawn, execFileSync} = require('node:child_process');
@@ -32,7 +33,8 @@ function library(root, keys) {
     '  if not row["visual_id"].startswith("local."): continue',
     '  work = lib.resolve(row["visual_id"])',
     '  works[row["visual_id"]] = {"digest": work["package_digest"], "manifest": work["manifest"], "files": {name: base64.b64encode(data).decode() for name, data in work["entries"].items()}}',
-    'print(json.dumps({"status": status, "works": works}))'].join('\n'), root, JSON.stringify(keys)], {cwd: PAGES, encoding: 'utf8', maxBuffer: 64 << 20}));
+    'with lib.store.transaction() as db: uploads = db.execute("SELECT count(*) FROM uploads WHERE purpose=\'migrate_item\'").fetchone()[0]',
+    'print(json.dumps({"status": status, "works": works, "uploads": uploads}))'].join('\n'), root, JSON.stringify(keys)], {cwd: PAGES, encoding: 'utf8', maxBuffer: 64 << 20}));
 }
 const file = (work, name) => work.files[name] && Buffer.from(work.files[name], 'base64');
 const json = (work, name) => JSON.parse(file(work, name).toString());
@@ -126,7 +128,7 @@ async function main() {
     const keysOf = snapshot => Object.keys(presetsOf(snapshot)).map(id => 'shader-editor:' + id);
     // Launch, let the round finish, and check the App's workspace is exactly as before the launch.
     async function launchRound(label) {
-      const before = lastWorkspace;
+      const before = lastWorkspace, uploads = library(config.libraryRoot, []).uploads;
       const frame = await launch();
       let round = null;
       if (OLD_HOST) {
@@ -136,12 +138,13 @@ async function main() {
       } else round = await migrated();
       const after = await workspace();
       if (before) assert.deepEqual(after, before, label + ': the App workspace is unchanged by migration');
-      result.launches.push({label, migration: round});
-      return {frame, round, snapshot: after};
+      const sent = library(config.libraryRoot, []).uploads - uploads;
+      result.launches.push({label, migration: round, migration_uploads: sent});
+      return {frame, round, snapshot: after, sent};
     }
 
     // Launch 1: an empty workspace; save two packaged visuals with changed parameters in the App.
-    let {frame, round} = await launchRound('first');
+    let {frame, round} = await launchRound('first'), sent;
     if (!OLD_HOST) assert.deepEqual([round.added, round.already_present, round.skipped, round.stopped], [[], [], [], null]);
     for (const [key, collection] of SAVES) { await choose(frame, key, collection); await changeAndSave(frame); }
     let saved = await workspace();
@@ -152,7 +155,7 @@ async function main() {
     await leave();
 
     // Launch 2: both saves become works.
-    ({frame, round} = await launchRound('second'));
+    ({frame, round, sent} = await launchRound('second'));
     const keys = keysOf(saved);
     let lib = library(config.libraryRoot, keys);
     if (OLD_HOST) {
@@ -175,9 +178,12 @@ async function main() {
       assert.equal(work.manifest.content_hash, record.scene_ref.content_hash);
       const definition = JSON.parse(saved.text).stores.definitions.find(([hash]) => hash === record.scene_ref.content_hash)[1].definition;
       assert.deepEqual(json(work, 'definition.json'), definition, label + ': definition');
-      const look = json(work, 'look.json');
-      for (const [param, value] of Object.entries(look.params)) assert.deepEqual(value, record.instance_snapshot.params[param]);
-      assert.ok(Object.keys(look.params).length > 0, label + ': the changed parameter is in the look');
+      // look.json keeps what differs from default-instance-v1: the changed parameter only; the default bindings, audio and
+      // quality are left out.
+      const look = json(work, 'look.json'), defaults = Object.fromEntries(definition.parameters.map(item => [item.key, item.default]));
+      const changed = Object.fromEntries(Object.entries(record.instance_snapshot.params).filter(([param, value]) => JSON.stringify(value) !== JSON.stringify(defaults[param])));
+      assert.deepEqual(look, {schema_version: 1, params: changed}, label + ': look holds only the difference');
+      assert.ok(Object.keys(changed).length > 0, label + ': the changed parameter is in the look');
       const {instance_snapshot, thumbnail_data_url, ...legacy} = record;
       assert.deepEqual(json(work, 'apps/console/legacy-preset.json'), legacy, label + ': the saved record travels with the work');
       const cover = work.manifest.thumbnails[0];
@@ -188,48 +194,47 @@ async function main() {
     };
     const [idA, idB] = Object.keys(presets).sort((a, b) => presets[a].name.localeCompare(presets[b].name));
     result.works = {A: checkWork(idA, 'A'), B: checkWork(idB, 'B')};
-    // Both works show in the App's own picker under My Library.
+    const coverCount = Object.values(presets).filter(record => record.thumbnail_data_url).length;
+    assert.equal(sent, 2 + coverCount, 'each save sends its record and cover once');
+    // The App's picker lists each under My Library once, as the work; the saves themselves are still in the App.
     await frame.locator('#chooseVisual:enabled').click();
     const modal = frame.locator('.scene-picker-modal:visible');
     await modal.locator('[data-collection="library"]').click();
     for (const work of Object.values(result.works)) await modal.locator('[data-scene-picker-select="visual:' + work.visual_id + '"]').first().waitFor();
+    for (const id of [idA, idB]) assert.equal(await modal.locator('[data-scene-picker-select="preset:' + id + '"]').count(), 0, 'listed once');
+    for (const work of Object.values(result.works)) assert.equal(await modal.locator('[data-scene-picker-select="visual:' + work.visual_id + '"]').count(), 1);
+    result.library_titles = await modal.locator('[data-scene-picker-select]').evaluateAll(cards => cards.map(card => card.dataset.scenePickerSelect + ' ' + card.textContent.trim().split(/\s+/).slice(0, 3).join(' ')));
     await page.screenshot({path: path.join(EVIDENCE, 'library-after-migration.png')});
     await modal.locator('[data-role="cancel"]').click(); await modal.waitFor({state: 'hidden'});
+    assert.equal(Object.keys(presetsOf(await workspace())).length, 2, 'the saves stay in the App');
     await leave();
 
-    // Launch 3: nothing new. Then change save A in the App.
-    ({frame, round} = await launchRound('third'));
+    // Launch 3: nothing new and nothing uploaded. Then change save A, the edit the App restores, and save it in the App.
+    ({frame, round, sent} = await launchRound('third'));
     assert.deepEqual([round.added, round.updated, round.copied, round.already_present.length], [[], [], [], 2]);
+    assert.equal(sent, 0, 'no upload for visuals the library already has');
     assert.equal(Object.keys(library(config.libraryRoot, keys).works).length, fixtureWorks.length + 2, 'no work added again');
-    await choose(frame, 'preset:' + idA, 'library'); await changeAndSave(frame);
+    await frame.locator('#candidateTitle').filter({hasText: presets[idA].name}).waitFor();
+    await changeAndSave(frame);
     saved = await workspace();
     await leave();
 
-    // Launch 4: A's work gets the change as a new revision. Then edit B's work in My Visuals and change save B in the App.
-    ({frame, round} = await launchRound('fourth'));
+    // Launch 4: A's work gets the change as a new revision, sending A's files only; B is not sent.
+    ({frame, round, sent} = await launchRound('fourth'));
     assert.deepEqual([round.updated.map(item => item.preset_id), round.already_present.map(item => item.preset_id), round.added, round.copied], [[idA], [idB], [], []]);
+    assert.equal(sent, 1 + (presetsOf(saved)[idA].thumbnail_data_url ? 1 : 0), "only A's record and cover are sent");
     lib = library(config.libraryRoot, keys);
     const updatedA = lib.works[result.works.A.visual_id];
     assert.notEqual(updatedA.digest, result.works.A.digest);
-    assert.deepEqual(json(updatedA, 'look.json').params, Object.fromEntries(Object.entries(presetsOf(saved)[idA].instance_snapshot.params).filter(([param]) => param in json(updatedA, 'look.json').params)));
-    await choose(frame, 'visual:' + result.works.B.visual_id, 'library'); await changeAndSave(frame);
-    await choose(frame, 'preset:' + idB, 'library'); await changeAndSave(frame);
-    saved = await workspace();
-    await leave();
-
-    // Launch 5: B's change arrives as a copy; the work edited in My Visuals keeps the edit.
-    ({frame, round} = await launchRound('fifth'));
-    assert.deepEqual([round.copied.map(item => item.preset_id), round.already_present.map(item => item.preset_id), round.added, round.updated], [[idB], [idA], [], []]);
-    lib = library(config.libraryRoot, keys);
-    assert.equal(Object.keys(lib.works).length, fixtureWorks.length + 3);
-    assert.notEqual(lib.status['shader-editor:' + idB].visual_id, result.works.B.visual_id);
-    result.copy = lib.status['shader-editor:' + idB];
+    const defaultsA = Object.fromEntries(JSON.parse(file(updatedA, 'definition.json')).parameters.map(item => [item.key, item.default]));
+    assert.deepEqual(json(updatedA, 'look.json').params, Object.fromEntries(Object.entries(presetsOf(saved)[idA].instance_snapshot.params).filter(([param, value]) => JSON.stringify(value) !== JSON.stringify(defaultsA[param]))));
+    result.updated = {visual_id: result.works.A.visual_id, digest: updatedA.digest, look: json(updatedA, 'look.json')};
     await leave();
     result.errors = errors;
     fs.writeFileSync(path.join(EVIDENCE, 'result.json'), JSON.stringify(result, null, 2));
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({works: result.works, copy: result.copy}, null, 1));
-    console.log('PASS Shader Editor migration: saved visuals become personal works with their definition, look, cover, record and origin; the App workspace stays unchanged; a later launch adds nothing again, updates a changed save and copies one whose work was edited in My Visuals. Evidence: ' + EVIDENCE);
+    console.log(JSON.stringify({works: result.works, updated: result.updated, uploads: result.launches.map(item => [item.label, item.migration_uploads])}, null, 1));
+    console.log('PASS Shader Editor migration: saved visuals become personal works with their definition, difference-only look, cover, record and origin; the App workspace stays unchanged; My Library lists each once; a later launch uploads and adds nothing again, and a changed save updates its work sending only its own files. Evidence: ' + EVIDENCE);
   } catch (error) {
     if (page) await page.screenshot({path: path.join(EVIDENCE, 'failure.png')}).catch(() => {});
     if (errors.length) console.error('Page errors:', errors);

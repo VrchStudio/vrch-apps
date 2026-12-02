@@ -1,15 +1,18 @@
 /* Visuals saved in this App's own workspace (the shader-editor-store-v1 snapshot, read and checked against its pointer by
    the workspace store) are added to My Visuals as personal works. The App's data is only read and gets no marks: the
    library keeps the record of each saved visual (source 'shader-editor', key 'shader-editor:<preset_id>') with the
-   digest of everything it was made from, so a later launch adds only new or changed visuals. A version conflict or a
-   library that cannot be written ends the round; the next launch tries again. */
+   digest of everything it was made from, so a later launch adds only new or changed visuals. Where the host reports
+   that record (migrationStatus), a visual it already has at the same digest is not sent again; an older host answers
+   each request from the record instead. A version conflict or a library that cannot be written ends the round; the
+   next launch tries again. The look sent is the saved instance, normalized; the library keeps only what differs from
+   the definition's default instance (default-instance-v1), a changed binding list as a whole. */
 (() => {
   'use strict';
   const SOURCE = 'shader-editor';
   // These end the round: nothing more can be written now.
   const STOP = new Set(['version_conflict', 'library_unavailable', 'unauthorized', 'capability_required', 'unsupported_capability',
     'unsupported_operation', 'read_only', 'preview_read_only', 'library_full', 'instance_closed']);
-  const BUSY_RETRIES = 3;
+  const BUSY_RETRIES = 3, STATUS_BATCH = 100;
   const LOOK = ['params', 'bindings', 'modulation_master', 'quality_mode'];
   const IMAGE = /^data:image\/(png|jpeg|webp);base64,/;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -31,6 +34,16 @@
       .filter(record => record && typeof record.preset_id === 'string' && record.preset_id).map(record => [record.preset_id, record]));
     const receipts = new Map(), started = new Set();
     const upload = async blob => ({blob_ref: (await library.call('upload', blob, {purpose: 'migrateItem'})).blob_ref});
+    // The library's record of each save, where the host offers it.
+    const status = {};
+    if (typeof library.api?.migrationStatus === 'function') {
+      const keys = [...presets.keys()].map(id => SOURCE + ':' + id);
+      try {
+        for (let i = 0; i < keys.length; i += STATUS_BATCH) Object.assign(status, await library.call('migrationStatus', keys.slice(i, i + STATUS_BATCH)));
+      } catch (error) {
+        if (STOP.has(error?.code)) { report.stopped = error.code; return report; }
+      }
+    }
 
     async function one(id) {
       if (started.has(id) || report.stopped) return;
@@ -48,8 +61,16 @@
         if (!instance || typeof instance !== 'object') throw failure('instance_missing');
         const cover = thumbnail ? imageBlob(thumbnail) : null;
         const sourceDigest = await contract.sha256Ref({definition, record: legacy, instance, thumbnail_sha256: cover ? await hex(cover.blob) : null});
+        const prior = status[SOURCE + ':' + id];
+        if (prior && (prior.result === 'skipped_deleted' || prior.source_digest === sourceDigest)) {
+          const result = prior.result === 'skipped_deleted' ? 'skipped_deleted' : 'already_present';
+          receipts.set(id, {result, visual_id: prior.visual_id, revision_id: prior.revision_id});
+          report[result].push({preset_id: id, visual_id: prior.visual_id || null, revision_id: prior.revision_id || null});
+          return;
+        }
+        const normalized = contract.normalizeInstance(definition, instance, {trusted: false});
         const look = {schema_version: 1};
-        for (const field of LOOK) if (instance[field] != null) look[field] = instance[field];
+        for (const field of LOOK) if (normalized[field] != null) look[field] = normalized[field];
         const manifest = {title: record.name || definition.title, thumbnails: []};
         const entries = {
           'definition.json': {json: definition},

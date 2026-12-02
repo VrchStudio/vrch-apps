@@ -3,7 +3,7 @@
 // My Visuals answers. Covers what a real library rarely produces on demand: a version conflict ends the round and the
 // next round retries, a busy library is asked again with the same request, a save whose definition is missing or
 // changed is reported and skipped, a save made from another save follows it and names its work, and the App's
-// pointer and snapshot file never change.
+// pointer and snapshot file never change. Where the host offers migrationStatus, unchanged saves cost no upload.
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const SRC = path.join(__dirname, '..', 'apps', 'shader-editor', 'src');
@@ -36,13 +36,19 @@ function memorySdk() {
   };
 }
 
-// My Visuals stand-in: records calls; answers like the library ledger (same source digest -> already_present).
-function stubLibrary(script = {}) {
-  const calls = [], ledger = new Map();
+// My Visuals stand-in: records calls; answers like the library ledger (same source digest -> already_present). With
+// status, it also offers the host's migrationStatus (at most 100 keys; unknown keys null, deleted works skipped_deleted).
+function stubLibrary(script = {}, {status = false, ledger = new Map(), deleted = new Set()} = {}) {
+  const calls = [];
   return {
-    calls, ledger,
+    calls, ledger, deleted,
+    api: status ? {migrationStatus() {}} : {},
     async call(method, ...args) {
       calls.push([method, ...args]);
+      if (method === 'migrationStatus') {
+        assert.ok(status && args[0].length <= 100);
+        return Object.fromEntries(args[0].map(key => [key, ledger.has(key) ? {...ledger.get(key), result: deleted.has(key) ? 'skipped_deleted' : 'added'} : null]));
+      }
       if (method === 'upload') { assert.deepEqual(args[1], {purpose: 'migrateItem'}); return {blob_ref: 'blob-' + calls.length}; }
       assert.equal(method, 'migrateItem');
       const [request] = args, failure = script.fail?.(request, calls);
@@ -130,6 +136,18 @@ function stubLibrary(script = {}) {
   report = await ShaderMigration.migrate({library, backend, catalog, contract});
   assert.deepEqual([report.added, report.updated, report.already_present.length, report.stopped], [[], [], 2, null]);
   assert.equal(sdk.dump(), source, 'the App data never changes');
-  console.log('PASS Shader Editor migration unit: busy retries the same request, a version conflict ends the round and the next retries, broken saves are skipped and reported, a save follows the save it came from, the App data stays as it was.');
+
+  // With the host's record: visuals it has at the same digest are not sent again (no upload, no request); a deleted
+  // work stays deleted; a changed save is still sent.
+  const withStatus = stubLibrary({}, {status: true, ledger: library.ledger, deleted: new Set(['shader-editor:app-child'])});
+  report = await ShaderMigration.migrate({library: withStatus, backend, catalog, contract});
+  assert.deepEqual(withStatus.calls.map(([method]) => method), ['migrationStatus']);
+  assert.deepEqual([report.already_present.map(item => item.preset_id), report.skipped_deleted.map(item => item.preset_id), report.stopped], [['app-first'], ['app-child'], null]);
+  await store.saveUserPreset(definition, {...instance, params: {...instance.params, mass: LOW}}, {presetId: 'app-first', name: 'First', thumbnailDataUrl: thumbnail});
+  const changedFirst = stubLibrary({}, {status: true, ledger: library.ledger});
+  report = await ShaderMigration.migrate({library: changedFirst, backend, catalog, contract});
+  assert.deepEqual(report.updated.map(item => item.preset_id), ['app-first']);
+  assert.deepEqual(changedFirst.calls.map(([method]) => method), ['migrationStatus', 'upload', 'upload', 'migrateItem']);
+  console.log('PASS Shader Editor migration unit: busy retries the same request, a version conflict ends the round and the next retries, broken saves are skipped and reported, a save follows the save it came from, the App data stays as it was, and with migrationStatus unchanged saves send nothing.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
 

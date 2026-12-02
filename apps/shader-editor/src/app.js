@@ -218,7 +218,7 @@
   }
 
   async function finishDelete(id) {
-    await catalog.hydrateUserPresets(store);
+    await hydratePresets();
     for (const key of [picker.options.favoritesStorageKey, picker.options.recentsStorageKey]) {
       try {
         const values = JSON.parse(preferenceStorage.getItem(key) || '[]');
@@ -260,7 +260,7 @@
       editing.name = saved.name; editing.savedInstance = clone(saved.instance_snapshot);
       editing.baseInstance = clone(saved.instance_snapshot); editing.selectedKey = 'preset:' + saved.preset_id;
       editing.visual = null;
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       changed();
       await persist();
     } catch (error) { failed(error); }
@@ -370,7 +370,7 @@
       if (!confirmed) return;
       try {
         await backend.refresh();
-        await catalog.hydrateUserPresets(store);
+        await hydratePresets();
         await restore(await store.getMeta(SESSION));
         deleting = null; lastError = null; feedback(''); savedVersion = ++editVersion;
         parameters.setMode(mode, {force: true}); showPreview(); render();
@@ -391,7 +391,7 @@
           active.name = preset.record.name; active.savedInstance = clone(preset.record.instance_snapshot);
         }
       }
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       lastError = null; feedback('');
       editVersion++;
       await persist();
@@ -456,7 +456,7 @@
       await VrchApp.ready();
       await store.open();
       await catalog.load();
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       await restore(await store.getMeta(SESSION));
       makeControls();
       loaded = true;
@@ -483,6 +483,18 @@
     migration = {state: 'running'};
     try { migration = {state: 'done', ...await ShaderMigration.migrate({library, backend, catalog, contract})}; }
     catch (error) { migration = {state: 'failed', error: error?.code || error?.message || 'failed'}; }
+    for (const result of ['added', 'updated', 'copied', 'already_present'])
+      for (const item of migration[result] || []) if (item.visual_id) inLibrary.add(item.preset_id);
+    if (inLibrary.size) { hideInLibrary(); catalog.renderAll(); }
+  }
+  // A save that My Visuals now holds shows once in the picker, as that work; the save itself stays in this App as it was.
+  const inLibrary = new Set();
+  function hideInLibrary() {
+    for (const entry of catalog.catalog?.entries || []) if (entry.user_preset_id && inLibrary.has(entry.user_preset_id)) entry.picker_visible = false;
+  }
+  async function hydratePresets() {
+    await catalog.hydrateUserPresets(store);
+    if (inLibrary.size) { hideInLibrary(); catalog.renderAll(); }
   }
 
   // ---- Output role ------------------------------------------------------------------------------------------------
