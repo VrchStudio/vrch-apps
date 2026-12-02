@@ -6,6 +6,7 @@
 - A work from My Visuals with its own pictures shows them in Image A and B; a camera or channel replaces one, None brings it back.
 - Works made with Vibing Art audio respond to the audio input as they were made to, with the same beats on a second screen.
 - A work from My Visuals with its own colors, background or blending shows that look in the preview and on a second screen; saving keeps it.
+- Visuals you saved in this App also appear in My Visuals, where the Console and other Apps can open them; your saves here stay as they were.
 
 ## 0.4.0
 
