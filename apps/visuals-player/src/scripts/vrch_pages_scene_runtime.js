@@ -564,6 +564,7 @@
       this._applySourceUniforms();
       this.musicEvents = createTileMusicEvents(this);
       this.spectrumHistory = createSpectrumHistory(this);
+      this.starterAudio = globalThis.VrchStarterAudio?.createView(this, THREE);
     }
 
     _placeholderTexture(slot) {
@@ -843,6 +844,7 @@
       this.signalBus.reset();
       if (this.musicEvents) this.musicEvents.reset();
       if (this.spectrumHistory) this.spectrumHistory.reset();
+      this.starterAudio?.reset();
     }
 
     prepareFrame(timeSeconds, audioData) {
@@ -884,6 +886,7 @@
       const result = { time: sceneTime, delta: delta, frame: this.frame - 1, signals: signalMap, params: effectiveParams };
       if (this.musicEvents) this.musicEvents.update(now, audioData, result);
       if (this.spectrumHistory) this.spectrumHistory.update(now, audioData, result);
+      this.starterAudio?.update(now, audioData);
       return result;
     }
 
@@ -932,6 +935,7 @@
       this.disposed = true;
       this.musicEvents = null;
       this.spectrumHistory = null;
+      this.starterAudio = null;
       if (this.scene && this.mesh) this.scene.remove(this.mesh);
       if (this.geometry) this.geometry.dispose();
       if (this.material) this.material.dispose();
@@ -1656,7 +1660,7 @@
         device_profile: this.deviceProfile,
         source_slots: clone(this.sourceSlots),
         source_binding: clone(this.sourceBindingState),
-        signals: ['audio.rms', 'audio.low', 'audio.mid', 'audio.high', 'audio.centroid', 'audio.beat', 'audio.low_hit', 'external.knock'],
+        signals: Object.keys(this.signalBus.values).filter((id) => id.startsWith('audio.') || id === 'external.knock'),
         signal_textures: true,
         main_preview: true,
         runtime_version: 1,
