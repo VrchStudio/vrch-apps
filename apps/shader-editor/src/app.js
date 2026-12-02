@@ -475,10 +475,11 @@
   // messages are limited to 16 KiB. A picture larger than the parts allow drops to a lower quality.
   const FRAME_MAX_WIDTH = 960, FRAME_PART = 15000, FRAME_PARTS = 16, AUDIO_MS = 33, TRACK_MS = 66, FRAME_MS = 100;
   let shownAt = 0, published = '', lastAudio = null, sentAudio = null, lastTrack = 0, lastFrame = 0, frameKey = 'A', frameBusy = false, frameId = 0, frameCanvas = null;
+  const starterOut = new AppStarterAudio.Sender(), starterIn = new AppStarterAudio.Receiver();
   function compact(sample) {
     if (!sample || typeof sample !== 'object') return null;
     const out = {};
-    for (const [key, value] of Object.entries(sample)) out[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
+    for (const [key, value] of Object.entries(sample)) if (!key.startsWith('starter_v1')) out[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
     return out;
   }
   function liveSource(key) { return media?.enabled && media.sources[key] ? media.sources[key] : null; }
@@ -516,7 +517,13 @@
     if (isOutput || !relay || !loaded || document.hidden) return;
     publish();
     if (!active || !mirror) return;
-    if (lastAudio !== sentAudio) { sentAudio = lastAudio; send({type: 'audio', sample: compact(lastAudio)}); }
+    if (lastAudio !== sentAudio) {
+      sentAudio = lastAudio;
+      const sample = compact(lastAudio);
+      // A work with the starter audio profile relays the frame its preview read and the preview's beat clock.
+      if (sample && AppStarterAudio.needs(active.definition)) Object.assign(sample, starterOut.take());
+      send({type: 'audio', sample});
+    }
     if (active.definition.analysis_requirements?.length && now - lastTrack >= TRACK_MS) {
       lastTrack = now;
       const values = mirror.effect?.signalBus?.values || {}, tracking = {};
@@ -536,7 +543,10 @@
   function watchAudio(target) {
     // The editor's audio provider also feeds the output: each sample the preview reads is relayed.
     const set = target.setAudioProvider.bind(target);
-    target.setAudioProvider = provider => set(provider ? () => { const sample = provider(); lastAudio = sample; return sample; } : (lastAudio = null, null));
+    target.setAudioProvider = provider => set(provider ? () => {
+      const sample = provider(); lastAudio = sample;
+      return active && AppStarterAudio.needs(active.definition) ? starterOut.watch(sample) : sample;
+    } : (lastAudio = null, starterOut.reset(), null));
   }
   class OutputPicture {
     constructor() { this.canvas = document.createElement('canvas'); this.busy = false; this.pending = null; this.live = false; this.id = null; this.parts = []; this.got = 0; }
@@ -591,7 +601,7 @@
         work.images = images; sources();
       });
     };
-    mirror.setAudioProvider(() => relayed);
+    mirror.setAudioProvider(() => starterIn.apply(relayed));
     const sources = () => {
       const a = state?.live?.A && pictures.A.live ? pictures.A.canvas : state?.work?.A && work.images[0] || undefined;
       const b = state?.live?.B && pictures.B.live ? pictures.B.canvas : state?.work?.B && work.images[1] || undefined;
@@ -634,7 +644,7 @@
     relay?.onMessage(({kind, data} = {}) => {
       if (!data || typeof data !== 'object') return;
       if (kind === 'state') follow(data);
-      else if (data.type === 'audio') relayed = data.sample && typeof data.sample === 'object' ? data.sample : null;
+      else if (data.type === 'audio') { relayed = data.sample && typeof data.sample === 'object' ? data.sample : null; starterIn.take(relayed); }
       else if (data.type === 'track' && data.values && typeof data.values === 'object') mirror.effect?.signalBus?.setExternalValues(data.values);
       else if (data.type === 'frame' && pictures[data.key]) { const url = pictures[data.key].take(data); if (url) void pictures[data.key].show(url, sources); }
     });
