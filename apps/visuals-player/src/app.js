@@ -57,6 +57,7 @@
   function tuning(item) { return item.entry.visual_id ? 'visual:' + item.entry.visual_id + '/' + item.entry.package_digest : item.definition.scene_id; }
   function send(data) { if (!isOutput && relay) try { relay.send(data); } catch (_) {} }
   const starterOut = new AppStarterAudio.Sender(), starterIn = new AppStarterAudio.Receiver();
+  stats.starter = () => AppStarterAudio.counts(starterOut, starterIn);
 
   // ---- Visuals -------------------------------------------------------------------------------------------------
   function needsPicture(definition) { return (definition.runtime?.min_sources || 0) > 0; }
@@ -732,9 +733,10 @@
   }
   if (isOutput && relay) relay.onMessage(({kind, data} = {}) => {
     if (!data || typeof data !== 'object') return;
-    if (stats.received.length < 400 && !['frame', 'track', 'audio'].includes(data.type)) stats.received.push({kind, type: data.type || null, scene_id: data.scene_id || null, at: performance.timeOrigin + performance.now()});
+    if (stats.received.length < 400 && !['frame', 'track', 'audio', 'starter'].includes(data.type)) stats.received.push({kind, type: data.type || null, scene_id: data.scene_id || null, at: performance.timeOrigin + performance.now()});
     if (kind === 'state') follow(data);
     else if (data.type === 'audio') { starterIn.take(data.features); music?.relay(data.features); }
+    else if (data.type === 'starter') starterIn.take(data.features);
     else if (data.type === 'track' && data.values && typeof data.values === 'object') mirror?.effect?.signalBus?.setExternalValues(data.values);
     else if (data.type === 'frame') { const url = pictureJoin.take(data); if (url) void picture.show(url, canvas => { stats.relayedPicture = [canvas.width, canvas.height]; mirror?.setSources(canvas, canvas); }); }
   });
@@ -794,11 +796,17 @@
   }
   function listen(now) {
     requestAnimationFrame(listen);
+    // A starter work playing a track sends its output the beat clock each new picture drew, while an output is open.
+    if (!document.hidden && music?.starter && music.source !== 'input') {
+      const drawn = relay && active && outputOn === true ? starterOut.take(true) : starterOut.skip();
+      if (drawn) send({type: 'starter', features: drawn});
+    }
     if (document.hidden || music?.source !== 'input' || !music.input) return;
     const read = music.reads;
     const features = music.features(now);
     if (music.reads !== read) readMeter(now, features);
-    if (!features || music.reads === read || !relay || !active || outputOn === false) return;
+    if (!features || music.reads === read) return;
+    if (!relay || !active || outputOn === false) { starterOut.skip(); return; }
     const compact = {};
     for (const [key, value] of Object.entries(features)) if (!key.startsWith('starter_v1')) compact[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
     // A starter work's output follows the frame and beat clock its picture here drew.
@@ -873,10 +881,12 @@
       if (Number.isInteger(restored.track) && tracks[restored.track]) music.setTrack(restored.track, 0, performance.now(), false);
       music.setStarter(AppStarterAudio.needs(active?.definition));
       mirror.setAudioProvider(() => {
-        const sample = music.picture(performance.now());
-        // With Mic / Line in a starter work's output shows the controller's frames; each side reads tracks itself.
-        if (!music.starter || music.source !== 'input') return sample;
-        return isOutput ? starterIn.apply(sample) : starterOut.watch(sample);
+        const now = performance.now(), sample = music.picture(now);
+        // A starter work's output shows the frames and beats the controller drew. With a track it reads its own
+        // position until the controller's draws arrive, and again if they stop.
+        if (!music.starter) return sample;
+        if (!isOutput) return starterOut.watch(sample);
+        return music.source === 'input' || starterIn.fresh(now) ? starterIn.apply(sample) : sample;
       });
       // A host that holds sound until a first tap anywhere on its page says when it can play.
       if (!isOutput) VrchApp.audio.onAvailable?.(() => music.wake(true));
