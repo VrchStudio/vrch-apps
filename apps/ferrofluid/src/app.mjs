@@ -17,6 +17,9 @@ const knobs = {
   E3:['Spikes',5,0,180], E4:['Pole angle',10,-180,180]
 };
 let source = 'off', session = null, errorFor = '', errorText = '', ready = false, closed = false;
+const fadeInSeconds=.30, fadeOutSeconds=.45;
+const outputDrainSeconds=.08; // The host PCM bridge can queue three 20 ms blocks.
+let fadingGroove=null;
 let strikeAt = -Infinity, lastPCM = -Infinity, held = false, touched = false, gesture = null;
 let remotePose = null, showOutput = false, forcePaint = true, forceSend = false;
 let lastTime = 0, lastPaint = 0, lastSend = 0, lastStamp = '', lastRemote = '';
@@ -123,17 +126,45 @@ function disposeAudio(run) {
   if (!run) return;
   try { run.player?.stop(); } catch {}
   run.player?.disconnect();
+  run.volume?.disconnect();
   run.node?.disconnect();
   if (run.port) void run.port.close().catch(()=>{});
   if (run.ctx && run.ctx.state!=='closed') void run.ctx.close().catch(()=>{});
 }
-function stopAudio() {
-  const old = session; session = null; source = 'off';
-  disposeAudio(old); ear.reset(); lastPCM = -Infinity;
+function takeFadingGroove() {
+  if(!fadingGroove)return null;
+  const {run,timer,finish}=fadingGroove;
+  fadingGroove=null;clearTimeout(timer);finish();
+  return run;
+}
+function rampGroove(run,level,seconds) {
+  const now=run.ctx.currentTime, gain=run.volume.gain;
+  const current=gain.value;
+  gain.cancelAndHoldAtTime(now);
+  // Anchor the new ramp here even if the last automation event ended many bars ago.
+  gain.setValueAtTime(current,now);
+  gain.linearRampToValueAtTime(level,now+seconds);
+}
+function stopAudio(smooth=true) {
+  const old=session;session=null;source='off';
+  if(smooth&&old?.live&&old.volume&&old.ctx.state==='running'){
+    rampGroove(old,0,fadeOutSeconds);
+    let finish;
+    const quiet=new Promise(resolve=>{finish=resolve;});
+    const timer=setTimeout(()=>{
+      disposeAudio(takeFadingGroove());ear.reset();lastPCM=-Infinity;
+    },1000*(fadeOutSeconds+outputDrainSeconds));
+    fadingGroove={run:old,timer,quiet,finish};
+  }else{
+    disposeAudio(old);
+    if(!smooth)disposeAudio(takeFadingGroove());
+    if(!fadingGroove){ear.reset();lastPCM=-Infinity;}
+  }
 }
 function failure(mode, run, error) {
+  if(fadingGroove?.run===run){disposeAudio(takeFadingGroove());ear.reset();lastPCM=-Infinity;return;}
   if (session !== run) return;
-  stopAudio(); errorFor = mode;
+  stopAudio(false); errorFor = mode;
   const denied = ['permission_denied','permission_required','io_not_authorized','NotAllowedError','capability_denied'].includes(error?.code || error?.name);
   errorText = error?.code==='interaction_required' ? 'Menu → Start audio' : denied ? (mode==='input'?'Input blocked':'Audio blocked') : (mode==='input'?'Input unavailable':'Groove unavailable');
   refresh();
@@ -142,8 +173,13 @@ async function toggleAudio(mode) {
   const same = mode===source;
   stopAudio(); errorFor = ''; errorText = '';
   if (same || closed) { refresh(); return; }
+  if(mode==='groove'&&fadingGroove?.run.ctx.state==='running'){
+    session=takeFadingGroove();source=mode;
+    rampGroove(session,1,fadeInSeconds);refresh();return;
+  }
   const run = {}; session = run; source = mode; refresh();
   try {
+    if(fadingGroove){await fadingGroove.quiet;if(session!==run)return;}
     if (mode==='input') {
       const port = await sdk.audio.openInput({channels:1,echoCancellation:false});
       if (session!==run) { void port.close().catch(()=>{}); return; }
@@ -167,9 +203,14 @@ async function toggleAudio(mode) {
       const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
       if (session!==run) return;
       const player = run.player = ctx.createBufferSource();
-      player.buffer = buffer; player.loop = true; player.connect(node);
+      const volume=run.volume=ctx.createGain();
+      volume.gain.value=0;
+      player.buffer=buffer;player.loop=true;player.connect(volume).connect(node);
       run.samples = buffer.getChannelData(0);run.right=buffer.numberOfChannels>1?buffer.getChannelData(1):null; run.frame = 0;
-      run.started = ctx.currentTime + .03; player.start(run.started);
+      run.started=ctx.currentTime+.03;
+      volume.gain.setValueAtTime(0,run.started);
+      volume.gain.linearRampToValueAtTime(1,run.started+fadeInSeconds);
+      player.start(run.started);
       await ctx.resume();
       if (session!==run) return;
     }
@@ -196,9 +237,8 @@ function kickStroke(age,strength){
   const rebound=ramp((age-.157)/.080)*(1-ramp((age-.236)/.117));
   return strength*(strike-(.095+.105*strength)*rebound);
 }
-function readGroove() {
-  const run = session;
-  if (!run?.live || source !== 'groove' || run.ctx.state !== 'running') return;
+function readGroove(run) {
+  if (!run?.live || run.ctx.state !== 'running') return;
   const played = Math.floor((run.ctx.currentTime-run.started)*48000/960);
   // Follow the actual audio clock; skip obsolete beats after a suspended frame.
   run.frame = Math.max(run.frame,played-5);
@@ -348,19 +388,20 @@ function frame(now) {
     if(!forcePaint)return;
     pose=remotePose || fluid.pose();
   } else {
-    readGroove();signal(now);
-    const fresh=Math.exp(-Math.max(0,now-lastPCM-85)/100);
+    const groove=session?.player?session:fadingGroove?.run;
+    readGroove(groove);signal(now);
+    const fresh=(groove?.volume.gain.value??1)*Math.exp(-Math.max(0,now-lastPCM-85)/100);
     const response=Math.min(1,Math.max(0,(now-resetAt-270)/420));
     const hit=response*Math.max(ear.hit*fresh,Math.min(1,Math.exp(-(now-strikeAt-68)/245)));
     const sustain=response*Math.max(ear.hold*fresh,pulling()?1:0);
     let score=null;
-    if(source==='groove'&&session?.live){
-      const secs=Math.max(0,session.ctx.currentTime-session.started)%(session.samples.length/48000);
-      const map=session.bassScore,frame=2*Math.min(map.notes.length/2-1,Math.floor(secs/map.frameSeconds));
+    if(groove?.live){
+      const secs=Math.max(0,groove.ctx.currentTime-groove.started)%(groove.samples.length/48000);
+      const map=groove.bassScore,frame=2*Math.min(map.notes.length/2-1,Math.floor(secs/map.frameSeconds));
       const [lo,hi]=map.range,ms=secs*1000;
-      const [age,force]=attackAt(session,'attacks',ms);
-      const [kickAge,kickStrength]=attackAt(session,'lowHits',ms);
-      const [snareAge,snareStrength]=attackAt(session,'backbeats',ms);
+      const [age,force]=attackAt(groove,'attacks',ms);
+      const [kickAge,kickStrength]=attackAt(groove,'lowHits',ms);
+      const [snareAge,snareStrength]=attackAt(groove,'backbeats',ms);
       const gain=controls.E1/100;
       const sensitivity=gain<=1?gain:1+.46*(1-Math.exp(1-gain));
       score={beat:secs*map.bpm/60,age,force:force*sensitivity,kickBeat:(ms/1000-kickAge)*map.bpm/60,
@@ -419,7 +460,7 @@ if(!output) {
 raf=requestAnimationFrame(frame);
 addEventListener('pagehide',()=>{
   closed=true;clearTimeout(timer);clearTimeout(gesture?.timer);clearTimeout(saveTimer);
-  cancelAnimationFrame(raf);stopAudio();
+  cancelAnimationFrame(raf);stopAudio(false);
   if(device&&!output)void sdk.imu.close().catch(()=>{});
 });
 

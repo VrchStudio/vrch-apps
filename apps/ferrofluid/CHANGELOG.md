@@ -1,5 +1,9 @@
 # Ferrofluid
 
+## 0.1.1
+
+- Music fades in on Play and fades out on Stop. Press Play during the fade to pick up the same groove.
+
 ## 0.1.0
 
 - Watch a pool of magnetic liquid spike to beats, split on sustained notes and flow downhill as you tilt the device.
