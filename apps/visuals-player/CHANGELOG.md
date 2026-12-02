@@ -5,6 +5,7 @@
 - A work from My Visuals with its own pictures plays with them; the camera replaces them while it is on.
 - Works made with Vibing Art audio move with the built-in music or Mic / Line in as they were made to.
 - A second screen shows the same beats as Player, also when it opens partway through a track.
+- A work from My Visuals with its own colors, background or blending plays with that look, here and on a second screen.
 
 ## 0.7.0
 
