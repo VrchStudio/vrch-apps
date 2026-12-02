@@ -15,6 +15,7 @@ Update notifications require a My Apps platform release with official update sup
 - [Drum 808](apps/drum-808): program twelve synthesized drum voices on a 16-step sequencer.
 - [Magic Circle](apps/magic-circle): perform with audio-reactive geometry and synthesized sound.
 - [XY Scope](apps/xy-scope): play an oscilloscope synthesizer whose two channels draw the figure you hear, or watch any incoming sound as a wave, XY figure or spectrum.
+- [Ferrofluid](apps/ferrofluid) (Visuals): listen to music and tilt a glass cell to raise spikes, draw out droplets and let them flow back together, or shake a floating drop in Zero G.
 - [Attractor](apps/attractor): turn the four letters of a two-line formula and watch millions of points draw it as silk.
 - [Chladni](apps/chladni): a humming plate with sand on it; every note shakes the sand into a figure of its own.
 - [Chladni 3D](apps/chladni-3d): a box of ringing air with sand in it; every note gathers the sand onto glowing surfaces of its own.
