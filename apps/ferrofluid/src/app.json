@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "sdk_version": 1,
+  "data_schema_version": 1,
+  "id": "68d650e9-c866-4681-8c60-56653744c880",
+  "name": "Ferrofluid",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "icon": "assets/icon.svg",
+  "roles": [
+    "output"
+  ],
+  "capabilities": {
+    "controls": true,
+    "audio_input": true,
+    "imu_input": true,
+    "audio_output": true
+  },
+  "guide": {
+    "description": "A living pool of black magnetic liquid. In silence, the pool creeps up the glass, stretches a tip and draws it back. Listen to a beat, hold a note, or tilt the instrument.",
+    "sections": [
+      {
+        "title": "Quick start",
+        "controls": [
+          {
+            "control": "K1 · Play / Stop",
+            "action": "Play Slip Current, an original electronic funk groove at 104 BPM. Press again for silence."
+          },
+          {
+            "control": "E1 · Audio In",
+            "action": "Press to start or stop listening. Hold E1 or tap Source to choose an input. Turn E1 to browse, press to confirm, or press K4 to go back. The device lists Mic, Line-in and available USB audio inputs."
+          },
+          {
+            "control": "Tilt",
+            "action": "Tip the device on its side or upside down. In Playground, drag across the glass toward the new low edge."
+          },
+          {
+            "control": "Gravity / Zero G · Tap or K2",
+            "action": "Switch between a gravity-fed pool and a floating drop. Shake or turn the hardware to set it drifting. In Playground, flick the drop."
+          },
+          {
+            "control": "Reset fluid · Tap or K4",
+            "action": "Gather the liquid at the low edge in Gravity, or at the centre in Zero G. Music, settings and the selected mode stay on."
+          }
+        ]
+      },
+      {
+        "title": "Shape the liquid",
+        "controls": [
+          {
+            "control": "E1 · Audio gain",
+            "action": "Turn to change how strongly the liquid follows Audio In or the built-in groove."
+          },
+          {
+            "control": "E2 · Viscosity",
+            "action": "Turn for fine adjustments. Press to cycle through runny, balanced and thick."
+          },
+          {
+            "control": "E3 · Spikes",
+            "action": "Turn to change spike height. Press to strike the surface once."
+          },
+          {
+            "control": "E4 · Pole angle",
+            "action": "Turn to aim the pole. Press to lock or release the pull. A light on the glass marks the target."
+          }
+        ]
+      },
+      {
+        "title": "Perform",
+        "controls": [
+          {
+            "control": "Tap the glass",
+            "action": "Strike the surface once, just like pressing E3."
+          },
+          {
+            "control": "K2 · Zero G",
+            "action": "Toggle free drift. Its indicator stays lit in Zero G."
+          },
+          {
+            "control": "K3 · Magnet",
+            "action": "Hold to draw the pool toward the lit magnet. Release to let it fall. Hold the glass and slide your finger to steer the pull."
+          },
+          {
+            "control": "K4 · Reset fluid",
+            "action": "Reset the liquid in the current mode. The sound and knob values stay set. A reset also releases a locked magnet."
+          }
+        ]
+      },
+      {
+        "title": "The cell",
+        "text": "In silence the mass slowly contracts, sending out thin strands. Light picks out pits and veins in its wet skin. Drum attacks compress the body and send a ripple through its tips. A sustained note stretches the liquid between magnetic poles. The same parcels fall and rejoin when the sound fades. On hardware, acceleration sets the downhill direction. The large output follows the instrument. Live input is never played back or saved. In Zero G the resting gravity vector is removed from acceleration. Hand motion pushes the leading liquid ahead of the trailing liquid. It stretches, spreads on the glass and gathers again under surface tension."
+      }
+    ]
+  },
+  "requires_app_keys": 4
+}

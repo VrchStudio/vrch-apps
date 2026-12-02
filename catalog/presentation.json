@@ -120,6 +120,9 @@
     "flux-fx": {
       "category": "voice-fx"
     },
+    "ferrofluid": {
+      "category": "visuals"
+    },
     "shader-editor": {
       "category": "visuals"
     },

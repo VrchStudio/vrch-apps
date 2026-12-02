@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferrofluid</title>
+<style>
+*{box-sizing:border-box}
+html,body,main{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#1b1c1d;color:#f6f2ed;font:500 clamp(14px,3.3vmin,17px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column}
+#glass{position:relative;flex:1;min-height:0;order:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#gestureHint{position:absolute;left:7px;top:7px;color:#ece7de;background:#242627ec;border-radius:5px;padding:4px 7px;font-size:.96em;pointer-events:none}
+#notice{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);padding:6px 12px;border:1px solid #796f63;border-radius:16px;background:#211f1cef;color:#fff3df;white-space:nowrap;pointer-events:none}
+header,nav,#pressRow{background:#222221}
+#pressRow{order:-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px 4px;border-bottom:1px solid #423f3b}
+#pressRow button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;min-width:0;min-height:39px;padding:2px 3px}
+#pressRow button>span{font-size:1.10em;line-height:1.06;font-weight:620}
+#pressRow button[aria-pressed=true],#pressRow button[data-flash=true]{background:#ede5d7;color:#1e211e}
+#pressRow button[aria-pressed=true] kbd,#pressRow button[data-flash=true] kbd{color:#534b40}
+#silent:disabled{border-color:transparent;background:transparent;color:#bcb5a9;cursor:default}
+header{order:1;display:flex;align-items:center;gap:9px;padding:6px 8px 4px;border-top:1px solid #46443f}
+nav{order:2;padding:2px 8px 6px}
+button,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button{color:inherit;background:#323231;border:1px solid #595851;border-radius:6px;padding:2px 7px;min-height:34px;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:2px solid #ffcc8e;outline-offset:-2px}
+kbd{font:650 .84em ui-monospace,monospace;color:#c7c3ba}
+#signal{display:flex;gap:6px;align-items:center;min-width:0;color:#e5daca;font-size:.88em}
+#signal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panelToggle{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:36px}
+#panelToggle::after{content:"⌃";font-size:1em}#panelToggle[aria-expanded=true]::after{content:"⌄"}
+#meter{flex:none;width:13px;height:11px;background:repeating-linear-gradient(90deg,#9c9387 0 3px,transparent 3px 5px);clip-path:polygon(0 72%,100% 0,100% 100%,0 100%);opacity:.22}
+#meter[data-signal=true]{background:#e3b77b;opacity:1}
+#knobs,#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#knobs label{display:block;min-width:0;padding:3px 2px}
+.param{display:grid;grid-template-columns:1fr auto;align-items:baseline;white-space:nowrap}
+.param>span{grid-column:1/-1;color:#f2ede6;font-size:1.13em;font-weight:620;line-height:1.13}
+.param kbd{font-size:.88em}
+#knobs label[data-idle=true] input{filter:grayscale(1);opacity:.60}
+#knobs label[data-idle=true] output{color:#aaa8a5}
+.param output{font-size:.98em;color:#f6ce99}
+input[type=range]{display:block;width:100%;margin:0;height:21px;accent-color:#d9b280;touch-action:none}
+#keys button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:38px;padding:4px 7px;text-align:left}
+#keys button kbd{font-size:.92em}#keys strong{font-size:1.11em;font-weight:640;line-height:1.05}
+#keys button[aria-pressed=true],#keys button[data-flash=true]{background:#ebcb9f;border-color:#ebcb9f;color:#221e17}
+#keys button[aria-pressed=true] kbd,#keys button[data-flash=true] kbd{color:#4d4031}
+#gravity[aria-pressed=true]{background:#bfdbd8;border-color:#bfdbd8}
+@media(max-width:465px){header{gap:5px;padding:4px}nav{padding:1px 4px 4px}#knobs,#keys{gap:3px}#keys button{padding:3px 5px}}
+[hidden]{display:none!important}
+#sourceButton{flex:0 0 clamp(100px,27%,138px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;line-height:1.05;text-align:left}
+#sourceButton kbd{grid-column:1/-1;font-size:.74em}
+#sourceButton span{overflow:hidden;text-overflow:ellipsis}
+#sourceButton::after{content:"▾";margin-left:3px}
+#sourceDialog{width:min(24rem,90vw);max-height:85vh;padding:14px;color:inherit;background:#222;border:1px solid #666;border-radius:6px}
+#sourceDialog::backdrop{background:#0009}
+#sourceDialog .sourceTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#sourceDialog h2{font-size:1.1em;margin:0}
+#sourceList{display:grid;gap:4px}
+#sourceList button{text-align:left;min-height:38px;white-space:normal;overflow-wrap:anywhere}
+#sourceList button[aria-pressed=true]::after{content:" ✓"}
+#sourceList button[data-cursor],#sourceList button:focus-visible{outline:2px solid #ffcc8e;outline-offset:-2px}
+#sourceList button:disabled{opacity:.5}
+#sourceDialog p{margin:8px 0;font-size:.90em}
+</style>
+<script src="/apps/sdk/apps-v1.js"></script><script type="module" src="app.mjs"></script>
+</head>
+<body><main>
+<div id="pressRow" hidden role="group" aria-label="Press an encoder">
+<button id="listen" aria-pressed="false"><kbd>E1 ↓</kbd><span>Audio In</span></button>
+<button id="viscPreset"><kbd>E2 ↓</kbd><span>Viscosity</span></button>
+<button id="strike"><kbd>E3 ↓</kbd><span>Strike</span></button>
+<button id="latch" aria-pressed="false"><kbd>E4 ↓</kbd><span>Lock magnet</span></button></div>
+<header hidden aria-label="Sound and controls"><button id="silent" disabled>Silent</button>
+<span id="signal"><i id="meter" aria-hidden="true"></i><span></span></span><button id="sourceButton" aria-haspopup="dialog" aria-expanded="false"><kbd>Hold E1 · Source</kbd><span>Choose input</span></button><button id="panelToggle" aria-expanded="false" aria-controls="controlPanel">Controls</button></header>
+<div id="glass"><canvas aria-label="Black ferrofluid in an illuminated glass chamber"></canvas><span id="gestureHint" hidden></span><output id="notice" hidden></output></div>
+<nav id="controlPanel" hidden aria-label="Instrument controls"><div id="knobs"></div><div id="keys">
+<button id="groove" aria-pressed="false"><kbd>K1 · Tap</kbd><strong>▶ Play</strong></button>
+<button id="gravity" aria-pressed="false"><kbd>K2 · Toggle</kbd><strong>Zero G · Off</strong></button>
+<button id="magnet" aria-pressed="false"><kbd>K3 · Hold</kbd><strong>Magnet</strong></button>
+<button id="reset"><kbd>K4 · Tap</kbd><strong>Reset fluid</strong></button>
+</div></nav></main>
+<dialog id="sourceDialog" aria-labelledby="sourceTitle">
+<div class="sourceTitle"><h2 id="sourceTitle">Audio input source</h2><button type="button" id="sourceBack">Back · K4</button></div>
+<div id="sourceList" role="group" aria-label="Input sources"></div>
+<p id="sourceStatus" role="status" hidden></p><button id="sourceRetry" type="button" hidden>Retry</button>
+<p>Turn E1 to browse · Press to select</p>
+</dialog></body></html>
