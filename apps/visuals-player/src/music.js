@@ -12,6 +12,9 @@
   const FADE_S = 0.6, START_FADE_S = 0.5, STOP_FADE_S = 0.4;
   // The features of a track are read in a worker from its decoded sound, mixed to mono, a second first and then 4 s at a time.
   const WORKER_FILES = ['scripts/vrch_pages_image_audio_reactivity.js', 'spectrum.js', 'features-worker.js'], CHUNK_S = 4;
+  // A work with the Vibing Art starter audio profile reads its own analysis of each track in a separate worker, started
+  // only for such a work: one 10-byte frame per 512-sample hop, about 0.9 KB per second of track.
+  const STARTER_FILES = ['scripts/vrch_pages_starter_audio.js', 'starter-worker.js'], HOP = 512, STARTER_SIZE = 10;
   const stale = () => Object.assign(Error('stale'), {code: 'stale'});
   const loudness = features => Number(features?.v2_raw_energy ?? features?.rms) || 0;
   // A moment of silence (a 10 ms WAV) that a tap plays on the audio element being opened, before its track has arrived.
@@ -26,13 +29,29 @@
 
   // A classic Worker made from this package's own scripts: an opaque frame cannot start one from a package URL. The blob
   // URL is released once the worker has reported that it is running.
-  async function featureWorker() {
-    const texts = await Promise.all(WORKER_FILES.map(file => fetch(file).then(response => {
+  async function featureWorker(files = WORKER_FILES) {
+    const texts = await Promise.all(files.map(file => fetch(file).then(response => {
       if (!response.ok) throw Error(file + ' HTTP ' + response.status);
       return response.text();
     })));
     const url = URL.createObjectURL(new Blob(['self.window = self;', ...texts].map(text => text + '\n;\n'), {type: 'text/javascript'}));
     try { return {worker: new Worker(url), url}; } catch (error) { URL.revokeObjectURL(url); throw error; }
+  }
+
+  // A track's starter frames: at each point of the track, the latest completed analysis hop, as a live reader sees it.
+  class StarterTrack {
+    constructor(length) { this.hops = Math.max(0, Math.floor(length / HOP)); this.bytes = new Uint8Array(this.hops * STARTER_SIZE); this.ready = 0; }
+    add(first, bytes) {
+      const count = Math.min(Math.floor(bytes.length / STARTER_SIZE), this.hops - first);
+      if (first < 0 || count <= 0) return;
+      this.bytes.set(bytes.subarray(0, count * STARTER_SIZE), first * STARTER_SIZE); this.ready = Math.max(this.ready, first + count);
+    }
+    at(seconds) {
+      const index = Math.min(Math.floor(seconds * SR / HOP) - 1, this.hops - 1);
+      if (index < 0) return new Array(STARTER_SIZE).fill(0);
+      if (index >= this.ready) return null;
+      return Array.from(this.bytes.subarray(index * STARTER_SIZE, (index + 1) * STARTER_SIZE), value => value / 255);
+    }
   }
 
   class VisualsMusic {
@@ -45,6 +64,7 @@
       this.input = null; this.relayed = null; this.held = null; this.lastFeatures = null; this.lastAt = -1; this.readAt = -Infinity; this.reads = 0; this.section = -1; this.hidden = false;
       this.muted = false; this.poked = false; this.retries = 0; this.retryTimer = 0; this.pending = null; this.primed = new WeakSet();
       this.worker = null; this.workerStart = null; this.jobs = 0; this.analysing = new Map();
+      this.starter = false; this.starterWorker = null; this.starterStart = null; this.starterJobs = new Map();
       this.trim();
     }
 
@@ -81,6 +101,7 @@
         entry.blob.catch(() => { if (this.loaded.get(index) === entry) this.loaded.delete(index); });
         entry.pending = entry.blob.then(blob => this.analyse(entry, blob)).then(() => entry);
         this.loaded.set(index, entry);
+        this.analyseStarter(entry);
       }
       return this.loaded.get(index).pending;
     }
@@ -126,9 +147,55 @@
       return this.workerStart;
     }
     forget(entry) {
+      if (entry.starter) { this.starterJobs.delete(entry.starter.job); this.starterWorker?.postMessage({type: 'drop', job: entry.starter.job}); entry.starter = null; }
       if (!entry.job || this.analysing.get(entry.job) !== entry) return;
       this.analysing.delete(entry.job);
       this.worker?.postMessage({type: 'drop', job: entry.job});
+    }
+
+    // Works with the starter audio profile follow their own analysis of the kept tracks; other works never start it.
+    setStarter(on) {
+      this.starter = on === true;
+      if (this.starter) for (const entry of this.loaded.values()) this.analyseStarter(entry);
+    }
+    analyseStarter(entry) {
+      if (!this.starter || entry.starter || !entry.blob) return;
+      const job = ++this.jobs, state = entry.starter = {job, track: null};
+      this.starterJobs.set(job, entry);
+      const live = () => this.starterJobs.get(job) === entry && entry.starter === state;
+      void (async () => {
+        const decoded = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await (await entry.blob).arrayBuffer());
+        if (!live()) return;
+        const worker = await this.ensureStarterWorker();
+        if (!live()) return;
+        state.track = new StarterTrack(decoded.length);
+        const channels = Array.from({length: decoded.numberOfChannels}, (_, c) => decoded.getChannelData(c)), share = 1 / channels.length;
+        for (let start = 0, size = SR; start < decoded.length; start += size, size = SR * CHUNK_S) {
+          if (!live()) return;
+          const count = Math.min(size, decoded.length - start), mono = new Float32Array(count), last = start + count >= decoded.length;
+          for (const data of channels) for (let i = 0; i < count; i++) mono[i] += data[start + i] * share;
+          worker.postMessage({type: 'starter', job, rate: SR, start, last, mono: mono.buffer}, [mono.buffer]);
+          if (!last) await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      })().catch(() => { if (live()) { this.starterJobs.delete(job); entry.starter = null; } });
+    }
+    ensureStarterWorker() {
+      if (this.starterStart) return this.starterStart;
+      this.starterStart = featureWorker(STARTER_FILES).then(({worker, url}) => {
+        this.starterWorker = worker;
+        worker.onmessage = ({data}) => {
+          if (data?.type === 'ready') URL.revokeObjectURL(url);
+          else if (data?.type === 'starter') {
+            const entry = this.starterJobs.get(data.job);
+            if (entry?.starter?.job === data.job) entry.starter.track?.add(data.first, new Uint8Array(data.frames));
+            if (data.last) this.starterJobs.delete(data.job);
+          }
+        };
+        worker.onerror = () => URL.revokeObjectURL(url);
+        return worker;
+      });
+      this.starterStart.catch(() => { this.starterStart = null; });
+      return this.starterStart;
     }
     // Keep the current and next tracks. A dropped track's sound is released once nothing plays it.
     trim() {
@@ -190,15 +257,21 @@
       const position = this.position(now);
       this.watchSections(position);
       this.lastFeatures = features.at(position);
+      if (this.starter && this.lastFeatures) {
+        const frame = this.loaded.get(this.index)?.starter?.track?.at(position);
+        if (frame) this.lastFeatures.starter_v1 = frame;
+      }
       return this.lastFeatures;
     }
     // The picture's features: with Mic / Line in, the loudest reading since the picture last drew. The input is read
     // every display refresh, but a picture drawing fewer frames than that would otherwise miss short hits between them.
     picture(now) {
       const features = this.features(now);
-      if (this.source !== 'input' || !this.held) return features;
-      const held = this.held; this.held = null;
-      return held;
+      let picture = features;
+      if (this.source === 'input' && this.held) { picture = this.held; this.held = null; }
+      // A starter work reads the input's own PCM analysis when the picture asks for it.
+      if (this.starter && this.source === 'input' && picture && this.input?.analyser) VrchStarterAudio.attach(picture, this.input.analyser);
+      return picture;
     }
     hold(features) { if (features && (!this.held || loudness(features) >= loudness(this.held))) this.held = features; }
     watchSections(position) {
@@ -411,6 +484,7 @@
       for (const entry of this.loaded.values()) if (entry.sound) this.retired.push(entry.sound);
       this.loaded.clear(); this.releaseSounds();
       this.worker?.terminate(); this.worker = null; this.workerStart = null; this.analysing.clear();
+      this.starterWorker?.terminate(); this.starterWorker = null; this.starterStart = null; this.starterJobs.clear();
     }
   }
   window.VisualsMusic = VisualsMusic;

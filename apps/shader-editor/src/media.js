@@ -89,6 +89,7 @@
     }
     resume(mirror, definition) {
       this.mirror = mirror; this.enabled = true;
+      this.starter = AppStarterAudio.needs(definition);
       this.count = definition?.runtime?.max_sources ?? 1;
       const tracking = definition?.analysis_requirements?.[0];
       for (const [index, key] of ['A', 'B'].entries()) {
@@ -231,7 +232,9 @@
       const a = session.analyser; if (!a || session.cancelled) return null;
       a.getByteFrequencyData(session.frequency); a.getByteTimeDomainData(session.time); a.getFloatFrequencyData(session.db); a.getFloatTimeDomainData(session.samples);
       const sample = VrchImageAudio.computeSceneSignalSample(session.frequency, session.time, {sampleRate: 48000, fftSize: 1024, frequencyDecibels: session.db, previousFrequencyDecibels: session.previous, timeSamples: session.samples});
-      session.previous.set(session.db); return sample;
+      session.previous.set(session.db);
+      // Only a work that declares the starter audio profile reads the input's own PCM analysis.
+      return this.starter ? VrchStarterAudio.attach(sample, a) : sample;
     }
     dispose() { this.stop(); this.setWork(null); this.unsubscribe(); this.menu.close?.(); }
   }

@@ -56,6 +56,7 @@
   // Changes are kept per packaged visual, and per work and digest for My Visuals: two works on one shader stay apart.
   function tuning(item) { return item.entry.visual_id ? 'visual:' + item.entry.visual_id + '/' + item.entry.package_digest : item.definition.scene_id; }
   function send(data) { if (!isOutput && relay) try { relay.send(data); } catch (_) {} }
+  const starterOut = new AppStarterAudio.Sender(), starterIn = new AppStarterAudio.Receiver();
 
   // ---- Visuals -------------------------------------------------------------------------------------------------
   function needsPicture(definition) { return (definition.runtime?.min_sources || 0) > 0; }
@@ -108,6 +109,7 @@
     }
     active = {key, definition: item.definition, entry: item.entry, instance: instanceFor(key, item)};
     loadWork(active);
+    music?.setStarter(AppStarterAudio.needs(item.definition));
     applySources();
     if (!mirror.show(active.definition, active.instance, item.entry.trusted === true)) {
       active = previous;
@@ -732,7 +734,7 @@
     if (!data || typeof data !== 'object') return;
     if (stats.received.length < 400 && !['frame', 'track', 'audio'].includes(data.type)) stats.received.push({kind, type: data.type || null, scene_id: data.scene_id || null, at: performance.timeOrigin + performance.now()});
     if (kind === 'state') follow(data);
-    else if (data.type === 'audio') music?.relay(data.features);
+    else if (data.type === 'audio') { starterIn.take(data.features); music?.relay(data.features); }
     else if (data.type === 'track' && data.values && typeof data.values === 'object') mirror?.effect?.signalBus?.setExternalValues(data.values);
     else if (data.type === 'frame') { const url = pictureJoin.take(data); if (url) void picture.show(url, canvas => { stats.relayedPicture = [canvas.width, canvas.height]; mirror?.setSources(canvas, canvas); }); }
   });
@@ -798,7 +800,9 @@
     if (music.reads !== read) readMeter(now, features);
     if (!features || music.reads === read || !relay || !active || outputOn === false) return;
     const compact = {};
-    for (const [key, value] of Object.entries(features)) compact[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
+    for (const [key, value] of Object.entries(features)) if (!key.startsWith('starter_v1')) compact[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
+    // A starter work's output follows the frame and beat clock its picture here drew.
+    if (music.starter) Object.assign(compact, starterOut.take());
     send({type: 'audio', features: compact});
   }
   document.addEventListener('visibilitychange', () => {
@@ -867,7 +871,13 @@
         onChange: () => { renderPlayer(); renderMute(); publish(); shareSoon(); }, onSection: sectionChanged,
         onAdvance: () => { if (music.source !== 'input') notice('Track', music.title); }});
       if (Number.isInteger(restored.track) && tracks[restored.track]) music.setTrack(restored.track, 0, performance.now(), false);
-      mirror.setAudioProvider(() => music.picture(performance.now()));
+      music.setStarter(AppStarterAudio.needs(active?.definition));
+      mirror.setAudioProvider(() => {
+        const sample = music.picture(performance.now());
+        // With Mic / Line in a starter work's output shows the controller's frames; each side reads tracks itself.
+        if (!music.starter || music.source !== 'input') return sample;
+        return isOutput ? starterIn.apply(sample) : starterOut.watch(sample);
+      });
       // A host that holds sound until a first tap anywhere on its page says when it can play.
       if (!isOutput) VrchApp.audio.onAvailable?.(() => music.wake(true));
       await catalogLoad;
