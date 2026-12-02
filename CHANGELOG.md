@@ -46,6 +46,8 @@
 
 ### Fixed
 
+- Ferrofluid fades its music in and out when you press Play or Stop.
+
 - VibeLive Synth reports an offline Mac when sending a vibe at startup.
 
 - Visual picker cards use neutral gray for the current selection.
