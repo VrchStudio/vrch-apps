@@ -5,11 +5,17 @@
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
   const SESSION = 'shader-app-workspace';
   const contract = VrchSceneContract;
-  const backend = new VrchSceneAppsStore.AppsBackend(VrchApp);
-  const store = new VrchSceneStore.SceneStore({backendFactory: () => backend.open()});
   const catalog = new VrchSceneCatalog.PresetCatalog();
   // Works in My Visuals open by their visual ID at a fixed digest; Update Visual saves a revision of a personal work there.
   const library = new VisualsLibrary({sdk: VrchApp, catalog});
+  // The host serves one file transfer per App at a time: the workspace's own files wait in the same queue as My Visuals.
+  const files = VrchApp.files;
+  const backend = new VrchSceneAppsStore.AppsBackend({data: VrchApp.data, files: files && {
+    get: (...args) => library.serial(() => files.get(...args)),
+    put: (...args) => library.serial(() => files.put(...args)),
+    remove: (...args) => library.serial(() => files.remove(...args)),
+  }});
+  const store = new VrchSceneStore.SceneStore({backendFactory: () => backend.open()});
   const isOutput = VrchApp.context?.role === 'output', relay = VrchApp.output || null;
   document.documentElement.dataset.role = isOutput ? 'output' : 'control';
   let active = null, preferences = {}, residue = {}, picker = null, parameters = null, mirror = null;
@@ -82,7 +88,9 @@
 
   function changed() {
     editVersion++;
-    if (!loaded || disposed || lastError) return;
+    if (!loaded || disposed) return;
+    // After a failed save the edit stays open and shown; Retry saves it.
+    if (lastError) { render(); return; }
     clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; persist().catch(failed); }, 180);
     render();

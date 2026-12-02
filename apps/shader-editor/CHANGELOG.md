@@ -1,5 +1,9 @@
 # Shader Editor
 
+## 0.4.1
+
+- Choosing a work from My Visuals right after opening the picker no longer stops saving; the chosen visual always shows.
+
 ## 0.4.0
 
 - Use the four keys to choose a visual, change editing mode, save, and retry tracking.
