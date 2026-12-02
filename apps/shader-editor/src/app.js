@@ -59,7 +59,8 @@
     $('chooseVisual').disabled = !loaded || librarySaving;
     $('modeButton').disabled = !loaded;
     $('editorPreviewPanel').classList.toggle('is-empty', !active);
-    $('candidateTitle').textContent = active?.name || active?.definition.title || 'No visual yet';
+    syncAppSaves();
+    $('candidateTitle').textContent = (active?.name || active?.definition.title || 'No visual yet') + (appSave(active?.presetId) ? APP_SAVE : '');
     $('presetSaveActions').hidden = !active;
     $('mediaSources').hidden = !active;
     $('saveState').textContent = lastError?.code === 'persistence_unknown' ? (deleting ? 'Delete unknown' : 'Save unknown') : lastError ? (deleting ? 'Not deleted' : 'Not saved') : saving || savedVersion !== editVersion ? 'Saving draft' : 'Draft saved';
@@ -169,7 +170,7 @@
     active = {
       definition: clone(item.definition), instance, baseInstance: clone(instance),
       selectedKey: catalog.itemKey(item), presetId: entry.user_preset_id || null,
-      name: entry.user_preset_id || visual ? entry.display_name : '',
+      name: entry.user_preset_id || visual ? entry.saved_name ?? entry.display_name : '',
       savedInstance: entry.user_preset_id || visual ? clone(instance) : null,
       pendingPresetId: null, visual,
     };
@@ -485,16 +486,23 @@
     catch (error) { migration = {state: 'failed', error: error?.code || error?.message || 'failed'}; }
     for (const result of ['added', 'updated', 'copied', 'already_present'])
       for (const item of migration[result] || []) if (item.visual_id) inLibrary.add(item.preset_id);
-    if (inLibrary.size) { hideInLibrary(); catalog.renderAll(); }
+    if (inLibrary.size) { render(); catalog.renderAll(); if (picker?.isOpen()) picker.refresh(); }
   }
-  // A save that My Visuals now holds shows once in the picker, as that work; the save itself stays in this App as it was.
-  const inLibrary = new Set();
-  function hideInLibrary() {
-    for (const entry of catalog.catalog?.entries || []) if (entry.user_preset_id && inLibrary.has(entry.user_preset_id)) entry.picker_visible = false;
+  // A save that My Visuals now holds is listed there as that work. The save itself stays in this App as it was, named as
+  // the App's save wherever it shows: in favorites and recents, and under My Visuals while it is the open edit.
+  const inLibrary = new Set(), APP_SAVE = ' (App save)';
+  const appSave = id => !!id && inLibrary.has(id);
+  function syncAppSaves() {
+    for (const entry of catalog.catalog?.entries || []) {
+      if (!appSave(entry.user_preset_id)) continue;
+      entry.picker_visible = active?.presetId === entry.user_preset_id;
+      // The picker shows the label; the save keeps its own name (saved_name, read when it opens).
+      if (entry.saved_name === undefined) { entry.saved_name = entry.display_name; entry.display_name += APP_SAVE; }
+    }
   }
   async function hydratePresets() {
     await catalog.hydrateUserPresets(store);
-    if (inLibrary.size) { hideInLibrary(); catalog.renderAll(); }
+    if (inLibrary.size) { syncAppSaves(); catalog.renderAll(); }
   }
 
   // ---- Output role ------------------------------------------------------------------------------------------------
