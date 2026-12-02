@@ -24,12 +24,12 @@
       this.queue = Promise.resolve();
     }
     static isOff(error) { return OFF.has(error?.code); }
-    // The host serves one My Visuals transfer per App at a time: requests go in order, and a refusal while another
-    // transfer (such as a save) finishes is retried.
-    call(method, ...args) {
+    // The host serves one transfer per App at a time: requests go in order, and a refusal while another transfer
+    // finishes is retried.
+    serial(task) {
       const run = async () => {
         for (let attempt = 0; ; attempt++) {
-          try { return await this.api[method](...args); }
+          try { return await task(); }
           catch (error) {
             if (error?.code !== 'transfer_conflict' || attempt >= RETRIES) throw error;
             await wait(100 * (attempt + 1));
@@ -40,6 +40,7 @@
       this.queue = result.catch(() => {});
       return result;
     }
+    call(method, ...args) { return this.serial(() => this.api[method](...args)); }
     // Read access and, for an App that declares readwrite, whether saving is allowed now.
     async info() {
       if (this.off) return {read: false, write: false};
