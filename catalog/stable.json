@@ -6572,7 +6572,7 @@
     },
     "68d650e9-c866-4681-8c60-56653744c880": {
       "slug": "ferrofluid",
-      "latest": "0.1.0",
+      "latest": "0.1.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -6592,6 +6592,25 @@
             "updateApi": 2
           },
           "notes": "- Watch a pool of magnetic liquid spike to beats, split on sustained notes and flow downhill as you tilt the device.\n- Switch to Zero G to shake a floating drop, or reset the liquid to its resting shape.\n- See the wet, grainy surface fold and send out fine strands even in silence.\n- Play the original funk track with K1, or hold E1 to choose an available Mic, Line-in or USB audio input."
+        },
+        "0.1.1": {
+          "version": "0.1.1",
+          "name": "Ferrofluid",
+          "tag": "ferrofluid-v0.1.1",
+          "sourceCommit": "6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/ferrofluid-v0.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/ferrofluid-v0.1.1/ferrofluid-0.1.1.vrchapp",
+          "size": 1849688,
+          "sha256": "e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5",
+          "packageDigest": "e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5",
+          "revision": "03be1c2211e0e2d462ff6919de1e92dfda1410ee52ddce0910c02b784bf85017",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Music fades in on Play and fades out on Stop. Press Play during the fade to pick up the same groove."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGNpcmNsZSBjeD0iNDgiIGN5PSI0OCIgcj0iNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JkYmRiZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZmlsbD0iI2VjZWNlYyIgZD0iTTE0IDU4cTkgNSAxNC0ybDUtMjAgNCAxNHEzIDUgNi0xbDctMjUgNSAyNXExIDYgNSAybDgtMTMtMSAxNnExIDkgMTUgNWEzNiAzNiAwIDAgMS02OC0xWiIvPjxwYXRoIGZpbGw9IiNmZjE0OTMiIGQ9Ik00NyA1NnE0LTUgNi0xM2wyIDlxMCA3LTggOVoiLz48L3N2Zz4K",
