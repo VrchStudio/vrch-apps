@@ -476,6 +476,7 @@
   const FRAME_MAX_WIDTH = 960, FRAME_PART = 15000, FRAME_PARTS = 16, AUDIO_MS = 33, TRACK_MS = 66, FRAME_MS = 100;
   let shownAt = 0, published = '', lastAudio = null, sentAudio = null, lastTrack = 0, lastFrame = 0, frameKey = 'A', frameBusy = false, frameId = 0, frameCanvas = null;
   const starterOut = new AppStarterAudio.Sender(), starterIn = new AppStarterAudio.Receiver();
+  window.__starterAudio = () => AppStarterAudio.counts(starterOut, starterIn);
   function compact(sample) {
     if (!sample || typeof sample !== 'object') return null;
     const out = {};

@@ -4,6 +4,7 @@
 
 - Choosing a work from My Visuals right after opening the picker no longer stops saving; the chosen visual always shows.
 - A work from My Visuals with its own pictures shows them in Image A and B; a camera or channel replaces one, None brings it back.
+- Works made with Vibing Art audio respond to the audio input as they were made to, with the same beats on a second screen.
 
 ## 0.4.0
 
