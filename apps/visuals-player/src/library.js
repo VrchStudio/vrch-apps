@@ -8,6 +8,9 @@
   const COVER_MAX = 512 * 1024, BATCH = 8, RETRIES = 6;
   // A work's own default images (media/index.json, role source-image): WebP, PNG or JPEG of at most 8 MiB each.
   const IMAGE_MAX = 8 * 1024 * 1024, IMAGE_TYPES = {webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg'};
+  // A standalone App and its second screen show a work's own look (treatment.json) over the neutral look: no filters,
+  // a #222222 background and normal blending. Keys the work leaves out stay neutral.
+  const NEUTRAL_LOOK = {background: '#222222', blend: 'normal'};
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const dataUrl = blob => new Promise((resolve, reject) => {
     const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob);
@@ -26,6 +29,10 @@
       this.queue = Promise.resolve();
     }
     static isOff(error) { return OFF.has(error?.code); }
+    // Applies a work's look (or the neutral look) to the picture in container; the App's controls are not touched.
+    static treat(container, treatment) {
+      if (container && window.VrchVisualTreatment) window.VrchVisualTreatment.apply(container, treatment || null, NEUTRAL_LOOK);
+    }
     // The host serves one transfer per App at a time: requests go in order, and a refusal while another transfer
     // finishes is retried.
     serial(task) {
@@ -102,6 +109,7 @@
       const fixed = {...row, title: row.title || work.title, package_digest: work.package_digest, thumbnail: await this.cover(row, work.package_digest)};
       const item = await this.catalog.visualEntry(work, fixed);
       item.entry.default_images = VisualsLibrary.defaultImages(work);
+      item.entry.treatment = work.treatment_override && typeof work.treatment_override === 'object' ? work.treatment_override : null;
       this.cache.set(row.visual_id + '/' + work.package_digest, item);
       return item;
     }

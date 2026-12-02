@@ -141,6 +141,7 @@
     if (mirror && relay) watchAudio(mirror);
     if (!mirror.show(active.definition, active.instance, true)) feedback('This visual could not be previewed on this device.');
     else { shownAt = performance.timeOrigin + performance.now(); media?.resume(mirror, active.definition); }
+    treatPreview();
   }
 
   function patch(change) {
@@ -177,9 +178,12 @@
 
   // The open work's own pictures for its image slots, read from My Visuals. Until they arrive (or if one cannot be
   // read) that slot keeps its existing picture.
-  let workLoad = 0;
+  let workLoad = 0, workLook = null;
+  // The open work's own look (treatment.json); other visuals show the neutral look.
+  function treatPreview() { VisualsLibrary.treat($('preview'), active ? workLook : null); }
   function loadWork(target, item) {
     const token = ++workLoad;
+    workLook = item?.entry?.treatment || null; treatPreview();
     media?.setWork(null);
     if (!item?.entry?.default_images?.length || !library.supported) return;
     library.workImages(item).then(({images, failed}) => {
@@ -192,6 +196,7 @@
     active = null;
     workLoad++; media?.setWork(null);
     media?.stop(); mirror?.hide();
+    workLook = null; treatPreview();
     changed();
     return true;
   }
@@ -300,6 +305,7 @@
       if (item.entry.package_digest !== saved.package_digest) throw Object.assign(Error('The saved visual did not reopen.'), {code: 'persistence_unknown'});
       library.put(item, {...row, row_version: saved.row_version, package_digest: saved.package_digest});
       if (active === editing) {
+        workLook = item.entry.treatment || null; treatPreview();
         editing.visual = {visual_id: saved.visual_id, package_digest: saved.package_digest, title: item.entry.display_name};
         editing.name = item.entry.display_name; editing.selectedKey = catalog.itemKey(item);
         editing.savedInstance = clone(item.entry.default_instance); editing.baseInstance = clone(item.entry.default_instance);
@@ -640,6 +646,7 @@
       } else mirror.patchInstance(instance);
       shown = {key, shown_at: next.shown_at}; window.__shaderOutput.scene = next.scene_id;
       window.__shaderOutput.visual = item.entry.visual_id ? {visual_id: item.entry.visual_id, package_digest: item.entry.package_digest} : null;
+      VisualsLibrary.treat(host, item.entry.treatment);
       sources();
     };
     relay?.onMessage(({kind, data} = {}) => {

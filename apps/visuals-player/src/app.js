@@ -114,9 +114,11 @@
     applySources();
     if (!mirror.show(active.definition, active.instance, item.entry.trusted === true)) {
       active = previous;
-      if (previous) mirror.show(previous.definition, previous.instance, previous.entry.trusted === true);
+      if (previous) { mirror.show(previous.definition, previous.instance, previous.entry.trusted === true); VisualsLibrary.treat($('visual'), previous.entry.treatment); }
       return false;
     }
+    // The work's own look (treatment.json) over the neutral look, here and on the second screen.
+    VisualsLibrary.treat($('visual'), active.entry.treatment);
     presented++; lastChangeAt = performance.now(); page = Math.min(page, 2);
     pictureImage(pictureIndex + 2); keepPictures();
     if (source) stats.changes.push({source, scene_id: item.definition.scene_id, at: lastChangeAt});
