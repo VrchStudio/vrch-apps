@@ -43,6 +43,9 @@
   window.__shaderEditor = {state: () => clone({visual: active?.visual || null, params: active?.instance.params || null,
     saved: active?.savedInstance?.params || null, changed: !!active && comparable(active.instance) !== comparable(active.savedInstance),
     library: {off: library.off, write: library.write}, saving: librarySaving, error: lastError ? lastError.code || lastError.message : null})};
+  // Saved visuals of this App's workspace added to My Visuals at launch (ShaderMigration); null until it runs.
+  let migration = null;
+  window.__shaderEditor.migration = () => clone(migration);
   window.__shaderEditor.workImages = () => media ? {loaded: [!!media.work.A, !!media.work.B], shown: [media.usesWork('A'), media.usesWork('B')],
     failed: [...media.workFailed], labels: [media.rows.A.button.textContent, media.rows.B.button.textContent]} : null;
 
@@ -462,8 +465,9 @@
       showPreview(); render();
       // My Visuals is optional: without the API or the visitor's permission the App keeps its own visuals. The library
       // is listed when the picker opens; a restored work is read alone so the picker summary shows it.
-      library.info().then(() => {
+      library.info().then(info => {
         render();
+        if (!isOutput && info?.write === true && info.migrateItem === true && typeof VrchApp.visuals?.migrateItem === 'function') void migrate();
         const ref = active?.visual;
         if (ref && !catalog.get('visual:' + ref.visual_id)) return library.call('get', ref.visual_id, ref.package_digest)
           .then(row => library.open({visual_id: ref.visual_id, package_digest: ref.package_digest, title: row.title, cover_path: row.cover_path, updated_at: row.updated_at}))
@@ -472,6 +476,14 @@
     } catch (error) { failed(error); }
   }
 
+
+  // Once per launch, after the workspace has opened: the library answers visuals it already has without adding them again.
+  async function migrate() {
+    if (migration) return;
+    migration = {state: 'running'};
+    try { migration = {state: 'done', ...await ShaderMigration.migrate({library, backend, catalog, contract})}; }
+    catch (error) { migration = {state: 'failed', error: error?.code || error?.message || 'failed'}; }
+  }
 
   // ---- Output role ------------------------------------------------------------------------------------------------
   // A picture-only instance (Playground's output, a second screen) shows the visual being edited and nothing else.
