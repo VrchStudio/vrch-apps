@@ -48,6 +48,14 @@ async function check(entry,official){
       },context.playgroundURL?null:fs.readFileSync(packagePath).toString('base64'));
       url.searchParams.set('workspace',id);await page.goto(url.href,{waitUntil:'domcontentloaded'});
       const close=page.locator('#makeClose');if(await close.isVisible())await close.click();
+      if(entry.visualLibrary){
+        // This run plays the bundled track. Leave the test browser's visual library private.
+        await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active ||
+          (document.querySelector('#modal:not([hidden]) #modalTitle')?.textContent.trim()==='My Visuals access'),
+          null,{timeout:60000});
+        const decline=page.locator('#modal:not([hidden]) #modalActions button').filter({hasText:/^Don[’']t allow$/i});
+        if(await decline.isVisible())await decline.click();
+      }
     }
     await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
     const iframe=page.locator('#previewMount iframe');
@@ -63,9 +71,6 @@ async function check(entry,official){
       });
     }
     const t={page,app,hardware:context.hardware||(id=>page.locator('[data-input="'+id+'"]').first())};
-    // Unlock media with a real input gesture that does not toggle the App's transport.
-    if(context.unlockHost)await context.unlockHost();
-    else await page.locator('h1.app-title').tap();
     const confirm=page.locator('#modal:not([hidden]) button.is-confirm').filter({hasText:/^(Start|Allow|Enable)$/i});
     const unlock=app.getByRole('button',{name:'Tap to start sound',exact:true});
     const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
@@ -85,6 +90,10 @@ async function check(entry,official){
       const error=await task;if(error)throw error;
     }
     await allowSound();
+    // Preview can ask for audio as soon as it starts. Dismiss its sound prompt
+    // before tapping the page behind it to unlock media.
+    if(context.unlockHost)await context.unlockHost();
+    else await page.locator('h1.app-title').tap();
     if(scenario.start)await perform(scenario.start);
     const deadline=Date.now()+35000;let again=0,snapshot,wakeCount=0,nextWake=Date.now()+1400;
     while(Date.now()<deadline){
@@ -140,7 +149,7 @@ async function check(entry,official){
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Invalid App slug');
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'apps',slug,'src/app.json')));
     if(!manifest.capabilities.audio_output){console.log(slug+' does not output audio');return;}
-    entries=[{slug,version:manifest.version}];
+    entries=[{slug,version:manifest.version,visualLibrary:manifest.capabilities.visual_library}];
   }
   for(const entry of entries){
     console.error('Testing '+entry.slug+' '+entry.version);
