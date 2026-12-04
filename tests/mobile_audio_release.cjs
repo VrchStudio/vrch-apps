@@ -17,6 +17,7 @@ async function check(entry,official){
   let expired=false;
   const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},90000);
   let page, app;
+  const runtime=context.audioRuntime||{platform:process.platform,profile:'iPhone 13',browser:'Playwright WebKit',browserVersion:browser.version()};
   const messages=[];
   try{
     await installMeter(context,scenario.seconds);
@@ -59,7 +60,7 @@ async function check(entry,official){
     const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
     const prompts=[confirm,unlock,appStart];
     async function tapPrompt(control){
-      if(context.appFrame){await control.tap();return;}
+      if(control.tapIfVisible){await control.tapIfVisible();return;}
       const rect=await control.boundingBox({timeout:500}).catch(()=>null);
       if(rect)await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
     }
@@ -80,12 +81,12 @@ async function check(entry,official){
       if(scenario.repeat&&Date.now()>=again){await perform(scenario.repeat);again=Date.now()+600;}
       snapshot=await page.evaluate(()=>window.audioCheckSessions);
       const audible=snapshot.filter(s=>s.frames>0);
-      if(audible.length>1)return {status:'interrupted',sessions:audible};
+      if(audible.length>1)return {runtime,status:'interrupted',sessions:audible};
       const reading=audible[0];
       if(reading?.done){
-        if(reading.missing)return {...reading,status:'underrun'};
-        if(reading.lastSound<reading.frames-3*reading.rate)return {...reading,status:'signal-ended'};
-        return {...reading,status:'pass'};
+        if(reading.missing)return {runtime,...reading,status:'underrun'};
+        if(reading.lastSound<reading.frames-3*reading.rate)return {runtime,...reading,status:'signal-ended'};
+        return {runtime,...reading,status:'pass'};
       }
       await page.waitForTimeout(300);
     }
@@ -94,7 +95,7 @@ async function check(entry,official){
     const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
     const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
-    return {status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,state,messages:[...new Set(messages)].slice(-8)};
+    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,state,messages:[...new Set(messages)].slice(-8)};
   }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
 }
 
@@ -123,10 +124,11 @@ async function check(entry,official){
   for(const entry of entries){
     console.error('Testing '+entry.slug+' '+entry.version);
     let result;
-    try{result=await check(entry,official);}catch(error){result={status:'unverified',error:error.message};}
+    try{result=await check(entry,official);}catch(error){result={status:error.audioEnvironment?'environment-error':'unverified',error:error.message};}
     const row={slug:entry.slug,version:entry.version,packageDigest:entry.packageDigest,...result};
     console.log(JSON.stringify(row));
     if(process.env.AUDIO_REPORT)fs.appendFileSync(process.env.AUDIO_REPORT,JSON.stringify(row)+'\n');
     if(result.status!=='pass')process.exitCode=1;
+    if(result.status==='environment-error')break;
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});

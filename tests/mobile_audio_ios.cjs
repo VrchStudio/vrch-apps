@@ -12,7 +12,7 @@ async function request(url,method,body){
   const res=await fetch(url,{method,headers:{'content-type':'application/json'},
     body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
   const value=(await res.json()).value;
-  if(!res.ok||value?.error)throw Error(value?.message||'SafariDriver HTTP '+res.status);
+  if(!res.ok||value?.error)throw Object.assign(Error(value?.message||'SafariDriver HTTP '+res.status),{code:value?.error});
   return value;
 }
 
@@ -85,7 +85,9 @@ async function playgroundMirror(upstream,packagePath){
 async function launchIOS(playground,packagePath){
   const capabilities={alwaysMatch:{browserName:'Safari',platformName:'iOS','safari:useSimulator':true,
     'safari:deviceUDID':process.env.IOS_SIMULATOR_UDID,pageLoadStrategy:'eager'}};
-  const {sessionId,capabilities:actual}=await request(driver,'POST',{capabilities});
+  const {sessionId,capabilities:actual}=await request(driver,'POST',{capabilities}).catch(error=>{
+    throw Object.assign(error,{audioEnvironment:true});
+  });
   const endpoint=driver+'/'+sessionId;
   const command=(path,body)=>request(endpoint+path,'POST',body);
   if(actual.platformName.toLowerCase()!=='ios'||!actual['safari:useSimulator']){
@@ -125,17 +127,22 @@ async function launchIOS(playground,packagePath){
   function locator(frame,selector,pattern){
     const css=selector.replaceAll(':visible','');
     const find=()=>sync(controlScript,[css,pattern?.source||'',pattern?.flags||'']);
-    const withElement=action=>until(()=>inFrame(frame,async()=>{
+    const tryElement=action=>inFrame(frame,async()=>{
       const element=await find();if(!element)return false;
       await action(element);return true;
-    }));
+    }).catch(error=>{
+      if(['stale element reference','element click intercepted','element not interactable'].includes(error.code))return false;
+      throw error;
+    });
+    const withElement=action=>until(()=>tryElement(action));
+    const elementClick=el=>command('/element/'+el[elementId]+'/click',{});
     const click=options=>withElement(async element=>{
       if(options?.delay){
         await touch([{type:'pointerMove',duration:0,origin:element,x:0,y:0},{type:'pointerDown',button:0},
           {type:'pause',duration:options.delay},{type:'pointerUp',button:0}]);
-      }else await command('/element/'+element[elementId]+'/click',{});
+      }else await elementClick(element);
     });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(elementClick),
       isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
@@ -158,6 +165,8 @@ async function launchIOS(playground,packagePath){
   page.waitForTimeout=sleep;
   page.waitForFunction=(fn,arg,options)=>until(()=>page.evaluate(fn,arg).then(Boolean),options.timeout);
   context.newPage=async()=>page;
+  context.audioRuntime={platform:'iOS Simulator',device:actual['safari:deviceName'],
+    osVersion:actual['safari:platformVersion'],browser:'Mobile Safari',browserVersion:actual.browserVersion};
   return {newContext:async()=>context,async close(){if(disposed)return;disposed=true;mirror.close();await request(endpoint,'DELETE').catch(()=>{});}};
 }
 module.exports={launchIOS};

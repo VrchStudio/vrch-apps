@@ -18,24 +18,23 @@ on:
       source_ref: {description: Full source SHA for a candidate check, type: string}
 permissions:
   contents: read
+env:
+  CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.catalog }}
+  APP: ${{ github.event_name == 'pull_request' && 'ferrofluid' || inputs.app }}
+  # Immutable source of the reproduced 0.1.1 regression, used only by the PR self-test.
+  SOURCE_REF: ${{ github.event_name == 'pull_request' && '6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6' || inputs.source_ref }}
+  APP_SOURCE_ROOT: ${{ github.workspace }}/candidate
 jobs:
-  playback:
-    runs-on: macos-15
-    timeout-minutes: ${{ inputs.catalog && 65 || 18 }}
-    env:
-      CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.catalog }}
-      APP: ${{ github.event_name == 'pull_request' && 'ferrofluid' || inputs.app }}
-      # Immutable source of the reproduced 0.1.1 regression, used only by the PR self-test.
-      SOURCE_REF: ${{ github.event_name == 'pull_request' && '6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6' || inputs.source_ref }}
-      APP_SOURCE_ROOT: ${{ github.workspace }}/candidate
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      audio: ${{ steps.manifest.outputs.audio }}
     steps:
       - name: Validate candidate selection
         if: env.CATALOG != 'true'
         run: |
           [[ "$APP" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
           [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false}
       - uses: actions/checkout@v4
         if: env.CATALOG != 'true'
         with:
@@ -55,18 +54,28 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('audio=' + str(audio).lower(), file=output)
           PY
+  playback:
+    needs: select
+    if: inputs.catalog || needs.select.outputs.audio == 'true'
+    runs-on: macos-15
+    timeout-minutes: ${{ inputs.catalog && 65 || 18 }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        if: env.CATALOG != 'true'
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: candidate
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         with: {node-version: '22'}
       - name: Install test dependencies
-        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         working-directory: tests/mobile-webkit
         run: npm ci
       - name: Boot the iPhone Simulator
-        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         run: bash tests/mobile-webkit/start-ios.sh
       - name: Check audio at the host speaker worklet
-        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
           AUDIO_REPORT: ${{ runner.temp }}/mobile-audio.jsonl
@@ -84,7 +93,7 @@ jobs:
             fi
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && (env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true')
+        if: always()
         with:
           name: mobile-audio-results
           path: ${{ runner.temp }}/mobile-audio.jsonl
