@@ -23,7 +23,7 @@ const scenarios={
   'ferrofluid':{start:async t=>{await t.app.locator('#pressRow:not([hidden])').waitFor({state:'visible'});await key('K1')(t);}}, 'chladni':{start:key('K1')}, 'chladni-3d':{start:key('K1')},
   'botanica-core':{start:key('K1')}, 'drum-808':{start:key('K1')}, 'hit-shapes':{start:key('K1')},
   'disco-ball':{start:key('K1')}, 'xy-scope':{start:key('K1')}, 'metronome':{start:key('K1')},
-  'wavescape':{start:key('K1')}, 'gm-studio':{start:tap('#play')},
+  'wavescape':{start:key('K1')}, 'gm-studio':{start:tap('body:has(#gate[hidden]) #play')},
   'hardware-check':{seconds:10,start:async t=>{await tap('#audioTab')(t);await tap('#outputButton')(t);}},
   'magic-circle':{repeat:strike('#circle')}, 'wake-gate':{start:key('K3')},
   'vape-grain':{mic:true,start:held('#k3')}, 'flux-fx':{start:key('K1')}, 'pitch-shift':{mic:true},
