@@ -121,7 +121,7 @@ async function launchIOS(playground,packagePath){
       const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden"&&
         (!regex||regex.test(e.getAttribute("aria-label")||e.textContent.trim()));
     })||null;`;
-  const touch=(actions)=>command('/actions',{actions:[{type:'pointer',id:'finger',parameters:{pointerType:'touch'},actions}]});
+  const touch=(actions)=>command('/actions',{actions:[{type:'pointer',id:'finger',parameters:{pointerType:'mouse'},actions}]});
   function locator(frame,selector,pattern){
     const css=selector.replaceAll(':visible','');
     const find=()=>sync(controlScript,[css,pattern?.source||'',pattern?.flags||'']);

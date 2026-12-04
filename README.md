@@ -91,7 +91,7 @@ An existing installed App without an icon may declare its original identity in `
 
 ### Audio compatibility checks
 
-The Release App workflow checks the selected source commit before any package or catalog is published. Every App declaring `audio_output` needs a playable scenario in `tests/mobile_audio_scenarios.cjs`. The check imports the built package into Playground, opens it in Playwright WebKit with the iPhone 13 profile, and measures the host playback worklet from the first audible output. The release job runs on macOS. Local audits can also use Linux WebKit. This mobile profile exercises the SDK-to-host PCM path. A physical iPhone listening test covers the device speaker and iOS audio routing.
+The Release App workflow checks the selected source commit before any package or catalog is published. Every App declaring `audio_output` needs a playable scenario in `tests/mobile_audio_scenarios.cjs`. The release job boots an iPhone Simulator and uses SafariDriver to play the built package in Mobile Safari. A runner-local mirror serves the public Playground with a passive counter attached to the real host playback worklet. The App package remains byte-identical. Local development can run the same scenarios and counter in Playwright WebKit with the iPhone 13 profile.
 
 A passing scenario plays for 12 seconds (10 seconds within Hardware Check’s finite music clip), produces audible output near the end, and has zero missing frames. Delivered silent samples count as valid audio. Missing scenarios, startup failures, incomplete windows and interrupted playback all block the release. External inputs such as MIDI notes, a microphone signal, Mac loops and camera landmarks are test fixtures. The App generates the audio being measured.
 
@@ -105,6 +105,8 @@ python3 tools/apps.py build ferrofluid
 node tests/mobile_audio_release.cjs ferrofluid
 AUDIO_REPORT=official-audio.jsonl node tests/mobile_audio_release.cjs --official
 ```
+
+For the same sweep in iOS Safari, run **Actions → Mobile WebKit audio** with **Audit all published audio Apps** selected. The workflow retains the per-App results, including failed cases. A hardware speaker or Bluetooth listening test requires a physical phone.
 
 The official audit checks the loaded version and package digest against the public catalog, runs one App at a time, and appends one JSON record per App. Supply slugs after `--official` for a targeted rerun. Both commands exit unsuccessfully if any selected audio App fails. Linux runners need a running audio server with an output sink.
 

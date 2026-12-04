@@ -13,32 +13,38 @@ on:
       source_ref: {required: true, type: string}
   workflow_dispatch:
     inputs:
-      app: {description: App slug, required: true, type: string}
-      source_ref: {description: Full candidate commit, required: true, type: string}
+      catalog: {description: Audit all published audio Apps, type: boolean, default: false}
+      app: {description: App slug for a candidate check, type: string}
+      source_ref: {description: Full source SHA for a candidate check, type: string}
 permissions:
   contents: read
 jobs:
   playback:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.catalog && 65 || 18 }}
     env:
-      APP: ${{ inputs.app || 'ferrofluid' }}
-      SOURCE_REF: ${{ inputs.source_ref || '6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6' }}
+      CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.catalog }}
+      APP: ${{ github.event_name == 'pull_request' && 'ferrofluid' || inputs.app }}
+      # Immutable source of the reproduced 0.1.1 regression, used only by the PR self-test.
+      SOURCE_REF: ${{ github.event_name == 'pull_request' && '6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6' || inputs.source_ref }}
       APP_SOURCE_ROOT: ${{ github.workspace }}/candidate
     steps:
       - name: Validate candidate selection
+        if: env.CATALOG != 'true'
         run: |
           [[ "$APP" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
           [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/checkout@v4
+        if: env.CATALOG != 'true'
         with:
           ref: ${{ env.SOURCE_REF }}
           path: candidate
           persist-credentials: false
       - id: manifest
         name: Check the candidate's audio capability
+        if: env.CATALOG != 'true'
         run: |
           python3 candidate/tools/apps.py check "$APP"
           python3 - <<'PY'
@@ -50,26 +56,36 @@ jobs:
               print('audio=' + str(audio).lower(), file=output)
           PY
       - uses: actions/setup-node@v4
-        if: steps.manifest.outputs.audio == 'true'
+        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         with: {node-version: '22'}
-      - name: Boot the iPhone Simulator
-        if: steps.manifest.outputs.audio == 'true'
-        run: bash tests/mobile-webkit/start-ios.sh
-      - name: Install pinned WebKit
-        if: steps.manifest.outputs.audio == 'true'
+      - name: Install test dependencies
+        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         working-directory: tests/mobile-webkit
-        run: |
-          npm ci
-          npx --no-install playwright install webkit
-      - name: Play the candidate package in mobile WebKit
-        if: steps.manifest.outputs.audio == 'true'
+        run: npm ci
+      - name: Boot the iPhone Simulator
+        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
+        run: bash tests/mobile-webkit/start-ios.sh
+      - name: Check audio at the host speaker worklet
+        if: env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true'
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
+          AUDIO_REPORT: ${{ runner.temp }}/mobile-audio.jsonl
         run: |
-          python3 candidate/tools/apps.py build "$APP"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            AUDIO_REPORT="$RUNNER_TEMP/negative.jsonl" node tests/mobile_audio_release.cjs "$APP" && exit 1
-            node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));if(r.version!=="0.1.1"||r.status!=="underrun"||!r.done||r.missing<=0)process.exit(1)' "$RUNNER_TEMP/negative.jsonl"
+          node --test tests/mobile_audio_meter_test.cjs
+          if [[ "$CATALOG" == true ]]; then
+            node tests/mobile_audio_release.cjs --official
           else
-            node tests/mobile_audio_release.cjs "$APP"
+            python3 candidate/tools/apps.py build "$APP"
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              if node tests/mobile_audio_release.cjs "$APP"; then exit 1; fi
+              node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.AUDIO_REPORT));if(r.version!=="0.1.1"||r.status!=="underrun"||!r.done||r.missing<=0)process.exit(1)'
+            else
+              node tests/mobile_audio_release.cjs "$APP"
+            fi
           fi
+      - uses: actions/upload-artifact@v4
+        if: always() && (env.CATALOG == 'true' || steps.manifest.outputs.audio == 'true')
+        with:
+          name: mobile-audio-results
+          path: ${{ runner.temp }}/mobile-audio.jsonl
+          if-no-files-found: ignore
