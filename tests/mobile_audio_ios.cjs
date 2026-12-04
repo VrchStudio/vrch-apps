@@ -210,14 +210,14 @@ async function launchIOS(playground,packagePath){
   page.goto=async url=>{await command('/url',{url});lastFrame=undefined;};
   page.waitForTimeout=sleep;
   page.waitForFunction=(fn,arg,options)=>until(()=>page.evaluate(fn,arg).then(Boolean),options.timeout);
-  // The simulator keys expose keyboard/accessible activation in their click
-  // handler. SafariDriver's element click may only send a compatibility click.
-  // Exercise that hardware control after the separate, trusted host unlock tap.
-  context.hardware=name=>({tap:()=>until(()=>page.evaluate(id=>{
-    const button=[...document.querySelectorAll('[data-input]')].find(el=>el.dataset.input===id&&el.offsetWidth>0&&!el.disabled);
-    if(!button)return false;
-    button.click();return true;
-  },name))});
+  // The host primes a spare AudioContext on trusted keydown or pointerup.
+  // Mobile Safari automation can deliver only pointerdown for a neutral tap.
+  context.unlockHost=()=>inFrame('page',async()=>{
+    await sync('document.getElementById("stage").focus({preventScroll:true})');
+    await command('/actions',{actions:[{type:'key',id:'activation',actions:[
+      {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
+  });
+  context.hardware=name=>locator('page','[data-input="'+name+'"]');
   context.newPage=async()=>page;
   context.audioRuntime={platform:'iOS Simulator',device:actual['safari:deviceName'],
     osVersion:actual['safari:platformVersion'],browser:'Mobile Safari',browserVersion:actual.browserVersion};

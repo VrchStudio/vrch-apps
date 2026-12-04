@@ -55,7 +55,7 @@ async function check(entry,official){
     if(context.appFrame){
       for(const surface of [page,app])await surface.evaluate(()=>{
         window.audioCheckGestures=[];
-        for(const type of ['pointerdown','pointerup','click'])addEventListener(type,event=>{
+        for(const type of ['pointerdown','pointerup','click','keydown','keyup'])addEventListener(type,event=>{
           const el=event.target.closest?.('button,[data-input]')||event.target;
           window.audioCheckGestures.push([type,el.dataset?.input||el.id||el.tagName,event.isTrusted]);
           if(window.audioCheckGestures.length>15)window.audioCheckGestures.shift();
@@ -64,7 +64,8 @@ async function check(entry,official){
     }
     const t={page,app,hardware:context.hardware||(id=>page.locator('[data-input="'+id+'"]').first())};
     // Unlock media with a real input gesture that does not toggle the App's transport.
-    await page.locator('h1.app-title').tap();
+    if(context.unlockHost)await context.unlockHost();
+    else await page.locator('h1.app-title').tap();
     const confirm=page.locator('#modal:not([hidden]) button.is-confirm').filter({hasText:/^(Start|Allow|Enable)$/i});
     const unlock=app.getByRole('button',{name:'Tap to start sound',exact:true});
     const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
@@ -85,9 +86,14 @@ async function check(entry,official){
     }
     await allowSound();
     if(scenario.start)await perform(scenario.start);
-    const deadline=Date.now()+35000;let again=0,snapshot;
+    const deadline=Date.now()+35000;let again=0,snapshot,wakeCount=0,nextWake=Date.now()+1400;
     while(Date.now()<deadline){
-      if(!snapshot?.some(s=>s.frames))await allowSound();
+      if(!snapshot?.some(s=>s.frames)){
+        await allowSound();
+        if(context.unlockHost&&wakeCount<2&&Date.now()>=nextWake){
+          await context.unlockHost();wakeCount++;nextWake=Date.now()+1800;
+        }
+      }
       if(scenario.repeat&&Date.now()>=again){await perform(scenario.repeat);again=Date.now()+600;}
       snapshot=await page.evaluate(()=>window.audioCheckSessions);
       const audible=snapshot.filter(s=>s.frames>0);
