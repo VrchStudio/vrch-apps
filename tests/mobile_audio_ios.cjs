@@ -203,6 +203,25 @@ async function launchIOS(playground,packagePath){
         await pointer(el);
       }
     }
+    // SafariDriver can supply a trusted press on the speaker but omit its click.
+    // Activate that same button during the press. Suppress a subsequent native click
+    // to avoid toggling twice when Safari does send it.
+    async function pressMediaButton(el){
+      await sync(`const button=arguments[0];
+        function activate(event){
+          if(!event.isTrusted||!button.contains(event.target))return;
+          button.removeEventListener('pointerdown',activate,true);
+          function suppress(click){
+            if(click.isTrusted){click.preventDefault();click.stopImmediatePropagation();}
+          }
+          button.addEventListener('click',suppress,true);
+          setTimeout(()=>button.removeEventListener('click',suppress,true),500);
+          button.click();
+        }
+        button.addEventListener('pointerdown',activate,true);
+        setTimeout(()=>button.removeEventListener('pointerdown',activate,true),2000);`,[el]);
+      await pointer(el);
+    }
     const click=options=>withElement(async el=>{
       const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
       if(!options?.delay&&button&&frame==='app'){
@@ -212,7 +231,7 @@ async function launchIOS(playground,packagePath){
       }else if(!options?.delay&&button)await activate(el);
       else await pointer(el,options?.delay);
     });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapWithGesture:()=>withElement(activate),tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapWithGesture:()=>withElement(pressMediaButton),tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
       isVisible:()=>inFrame(frame,async()=>!!await find(),true),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
