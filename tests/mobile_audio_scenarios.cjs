@@ -25,7 +25,7 @@ const scenarios={
   'disco-ball':{start:key('K1')}, 'xy-scope':{start:key('K1')}, 'metronome':{start:key('K1')},
   'wavescape':{start:key('K1')}, 'gm-studio':{start:tap('#play')},
   'hardware-check':{seconds:10,start:async t=>{await tap('#audioTab')(t);await tap('#outputButton')(t);}},
-  'magic-circle':{repeat:key('K4')}, 'wake-gate':{start:key('K3')},
+  'magic-circle':{repeat:strike('#circle')}, 'wake-gate':{start:key('K3')},
   'vape-grain':{mic:true,start:held('#k3')}, 'flux-fx':{start:key('K1')}, 'pitch-shift':{mic:true},
   'pitchplay':{start:key('K1')}, 'vocal-chain':{mic:true}, 'beatbox-coach':{mic:true,repeat:strike('#pads .pad')},
   'petal-fm':{start:tap('#lcd'),repeat:strike('#keys .k.w')}, 'shaker-shaker':{repeat:strike('#view')},
