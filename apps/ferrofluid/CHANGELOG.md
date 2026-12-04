@@ -1,5 +1,9 @@
 # Ferrofluid
 
+## 0.1.2
+
+- The built-in groove plays smoothly while the liquid moves on mobile WebKit browsers.
+
 ## 0.1.1
 
 - Music fades in on Play and fades out on Stop. Press Play during the fade to pick up the same groove.
