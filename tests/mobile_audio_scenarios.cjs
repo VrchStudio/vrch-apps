@@ -20,7 +20,7 @@ const music = selector => async ({app}) => {
 };
 const scenarios={
   'attractor':{start:music('#speaker')}, 'visuals-player':{start:music('#mute')},
-  'ferrofluid':{start:key('K1')}, 'chladni':{start:key('K1')}, 'chladni-3d':{start:key('K1')},
+  'ferrofluid':{start:async t=>{await t.app.locator('#pressRow:not([hidden])').waitFor({state:'visible'});await key('K1')(t);}}, 'chladni':{start:key('K1')}, 'chladni-3d':{start:key('K1')},
   'botanica-core':{start:key('K1')}, 'drum-808':{start:key('K1')}, 'hit-shapes':{start:key('K1')},
   'disco-ball':{start:key('K1')}, 'xy-scope':{start:key('K1')}, 'metronome':{start:key('K1')},
   'wavescape':{start:key('K1')}, 'gm-studio':{start:tap('#play')},

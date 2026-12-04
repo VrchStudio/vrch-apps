@@ -52,7 +52,7 @@ async function check(entry,official){
     await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
     const iframe=page.locator('#previewMount iframe');
     app=context.appFrame||await (await iframe.elementHandle()).contentFrame();
-    const t={page,app,hardware:id=>page.locator('[data-input="'+id+'"]').first()};
+    const t={page,app,hardware:context.hardware||(id=>page.locator('[data-input="'+id+'"]').first())};
     // Unlock media with a real input gesture that does not toggle the App's transport.
     await page.locator('h1.app-title').tap();
     const confirm=page.locator('#modal:not([hidden]) button.is-confirm').filter({hasText:/^(Start|Allow|Enable)$/i});
@@ -92,10 +92,14 @@ async function check(entry,official){
     }
     throw Error('No complete audible window '+JSON.stringify(snapshot));
   }catch(error){
-    const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music).catch(()=>undefined);
+    const host=await page?.evaluate(()=>({listening:window.vrchSimulator?.state().listening,
+      keyDisabled:document.querySelector('[data-input="K1"]')?.disabled,
+      media:document.querySelector('#modal:not([hidden])')?.innerText})).catch(()=>undefined);
+    const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music||
+      [...document.querySelectorAll('#groove,#signal,#gate-msg,#gate-btn')].map(el=>[el.id,el.textContent,el.getAttribute('aria-pressed'),el.dataset.live])).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
     const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
-    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,state,messages:[...new Set(messages)].slice(-8)};
+    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,messages:[...new Set(messages)].slice(-8)};
   }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
 }
 
