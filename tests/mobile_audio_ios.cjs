@@ -4,9 +4,11 @@ const http=require('node:http');
 const fs=require('node:fs');
 const {Readable}=require('node:stream');
 const {pipeline}=require('node:stream/promises');
+const execFile=require('node:util').promisify(require('node:child_process').execFile);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const driver='http://127.0.0.1:4444/session';
 const elementId='element-6066-11e4-a52e-4f735466cecf';
+let previousSession;
 
 async function request(url,method,body){
   const res=await fetch(url,{method,headers:{'content-type':'application/json'},
@@ -86,9 +88,21 @@ async function playgroundMirror(upstream,packagePath){
 async function launchIOS(playground,packagePath){
   const capabilities={alwaysMatch:{browserName:'Safari',platformName:'iOS','safari:useSimulator':true,
     'safari:deviceUDID':process.env.IOS_SIMULATOR_UDID,pageLoadStrategy:'eager'}};
-  const {sessionId,capabilities:actual}=await request(driver,'POST',{capabilities}).catch(error=>{
-    throw Object.assign(error,{audioEnvironment:true});
-  });
+  const connect=()=>request(driver,'POST',{capabilities});
+  let session;
+  try{
+    try{session=await connect();}catch(error){
+      if(!previousSession||!error.message.includes('already paired'))throw error;
+      // A wedged previous App can outlive DELETE. Recover this job's own
+      // simulator before moving on to the next independent App.
+      await request(driver+'/'+previousSession,'DELETE').catch(()=>{});
+      const device=process.env.IOS_SIMULATOR_UDID;
+      await execFile('xcrun',['simctl','terminate',device,'com.apple.mobilesafari']).catch(()=>{});
+      await execFile('xcrun',['simctl','launch',device,'com.apple.mobilesafari']);
+      session=await connect();
+    }
+  }catch(error){throw Object.assign(error,{audioEnvironment:true});}
+  const {sessionId,capabilities:actual}=session;previousSession=sessionId;
   const endpoint=driver+'/'+sessionId;
   const command=(path,body)=>request(endpoint+path,'POST',body);
   if(actual.platformName.toLowerCase()!=='ios'||!actual['safari:useSimulator']){
@@ -166,13 +180,15 @@ async function launchIOS(playground,packagePath){
         setTimeout(()=>window.removeEventListener('keydown',key,true),3000);`,[el]);
       await command('/actions',{actions:[{type:'key',id:'activation',actions:[
         {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
-      if(!await sync('return window.audioCheckActivation'))throw Error('Mobile Safari did not deliver the activation key');
+      // A grant can remove the button as soon as the trusted input resumes
+      // audio. Let the speaker measurement decide; a missed key can use touch.
+      if(!await sync('return window.audioCheckActivation')&&await sync('return arguments[0].isConnected',[el]))await pointer(el);
     }
     const click=options=>withElement(async el=>{
       const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
       if(!options?.delay&&button)await activate(el);else await pointer(el,options?.delay);
     });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(activate),
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
       isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
