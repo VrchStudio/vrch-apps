@@ -6,22 +6,6 @@ const {scenarios}=require('./mobile_audio_scenarios.cjs');
 const root=process.env.APP_SOURCE_ROOT||path.resolve(__dirname,'..');
 const playground=process.env.PLAYGROUND_URL||'https://vrch.ai/playground';
 
-async function microphoneFixture(context) {
-  await context.grantPermissions(['microphone']);
-  await context.addInitScript(()=>{
-    if(window!==top)return;
-    const media=navigator.mediaDevices;
-    const original=media.getUserMedia.bind(media);
-    Object.defineProperty(media,'getUserMedia',{configurable:true,value:async constraints=>{
-      if(!constraints.audio||constraints.video)return original(constraints);
-      const audio=new AudioContext({sampleRate:48000}),tone=audio.createOscillator();
-      const gain=audio.createGain(),output=audio.createMediaStreamDestination();
-      tone.frequency.value=220;gain.gain.value=.23;tone.connect(gain).connect(output);
-      tone.start();await audio.resume();return output.stream;
-    }});
-  });
-}
-
 async function check(entry,official){
   const {slug,version}=entry, scenario=scenarios[slug];
   if(!scenario)throw Error('Register a playable scenario for '+slug);
@@ -33,7 +17,8 @@ async function check(entry,official){
   const messages=[];
   try{
     await installMeter(context,scenario.seconds);
-    if(scenario.mic)await microphoneFixture(context);
+    // Playwright WebKit supplies an audible virtual microphone.
+    if(scenario.mic)await context.grantPermissions(['microphone']);
     if(scenario.fixture)await scenario.fixture(context);
     page=await context.newPage();
     page.on('pageerror',error=>messages.push(error.message));

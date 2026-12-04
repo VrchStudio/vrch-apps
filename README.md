@@ -91,7 +91,7 @@ An existing installed App without an icon may declare its original identity in `
 
 ### Audio compatibility checks
 
-The Release App workflow checks the selected source commit before any package or catalog is published. Every App declaring `audio_output` needs a playable scenario in `tests/mobile_audio_scenarios.cjs`. The check imports the built package into Playground, opens it in Playwright WebKit with the iPhone 13 profile, and measures the host playback worklet from the first audible output. Linux WebKit with mobile emulation covers the SDK-to-host PCM path. A physical iPhone listening test covers the device speaker and iOS audio routing.
+The Release App workflow checks the selected source commit before any package or catalog is published. Every App declaring `audio_output` needs a playable scenario in `tests/mobile_audio_scenarios.cjs`. The check imports the built package into Playground, opens it in Playwright WebKit with the iPhone 13 profile, and measures the host playback worklet from the first audible output. The release job runs on macOS. Local audits can also use Linux WebKit. This mobile profile exercises the SDK-to-host PCM path. A physical iPhone listening test covers the device speaker and iOS audio routing.
 
 A passing scenario plays for 12 seconds (10 seconds within Hardware Check’s finite music clip), produces audible output near the end, and has zero missing frames. Delivered silent samples count as valid audio. Missing scenarios, startup failures, incomplete windows and interrupted playback all block the release. External inputs such as MIDI notes, a microphone signal, Mac loops and camera landmarks are test fixtures. The App generates the audio being measured.
 
