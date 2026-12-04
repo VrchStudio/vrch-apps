@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     env:
       APP: ${{ inputs.app || 'ferrofluid' }}
-      SOURCE_REF: ${{ inputs.source_ref || github.event.pull_request.head.sha }}
+      SOURCE_REF: ${{ inputs.source_ref || '6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6' }}
       APP_SOURCE_ROOT: ${{ github.workspace }}/candidate
     steps:
       - name: Validate candidate selection
@@ -52,6 +52,9 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.manifest.outputs.audio == 'true'
         with: {node-version: '22'}
+      - name: Boot the iPhone Simulator
+        if: steps.manifest.outputs.audio == 'true'
+        run: bash tests/mobile-webkit/start-ios.sh
       - name: Install pinned WebKit
         if: steps.manifest.outputs.audio == 'true'
         working-directory: tests/mobile-webkit
@@ -64,4 +67,9 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
         run: |
           python3 candidate/tools/apps.py build "$APP"
-          node tests/mobile_audio_release.cjs "$APP"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            AUDIO_REPORT="$RUNNER_TEMP/negative.jsonl" node tests/mobile_audio_release.cjs "$APP" && exit 1
+            node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));if(r.version!=="0.1.1"||r.status!=="underrun"||!r.done||r.missing<=0)process.exit(1)' "$RUNNER_TEMP/negative.jsonl"
+          else
+            node tests/mobile_audio_release.cjs "$APP"
+          fi
