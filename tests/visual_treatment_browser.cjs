@@ -154,7 +154,15 @@ async function main() {
       await frame.locator('#saveVisual:enabled').click();
       await (await app()).waitForFunction(() => { const state = window.__shaderEditor.state(); return !state.saving && !state.changed; }, null, {timeout: 30000});
       await frame.locator('#saveVisual:disabled', {hasText: 'Update Visual'}).waitFor();
-      const saved = await (await app()).evaluate(id => VrchApp.visuals.resolve(id), work.visual_id);
+      const saved = await (await app()).evaluate(async id => {
+        for (let tries = 0; ; tries++) {
+          try { return await VrchApp.visuals.resolve(id); }
+          catch (error) {
+            if (error.code !== 'transfer_conflict' || tries >= 20) throw error;
+            await new Promise(resolve => setTimeout(resolve, 250));
+          }
+        }
+      }, work.visual_id);
       assert.notEqual(saved.package_digest, work.package_digest, work.title + ' saved a new revision');
       return saved;
     };
