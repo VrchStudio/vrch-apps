@@ -113,18 +113,34 @@ async function launchIOS(playground,packagePath){
   const context=mirror.context;
   let lastFrame,queue=Promise.resolve(),disposed=false,closing;
   const sync=(script,args=[])=>command('/execute/sync',{script,args});
-  function inFrame(frame,action){
-    const task=queue.then(async()=>{
-      if(disposed)throw Error('Safari session closed');
-      if(lastFrame!==frame){
+  async function selectFrame(frame){
+    await until(async()=>{
+      try{
         await command('/frame',{id:null});lastFrame='page';
         if(frame==='app'){
           const id=await sync('return document.querySelector("#previewMount iframe")');
-          if(!id)throw Error('App iframe is missing');
+          if(!id)return false;
           await command('/frame',{id});lastFrame='app';
         }
+        return true;
+      }catch(error){
+        lastFrame=undefined;
+        if(['no such frame','stale element reference'].includes(error.code))return false;
+        throw error;
       }
-      return action();
+    });
+  }
+  function inFrame(frame,action,readOnly=false){
+    const task=queue.then(async()=>{
+      if(disposed)throw Error('Safari session closed');
+      if(lastFrame!==frame)await selectFrame(frame);
+      try{return await action();}catch(error){
+        if(error.code!=='no such frame')throw error;
+        lastFrame=undefined;
+        if(!readOnly)throw error;
+        await selectFrame(frame);
+        return action();
+      }
     });queue=task.catch(()=>{});return task;
   }
   async function until(action,ms=7000){
@@ -146,18 +162,18 @@ async function launchIOS(playground,packagePath){
       const element=await find();if(!element||!await sync('return !arguments[0].disabled && !arguments[0].closest("[inert]")',[element]))return false;
       await action(element);return true;
     }).catch(error=>{
-      if(['stale element reference','element click intercepted','element not interactable'].includes(error.code))return false;
+      if(['no such frame','stale element reference','element click intercepted','element not interactable'].includes(error.code))return false;
       throw error;
     });
     const withElement=action=>until(()=>tryElement(action));
     // SafariDriver's element click in a scaled iframe can land outside the
     // control. Resolve the target against the visible top-level viewport.
     async function pointer(el,delay=0,hold=false){
-      const pos=await sync(`const e=arguments[0],r=e.getBoundingClientRect();
+      const pos=await sync(`const e=arguments[0];e.scrollIntoView({block:"nearest",inline:"nearest"});const r=e.getBoundingClientRect();
         return {x:r.x+r.width/2,y:r.y+r.height/2,w:innerWidth,h:innerHeight};`,[el]);
       if(frame==='app'){
         await command('/frame',{id:null});lastFrame='page';
-        const r=await sync('const r=document.querySelector("#previewMount iframe").getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}');
+        const r=await sync('const f=document.querySelector("#previewMount iframe");let r=f.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight){f.scrollIntoView({block:"center"});r=f.getBoundingClientRect();}return {x:r.x,y:r.y,w:r.width,h:r.height}');
         pos.x=r.x+pos.x*r.w/pos.w;pos.y=r.y+pos.y*r.h/pos.h;
       }
       const actions=[{type:'pointerMove',duration:0,origin:'viewport',x:Math.round(pos.x),y:Math.round(pos.y)},
@@ -176,20 +192,28 @@ async function launchIOS(playground,packagePath){
           event.preventDefault();event.stopImmediatePropagation();
           window.removeEventListener('keydown',key,true);
           window.audioCheckActivation=1;button.click();
-        };window.addEventListener('keydown',key,true);
+        };window.audioCheckPendingKey=key;window.addEventListener('keydown',key,true);
         setTimeout(()=>window.removeEventListener('keydown',key,true),3000);`,[el]);
       await command('/actions',{actions:[{type:'key',id:'activation',actions:[
         {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
       // A grant can remove the button as soon as the trusted input resumes
       // audio. Let the speaker measurement decide; a missed key can use touch.
-      if(!await sync('return window.audioCheckActivation')&&await sync('return arguments[0].isConnected',[el]))await pointer(el);
+      if(!await sync('return window.audioCheckActivation')&&await sync('return arguments[0].isConnected',[el])){
+        await sync('window.removeEventListener("keydown",window.audioCheckPendingKey,true)');
+        await pointer(el);
+      }
     }
     const click=options=>withElement(async el=>{
       const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
-      if(!options?.delay&&button)await activate(el);else await pointer(el,options?.delay);
+      if(!options?.delay&&button&&frame==='app'){
+        // Select the actual App control even in a scaled iframe. Media consent
+        // still uses Safari's trusted input, separately from App transport.
+        await sync('arguments[0].click()',[el]);
+      }else if(!options?.delay&&button)await activate(el);
+      else await pointer(el,options?.delay);
     });
     const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
-      isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
+      isVisible:()=>inFrame(frame,async()=>!!await find(),true),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
       allTextContents:()=>inFrame(frame,async()=>{const el=await find();return el?[await sync('return arguments[0].innerText',[el])]:[];}),
