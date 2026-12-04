@@ -4,9 +4,11 @@ const http=require('node:http');
 const fs=require('node:fs');
 const {Readable}=require('node:stream');
 const {pipeline}=require('node:stream/promises');
+const execFile=require('node:util').promisify(require('node:child_process').execFile);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const driver='http://127.0.0.1:4444/session';
 const elementId='element-6066-11e4-a52e-4f735466cecf';
+let previousSession;
 
 async function request(url,method,body){
   const res=await fetch(url,{method,headers:{'content-type':'application/json'},
@@ -86,9 +88,21 @@ async function playgroundMirror(upstream,packagePath){
 async function launchIOS(playground,packagePath){
   const capabilities={alwaysMatch:{browserName:'Safari',platformName:'iOS','safari:useSimulator':true,
     'safari:deviceUDID':process.env.IOS_SIMULATOR_UDID,pageLoadStrategy:'eager'}};
-  const {sessionId,capabilities:actual}=await request(driver,'POST',{capabilities}).catch(error=>{
-    throw Object.assign(error,{audioEnvironment:true});
-  });
+  const connect=()=>request(driver,'POST',{capabilities});
+  let session;
+  try{
+    try{session=await connect();}catch(error){
+      if(!previousSession||!error.message.includes('already paired'))throw error;
+      // A wedged previous App can outlive DELETE. Recover this job's own
+      // simulator before moving on to the next independent App.
+      await request(driver+'/'+previousSession,'DELETE').catch(()=>{});
+      const device=process.env.IOS_SIMULATOR_UDID;
+      await execFile('xcrun',['simctl','terminate',device,'com.apple.mobilesafari']).catch(()=>{});
+      await execFile('xcrun',['simctl','launch',device,'com.apple.mobilesafari']);
+      session=await connect();
+    }
+  }catch(error){throw Object.assign(error,{audioEnvironment:true});}
+  const {sessionId,capabilities:actual}=session;previousSession=sessionId;
   const endpoint=driver+'/'+sessionId;
   const command=(path,body)=>request(endpoint+path,'POST',body);
   if(actual.platformName.toLowerCase()!=='ios'||!actual['safari:useSimulator']){
