@@ -40,16 +40,17 @@ async function check(entry,official){
       phase='import candidate';
       // The iPhone driver times out a single script before large packages finish importing.
       await page.evaluate(bytes=>{
-        globalThis.audioCheckImport=(async()=>{
-        const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
-        const store=await openLocalProjects();
-        try{
-          const data=bytes?Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('/__audio/candidate')).arrayBuffer());
-          return (await store.importPackage(data)).projectId;
+        async function importCandidate(){
+          const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
+          const store=await openLocalProjects();
+          try{
+            const data=bytes?Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))
+              :new Uint8Array(await (await fetch('/__audio/candidate')).arrayBuffer());
+            return (await store.importPackage(data)).projectId;
+          }finally{store.close();}
         }
-        finally{store.close();}
-        })().then(id=>({id}),error=>({error:String(error)}));
-        void globalThis.audioCheckImport.then(result=>{globalThis.audioCheckImported=result;});
+        void importCandidate().then(id=>{globalThis.audioCheckImported={id};},
+          error=>{globalThis.audioCheckImported={error:String(error)};});
       },context.playgroundURL?null:fs.readFileSync(packagePath).toString('base64'));
       await page.waitForFunction(()=>!!globalThis.audioCheckImported,null,{timeout:60000});
       const imported=await page.evaluate(()=>globalThis.audioCheckImported);
