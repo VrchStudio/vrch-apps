@@ -151,8 +151,28 @@ async function launchIOS(playground,packagePath){
       if(!hold)actions.push({type:'pause',duration:delay||60},{type:'pointerUp',button:0});
       await touch(actions);
     }
-    const click=options=>withElement(el=>pointer(el,options?.delay));
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(el=>pointer(el)),
+    // Mobile Safari's automation tap sometimes emits only pointer events.
+    // Activate semantic buttons inside a trusted input event so the browser's
+    // normal user-gesture and media permission checks both still apply.
+    async function activate(el){
+      await sync(`const button=arguments[0];button.focus({preventScroll:true});
+        window.audioCheckActivation=0;
+        const key=event=>{
+          if(!event.isTrusted||event.key!=='Enter')return;
+          event.preventDefault();event.stopImmediatePropagation();
+          window.removeEventListener('keydown',key,true);
+          window.audioCheckActivation=1;button.click();
+        };window.addEventListener('keydown',key,true);
+        setTimeout(()=>window.removeEventListener('keydown',key,true),3000);`,[el]);
+      await command('/actions',{actions:[{type:'key',id:'activation',actions:[
+        {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
+      if(!await sync('return window.audioCheckActivation'))throw Error('Mobile Safari did not deliver the activation key');
+    }
+    const click=options=>withElement(async el=>{
+      const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
+      if(!options?.delay&&button)await activate(el);else await pointer(el,options?.delay);
+    });
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(activate),
       isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
