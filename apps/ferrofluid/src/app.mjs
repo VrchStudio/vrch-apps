@@ -1,12 +1,15 @@
+import {bufferedGroove} from './buffered-groove.mjs';
 import {Ear, Fluid, Motion, screenGravity} from './fluid.mjs';
 import {bindInputSource} from './input-source.mjs';
-import {Chamber} from './render.mjs';
+import {openChamber} from './display.mjs';
 
 const sdk = window.VrchApp;
 const output = sdk.context.role === 'output';
 const device = sdk.context.mode === 'device';
 const canvas = document.querySelector('canvas');
-const chamber = new Chamber(canvas, output);
+// Without a selectable silent sink the App context and the host speaker have independent clocks.
+const useHostClock=typeof globalThis.AudioContext?.prototype.setSinkId!=='function';
+const chamber = await openChamber(canvas,output,useHostClock);
 const fluid = new Fluid(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296);
 const ear = new Ear();
 const motion = new Motion();
@@ -124,6 +127,7 @@ function refresh() {
 
 function disposeAudio(run) {
   if (!run) return;
+  run.buffered?.stop();
   try { run.player?.stop(); } catch {}
   run.player?.disconnect();
   run.volume?.disconnect();
@@ -138,6 +142,7 @@ function takeFadingGroove() {
   return run;
 }
 function rampGroove(run,level,seconds) {
+  if(run.buffered){run.buffered.fade(level,seconds);return;}
   const now=run.ctx.currentTime, gain=run.volume.gain;
   const current=gain.value;
   gain.cancelAndHoldAtTime(now);
@@ -147,7 +152,7 @@ function rampGroove(run,level,seconds) {
 }
 function stopAudio(smooth=true) {
   const old=session;session=null;source='off';
-  if(smooth&&old?.live&&old.volume&&old.ctx.state==='running'){
+  if(smooth&&old?.live&&(old.buffered||old.volume&&old.ctx.state==='running')){
     rampGroove(old,0,fadeOutSeconds);
     let finish;
     const quiet=new Promise(resolve=>{finish=resolve;});
@@ -173,7 +178,7 @@ async function toggleAudio(mode) {
   const same = mode===source;
   stopAudio(); errorFor = ''; errorText = '';
   if (same || closed) { refresh(); return; }
-  if(mode==='groove'&&fadingGroove?.run.ctx.state==='running'){
+  if(mode==='groove'&&(fadingGroove?.run.buffered||fadingGroove?.run.ctx?.state==='running')){
     session=takeFadingGroove();source=mode;
     rampGroove(session,1,fadeInSeconds);refresh();return;
   }
@@ -189,29 +194,34 @@ async function toggleAudio(mode) {
         ear.hear(samples, controls.E1/100); lastPCM=performance.now();
       });
     } else {
-      const ctx = run.ctx = new AudioContext({sampleRate:48000,sinkId:{type:'none'}});
-      void ctx.resume().catch(()=>{});
+      const ctx=useHostClock?new OfflineAudioContext(2,1,48000):
+        (run.ctx=new AudioContext({sampleRate:48000,sinkId:{type:'none'}}));
+      if(!useHostClock)void ctx.resume().catch(()=>{});
       const port = await sdk.audio.openOutput({channels:2});
       if (session!==run) { void port.close().catch(()=>{}); return; }
       run.port = port;
-      const node = await port.createNode(ctx);
-      if (session!==run) { node.disconnect(); return; }
-      run.node = node;
       const [response,bassScore]=await Promise.all([fetch('assets/groove.mp3'),fetch('assets/groove-bass.json').then(r=>r.json())]);
       run.bassScore=bassScore;
       if (!response.ok) throw Error('Groove unavailable');
       const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
       if (session!==run) return;
-      const player = run.player = ctx.createBufferSource();
-      const volume=run.volume=ctx.createGain();
-      volume.gain.value=0;
-      player.buffer=buffer;player.loop=true;player.connect(volume).connect(node);
-      run.samples = buffer.getChannelData(0);run.right=buffer.numberOfChannels>1?buffer.getChannelData(1):null; run.frame = 0;
-      run.started=ctx.currentTime+.03;
-      volume.gain.setValueAtTime(0,run.started);
-      volume.gain.linearRampToValueAtTime(1,run.started+fadeInSeconds);
-      player.start(run.started);
-      await ctx.resume();
+      run.samples=buffer.getChannelData(0);run.right=buffer.numberOfChannels>1?buffer.getChannelData(1):null;run.frame=0;
+      if(useHostClock){
+        run.buffered=bufferedGroove(port,buffer,fadeInSeconds,e=>failure(mode,run,e));
+      }else{
+        const node=await port.createNode(ctx);
+        if(session!==run){node.disconnect();return;}
+        run.node=node;
+        const player = run.player = ctx.createBufferSource();
+        const volume=run.volume=ctx.createGain();
+        volume.gain.value=0;
+        player.buffer=buffer;player.loop=true;player.connect(volume).connect(node);
+        run.started=ctx.currentTime+.03;
+        volume.gain.setValueAtTime(0,run.started);
+        volume.gain.linearRampToValueAtTime(1,run.started+fadeInSeconds);
+        player.start(run.started);
+        await ctx.resume();
+      }
       if (session!==run) return;
     }
     run.port.onError(e=>failure(mode,run,e));
@@ -237,9 +247,12 @@ function kickStroke(age,strength){
   const rebound=ramp((age-.157)/.080)*(1-ramp((age-.236)/.117));
   return strength*(strike-(.095+.105*strength)*rebound);
 }
+function grooveTime(run) {
+  return run.buffered?.seconds??(run.ctx.currentTime-run.started);
+}
 function readGroove(run) {
-  if (!run?.live || run.ctx.state !== 'running') return;
-  const played = Math.floor((run.ctx.currentTime-run.started)*48000/960);
+  if (!run?.live || !run.buffered && run.ctx.state !== 'running') return;
+  const played = Math.floor(grooveTime(run)*48000/960);
   // Follow the actual audio clock; skip obsolete beats after a suspended frame.
   run.frame = Math.max(run.frame,played-5);
   for (;run.frame<played;run.frame++) {
@@ -388,15 +401,15 @@ function frame(now) {
     if(!forcePaint)return;
     pose=remotePose || fluid.pose();
   } else {
-    const groove=session?.player?session:fadingGroove?.run;
+    const groove=session?.samples?session:fadingGroove?.run;
     readGroove(groove);signal(now);
-    const fresh=(groove?.volume.gain.value??1)*Math.exp(-Math.max(0,now-lastPCM-85)/100);
+    const fresh=(groove?.buffered?.gain??groove?.volume?.gain.value??1)*Math.exp(-Math.max(0,now-lastPCM-85)/100);
     const response=Math.min(1,Math.max(0,(now-resetAt-270)/420));
     const hit=response*Math.max(ear.hit*fresh,Math.min(1,Math.exp(-(now-strikeAt-68)/245)));
     const sustain=response*Math.max(ear.hold*fresh,pulling()?1:0);
     let score=null;
     if(groove?.live){
-      const secs=Math.max(0,groove.ctx.currentTime-groove.started)%(groove.samples.length/48000);
+      const secs=Math.max(0,grooveTime(groove))%(groove.samples.length/48000);
       const map=groove.bassScore,frame=2*Math.min(map.notes.length/2-1,Math.floor(secs/map.frameSeconds));
       const [lo,hi]=map.range,ms=secs*1000;
       const [age,force]=attackAt(groove,'attacks',ms);
@@ -460,7 +473,7 @@ if(!output) {
 raf=requestAnimationFrame(frame);
 addEventListener('pagehide',()=>{
   closed=true;clearTimeout(timer);clearTimeout(gesture?.timer);clearTimeout(saveTimer);
-  cancelAnimationFrame(raf);stopAudio(false);
+  cancelAnimationFrame(raf);chamber.close?.();stopAudio(false);
   if(device&&!output)void sdk.imu.close().catch(()=>{});
 });
 

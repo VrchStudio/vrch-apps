@@ -4,7 +4,7 @@
   "data_schema_version": 1,
   "id": "68d650e9-c866-4681-8c60-56653744c880",
   "name": "Ferrofluid",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "entry": "index.html",
   "icon": "assets/icon.svg",
   "roles": [
