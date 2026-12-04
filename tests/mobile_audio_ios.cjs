@@ -11,8 +11,9 @@ const elementId='element-6066-11e4-a52e-4f735466cecf';
 async function request(url,method,body){
   const res=await fetch(url,{method,headers:{'content-type':'application/json'},
     body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
-  const value=(await res.json()).value;
-  if(!res.ok||value?.error)throw Object.assign(Error(value?.message||'SafariDriver HTTP '+res.status),{code:value?.error});
+  const payload=await res.text();
+  const value=payload?JSON.parse(payload).value:null;
+  if(!res.ok||value?.error)throw Object.assign(Error(value?.message||'SafariDriver HTTP '+res.status+' '+payload.slice(0,250)),{code:value?.error});
   return value;
 }
 
@@ -96,7 +97,7 @@ async function launchIOS(playground,packagePath){
   console.log('Mobile Safari '+actual.browserVersion+' · '+actual['safari:deviceName']+' · iOS '+actual['safari:platformVersion']);
   const mirror=await playgroundMirror(playground,packagePath);
   const context=mirror.context;
-  let lastFrame,queue=Promise.resolve(),disposed=false;
+  let lastFrame,queue=Promise.resolve(),disposed=false,closing;
   const sync=(script,args=[])=>command('/execute/sync',{script,args});
   function inFrame(frame,action){
     const task=queue.then(async()=>{
@@ -135,19 +136,28 @@ async function launchIOS(playground,packagePath){
       throw error;
     });
     const withElement=action=>until(()=>tryElement(action));
-    const elementClick=el=>command('/element/'+el[elementId]+'/click',{});
-    const click=options=>withElement(async element=>{
-      if(options?.delay){
-        await touch([{type:'pointerMove',duration:0,origin:element,x:0,y:0},{type:'pointerDown',button:0},
-          {type:'pause',duration:options.delay},{type:'pointerUp',button:0}]);
-      }else await elementClick(element);
-    });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(elementClick),
+    // SafariDriver's element click in a scaled iframe can land outside the
+    // control. Resolve the target against the visible top-level viewport.
+    async function pointer(el,delay=0,hold=false){
+      const pos=await sync(`const e=arguments[0],r=e.getBoundingClientRect();
+        return {x:r.x+r.width/2,y:r.y+r.height/2,w:innerWidth,h:innerHeight};`,[el]);
+      if(frame==='app'){
+        await command('/frame',{id:null});lastFrame='page';
+        const r=await sync('const r=document.querySelector("#previewMount iframe").getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}');
+        pos.x=r.x+pos.x*r.w/pos.w;pos.y=r.y+pos.y*r.h/pos.h;
+      }
+      const actions=[{type:'pointerMove',duration:0,origin:'viewport',x:Math.round(pos.x),y:Math.round(pos.y)},
+        {type:'pointerDown',button:0}];
+      if(!hold)actions.push({type:'pause',duration:delay||60},{type:'pointerUp',button:0});
+      await touch(actions);
+    }
+    const click=options=>withElement(el=>pointer(el,options?.delay));
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(el=>pointer(el)),
       isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
       allTextContents:()=>inFrame(frame,async()=>{const el=await find();return el?[await sync('return arguments[0].innerText',[el])]:[];}),
-      hold:()=>withElement(el=>touch([{type:'pointerMove',duration:0,origin:el,x:0,y:0},{type:'pointerDown',button:0}])),
+      hold:()=>withElement(el=>pointer(el,0,true)),
     };return control;
   }
   function view(frame){
@@ -175,6 +185,12 @@ async function launchIOS(playground,packagePath){
   context.newPage=async()=>page;
   context.audioRuntime={platform:'iOS Simulator',device:actual['safari:deviceName'],
     osVersion:actual['safari:platformVersion'],browser:'Mobile Safari',browserVersion:actual.browserVersion};
-  return {newContext:async()=>context,async close(){if(disposed)return;disposed=true;mirror.close();await request(endpoint,'DELETE').catch(()=>{});}};
+  return {newContext:async()=>context,close(){
+    if(!closing){
+      disposed=true;mirror.close();
+      closing=request(endpoint,'DELETE').catch(e=>{if(e.code!=='invalid session id')throw Object.assign(e,{audioEnvironment:true});});
+    }
+    return closing;
+  }};
 }
 module.exports={launchIOS};

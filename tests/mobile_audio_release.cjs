@@ -52,6 +52,16 @@ async function check(entry,official){
     await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
     const iframe=page.locator('#previewMount iframe');
     app=context.appFrame||await (await iframe.elementHandle()).contentFrame();
+    if(context.appFrame){
+      for(const surface of [page,app])await surface.evaluate(()=>{
+        window.audioCheckGestures=[];
+        for(const type of ['pointerdown','pointerup','click'])addEventListener(type,event=>{
+          const el=event.target.closest?.('button,[data-input]')||event.target;
+          window.audioCheckGestures.push([type,el.dataset?.input||el.id||el.tagName,event.isTrusted]);
+          if(window.audioCheckGestures.length>15)window.audioCheckGestures.shift();
+        },true);
+      });
+    }
     const t={page,app,hardware:context.hardware||(id=>page.locator('[data-input="'+id+'"]').first())};
     // Unlock media with a real input gesture that does not toggle the App's transport.
     await page.locator('h1.app-title').tap();
@@ -94,12 +104,13 @@ async function check(entry,official){
   }catch(error){
     const host=await page?.evaluate(()=>({listening:window.vrchSimulator?.state().listening,
       keyDisabled:document.querySelector('[data-input="K1"]')?.disabled,
-      media:document.querySelector('#modal:not([hidden])')?.innerText})).catch(()=>undefined);
+      gestures:window.audioCheckGestures,media:document.querySelector('#modal:not([hidden])')?.innerText})).catch(()=>undefined);
     const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music||
       [...document.querySelectorAll('#groove,#signal,#gate-msg,#gate-btn')].map(el=>[el.id,el.textContent,el.getAttribute('aria-pressed'),el.dataset.live])).catch(()=>undefined);
+    const appGestures=await app?.evaluate(()=>window.audioCheckGestures).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
     const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
-    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,messages:[...new Set(messages)].slice(-8)};
+    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,appGestures,messages:[...new Set(messages)].slice(-8)};
   }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
 }
 
