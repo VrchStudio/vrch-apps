@@ -7,6 +7,7 @@
 ### Added
 
 - Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
+- The iPhone audio check can start playback through an App’s onscreen controls.
 
 - Play Ferrofluid, a living magnetic liquid that moves with music, tilt and touch.
 
