@@ -1,0 +1,141 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const {webkit,devices}=require('playwright');
+const {installMeter}=require('./mobile_audio_meter.cjs');
+const {scenarios}=require('./mobile_audio_scenarios.cjs');
+const root=process.env.APP_SOURCE_ROOT||path.resolve(__dirname,'..');
+const playground=process.env.PLAYGROUND_URL||'https://vrch.ai/playground';
+
+async function microphoneFixture(context) {
+  await context.grantPermissions(['microphone']);
+  await context.addInitScript(()=>{
+    if(window!==top)return;
+    const media=navigator.mediaDevices;
+    const original=media.getUserMedia.bind(media);
+    Object.defineProperty(media,'getUserMedia',{configurable:true,value:async constraints=>{
+      if(!constraints.audio||constraints.video)return original(constraints);
+      const audio=new AudioContext({sampleRate:48000}),tone=audio.createOscillator();
+      const gain=audio.createGain(),output=audio.createMediaStreamDestination();
+      tone.frequency.value=220;gain.gain.value=.23;tone.connect(gain).connect(output);
+      tone.start();await audio.resume();return output.stream;
+    }});
+  });
+}
+
+async function check(entry,official){
+  const {slug,version}=entry, scenario=scenarios[slug];
+  if(!scenario)throw Error('Register a playable scenario for '+slug);
+  const browser=await webkit.launch({headless:process.env.WEBKIT_HEADED!=='1'});
+  const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
+  let expired=false;
+  const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},90000);
+  let page, app;
+  const messages=[];
+  try{
+    await installMeter(context,scenario.seconds);
+    if(scenario.mic)await microphoneFixture(context);
+    if(scenario.fixture)await scenario.fixture(context);
+    page=await context.newPage();
+    page.on('pageerror',error=>messages.push(error.message));
+    page.on('console',message=>{if(message.type()==='error')messages.push(message.text());});
+    page.setDefaultTimeout(7000);
+    const url=new URL(playground);url.searchParams.set('view','2d');
+    if(official)url.searchParams.set('app',slug);
+    await page.goto(url.href,{waitUntil:'domcontentloaded'});
+    if(official){
+      await page.waitForFunction(expected=>{
+        const current=globalThis.vrchSimulator?.state().official;
+        return current?.slug===expected.slug&&current.version===expected.version&&current.packageDigest===expected.packageDigest;
+      },entry,{timeout:60000});
+    }else{
+      const packagePath=path.join(root,'dist',slug,slug+'-'+version+'.vrchapp');
+      const id=await page.evaluate(async bytes=>{
+        const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
+        const store=await openLocalProjects();
+        try{return (await store.importPackage(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).projectId;}
+        finally{store.close();}
+      },fs.readFileSync(packagePath).toString('base64'));
+      url.searchParams.set('workspace',id);await page.goto(url.href,{waitUntil:'domcontentloaded'});
+      const close=page.locator('#makeClose');if(await close.isVisible())await close.click();
+    }
+    await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
+    const iframe=page.locator('#previewMount iframe');
+    app=await (await iframe.elementHandle()).contentFrame();
+    const t={page,app,hardware:id=>page.locator('[data-input="'+id+'"]').first()};
+    // Unlock media with a real input gesture that does not toggle the App's transport.
+    await page.locator('h1.app-title').tap();
+    const confirm=page.locator('#modal:not([hidden]) button.is-confirm').filter({hasText:/^(Start|Allow|Enable)$/i});
+    const unlock=app.getByRole('button',{name:'Tap to start sound',exact:true});
+    const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
+    const prompts=[confirm,unlock,appStart];
+    async function tapPrompt(control){
+      const rect=await control.boundingBox({timeout:500}).catch(()=>null);
+      if(rect)await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+    }
+    async function allowSound(){
+      for(const control of prompts)if(await control.isVisible())await tapPrompt(control);
+    }
+    async function perform(action){
+      let finished=false;
+      const task=action(t).then(()=>null,error=>error).finally(()=>{finished=true;});
+      while(!finished){await allowSound();await page.waitForTimeout(120);}
+      const error=await task;if(error)throw error;
+    }
+    await allowSound();
+    if(scenario.start)await perform(scenario.start);
+    const deadline=Date.now()+35000;let again=0,snapshot;
+    while(Date.now()<deadline){
+      if(!snapshot?.some(s=>s.frames))await allowSound();
+      if(scenario.repeat&&Date.now()>=again){await perform(scenario.repeat);again=Date.now()+600;}
+      snapshot=await page.evaluate(()=>window.audioCheckSessions);
+      const audible=snapshot.filter(s=>s.frames>0);
+      if(audible.length>1)return {status:'interrupted',sessions:audible};
+      const reading=audible[0];
+      if(reading?.done){
+        if(reading.missing)return {...reading,status:'underrun'};
+        if(reading.lastSound<reading.frames-3*reading.rate)return {...reading,status:'signal-ended'};
+        return {...reading,status:'pass'};
+      }
+      await page.waitForTimeout(300);
+    }
+    throw Error('No complete audible window '+JSON.stringify(snapshot));
+  }catch(error){
+    const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music).catch(()=>undefined);
+    const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
+    const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
+    return {status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,state,messages:[...new Set(messages)].slice(-8)};
+  }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
+}
+
+(async()=>{
+  const args=process.argv.slice(2),official=args[0]==='--official',requested=official?args.slice(1):args;
+  if(!official&&requested.length!==1)throw Error('Use <candidate-slug>, or --official [slug ...]');
+  let entries;
+  if(official){
+    const {request}=require('playwright');
+    const http=await request.newContext({userAgent:devices['iPhone 13'].userAgent});
+    const endpoint=new URL('/playground/github/main/catalog/playground.json',playground);
+    const response=await http.get(endpoint.href);
+    if(!response.ok())throw Error('Official catalog HTTP '+response.status());
+    const catalog=await response.json();await http.dispose();
+    entries=catalog.apps.filter(e=>e.capabilities.includes('audio_output')&&(!requested.length||requested.includes(e.slug)));
+    if(!entries.length)throw Error('Official catalog contains no matching audio Apps');
+    if(requested.some(slug=>!entries.some(e=>e.slug===slug)))throw Error('Unknown official audio App');
+    console.log('Official catalog: '+entries.length+' audio Apps selected from '+catalog.apps.length);
+  }else{
+    const slug=requested[0];
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Invalid App slug');
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,'apps',slug,'src/app.json')));
+    if(!manifest.capabilities.audio_output){console.log(slug+' does not output audio');return;}
+    entries=[{slug,version:manifest.version}];
+  }
+  for(const entry of entries){
+    console.error('Testing '+entry.slug+' '+entry.version);
+    let result;
+    try{result=await check(entry,official);}catch(error){result={status:'unverified',error:error.message};}
+    const row={slug:entry.slug,version:entry.version,packageDigest:entry.packageDigest,...result};
+    console.log(JSON.stringify(row));
+    if(process.env.AUDIO_REPORT)fs.appendFileSync(process.env.AUDIO_REPORT,JSON.stringify(row)+'\n');
+    if(result.status!=='pass')process.exitCode=1;
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});

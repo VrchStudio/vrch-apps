@@ -91,6 +91,23 @@ An existing installed App without an icon may declare its original identity in `
 
 ### Audio compatibility checks
 
+The Release App workflow checks the selected source commit before any package or catalog is published. Every App declaring `audio_output` needs a playable scenario in `tests/mobile_audio_scenarios.cjs`. The check imports the built package into Playground, opens it in Playwright WebKit with the iPhone 13 profile, and measures the host playback worklet from the first audible output. Linux WebKit with mobile emulation covers the SDK-to-host PCM path. A physical iPhone listening test covers the device speaker and iOS audio routing.
+
+A passing scenario plays for 12 seconds (10 seconds within Hardware Check’s finite music clip), produces audible output near the end, and has zero missing frames. Delivered silent samples count as valid audio. Missing scenarios, startup failures, incomplete windows and interrupted playback all block the release. External inputs such as MIDI notes, a microphone signal, Mac loops and camera landmarks are test fixtures. The App generates the audio being measured.
+
+To run a candidate or audit the published catalog:
+
+```sh
+npm ci --prefix tests/mobile-webkit
+tests/mobile-webkit/node_modules/.bin/playwright install --with-deps webkit
+export NODE_PATH="$PWD/tests/mobile-webkit/node_modules"
+python3 tools/apps.py build ferrofluid
+node tests/mobile_audio_release.cjs ferrofluid
+AUDIO_REPORT=official-audio.jsonl node tests/mobile_audio_release.cjs --official
+```
+
+The official audit checks the loaded version and package digest against the public catalog, runs one App at a time, and appends one JSON record per App. Supply slugs after `--official` for a targeted rerun. Both commands exit unsuccessfully if any selected audio App fails. Linux runners need a running audio server with an output sink.
+
 Apps that synthesize through `output.createNode(context)` must create the context with `sampleRate: 48000` and `sinkId: {type: "none"}`. The VRCH host selects and plays the physical output. Switching an existing context with `setSinkId` can be blocked by the App sandbox in newer Chromium. Only explicit SDK authorization errors should direct users to allow audio in Menu.
 
 Run the Drum 808 regression with the Pages checkout alongside this repository (or set `VRCH_PAGES_ROOT`):

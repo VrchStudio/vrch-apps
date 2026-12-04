@@ -1,6 +1,7 @@
 # Working on VRCH Apps
 
 - Every official App must declare a packaged icon in app.json. Default to a transparent SVG with a neutral gray/white subject and Deep Pink (#ff1493) accent, legible in Launcher, My Apps and Guide. Keep the icon through updates.
+- Every App declaring audio_output needs a playable mobile WebKit release scenario. See README.md, “Audio compatibility checks”, for candidate and published-package commands.
 - Audio Apps using SDK output.createNode must construct their 48 kHz AudioContext with sinkId: {type: "none"}; the host owns physical output routing. Test the real SDK PCM bridge under restricted speaker-selection, including start/stop/retry. Do not classify every browser NotAllowedError as missing Menu authorization.
 - Keep the packaged guide accurate; the official catalog publishes guide and icon metadata from the exact latest released source.
 - Keep each App's UUID stable. Update its version once per release and add short user-facing release notes.

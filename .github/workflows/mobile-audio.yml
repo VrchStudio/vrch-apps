@@ -1,0 +1,71 @@
+name: Mobile WebKit audio
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mobile-audio.yml'
+      - '.github/workflows/release.yml'
+      - 'tests/mobile_audio_*.cjs'
+      - 'tests/mobile-webkit/**'
+      - 'tests/vibelive_loop_fixture.cjs'
+  workflow_call:
+    inputs:
+      app: {required: true, type: string}
+      source_ref: {required: true, type: string}
+  workflow_dispatch:
+    inputs:
+      app: {description: App slug, required: true, type: string}
+      source_ref: {description: Full candidate commit, required: true, type: string}
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP: ${{ inputs.app || 'ferrofluid' }}
+      SOURCE_REF: ${{ inputs.source_ref || github.event.pull_request.head.sha }}
+      APP_SOURCE_ROOT: ${{ github.workspace }}/candidate
+    steps:
+      - name: Validate candidate selection
+        run: |
+          [[ "$APP" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: candidate
+          persist-credentials: false
+      - id: manifest
+        name: Check the candidate's audio capability
+        run: |
+          python3 candidate/tools/apps.py check "$APP"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = Path(os.environ['APP_SOURCE_ROOT']) / 'apps' / os.environ['APP'] / 'src/app.json'
+          audio = json.loads(manifest.read_text())['capabilities'].get('audio_output') is True
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('audio=' + str(audio).lower(), file=output)
+          PY
+      - uses: actions/setup-node@v4
+        if: steps.manifest.outputs.audio == 'true'
+        with: {node-version: '22'}
+      - name: Install pinned WebKit and a virtual speaker
+        if: steps.manifest.outputs.audio == 'true'
+        working-directory: tests/mobile-webkit
+        run: |
+          npm ci
+          npx --no-install playwright install --with-deps webkit
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=audio_check
+          pactl set-default-sink audio_check
+      - name: Play the candidate package in mobile WebKit
+        if: steps.manifest.outputs.audio == 'true'
+        env:
+          NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
+        run: |
+          python3 candidate/tools/apps.py build "$APP"
+          node tests/mobile_audio_release.cjs "$APP"

@@ -6,6 +6,8 @@
 
 ### Added
 
+- Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
+
 - Play Ferrofluid, a living magnetic liquid that moves with music, tilt and touch.
 
 - All 30 official Apps now use the four performance keys and describe them in Guide.
