@@ -20,7 +20,16 @@ concurrency:
   group: official-app-publishing
   cancel-in-progress: false
 jobs:
+  mobile-audio:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mobile-audio.yml
+    with:
+      app: ${{ inputs.app }}
+      source_ref: ${{ inputs.source_ref }}
   release:
+    needs: mobile-audio
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
