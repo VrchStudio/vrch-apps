@@ -5,11 +5,17 @@
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
   const SESSION = 'shader-app-workspace';
   const contract = VrchSceneContract;
-  const backend = new VrchSceneAppsStore.AppsBackend(VrchApp);
-  const store = new VrchSceneStore.SceneStore({backendFactory: () => backend.open()});
   const catalog = new VrchSceneCatalog.PresetCatalog();
   // Works in My Visuals open by their visual ID at a fixed digest; Update Visual saves a revision of a personal work there.
   const library = new VisualsLibrary({sdk: VrchApp, catalog});
+  // The host serves one file transfer per App at a time: the workspace's own files wait in the same queue as My Visuals.
+  const files = VrchApp.files;
+  const backend = new VrchSceneAppsStore.AppsBackend({data: VrchApp.data, files: files && {
+    get: (...args) => library.serial(() => files.get(...args)),
+    put: (...args) => library.serial(() => files.put(...args)),
+    remove: (...args) => library.serial(() => files.remove(...args)),
+  }});
+  const store = new VrchSceneStore.SceneStore({backendFactory: () => backend.open()});
   const isOutput = VrchApp.context?.role === 'output', relay = VrchApp.output || null;
   document.documentElement.dataset.role = isOutput ? 'output' : 'control';
   let active = null, preferences = {}, residue = {}, picker = null, parameters = null, mirror = null;
@@ -37,6 +43,11 @@
   window.__shaderEditor = {state: () => clone({visual: active?.visual || null, params: active?.instance.params || null,
     saved: active?.savedInstance?.params || null, changed: !!active && comparable(active.instance) !== comparable(active.savedInstance),
     library: {off: library.off, write: library.write}, saving: librarySaving, error: lastError ? lastError.code || lastError.message : null})};
+  // Saved visuals of this App's workspace added to My Visuals at launch (ShaderMigration); null until it runs.
+  let migration = null;
+  window.__shaderEditor.migration = () => clone(migration);
+  window.__shaderEditor.workImages = () => media ? {loaded: [!!media.work.A, !!media.work.B], shown: [media.usesWork('A'), media.usesWork('B')],
+    failed: [...media.workFailed], labels: [media.rows.A.button.textContent, media.rows.B.button.textContent]} : null;
 
   function feedback(message = '') {
     $('saveFeedback').textContent = message;
@@ -48,7 +59,8 @@
     $('chooseVisual').disabled = !loaded || librarySaving;
     $('modeButton').disabled = !loaded;
     $('editorPreviewPanel').classList.toggle('is-empty', !active);
-    $('candidateTitle').textContent = active?.name || active?.definition.title || 'No visual yet';
+    syncAppSaves();
+    $('candidateTitle').textContent = (active?.name || active?.definition.title || 'No visual yet') + (appSave(active?.presetId) ? APP_SAVE : '');
     $('presetSaveActions').hidden = !active;
     $('mediaSources').hidden = !active;
     $('saveState').textContent = lastError?.code === 'persistence_unknown' ? (deleting ? 'Delete unknown' : 'Save unknown') : lastError ? (deleting ? 'Not deleted' : 'Not saved') : saving || savedVersion !== editVersion ? 'Saving draft' : 'Draft saved';
@@ -82,7 +94,9 @@
 
   function changed() {
     editVersion++;
-    if (!loaded || disposed || lastError) return;
+    if (!loaded || disposed) return;
+    // After a failed save the edit stays open and shown; Retry saves it.
+    if (lastError) { render(); return; }
     clearTimeout(timer);
     timer = setTimeout(() => { timer = 0; persist().catch(failed); }, 180);
     render();
@@ -131,6 +145,7 @@
     if (mirror && relay) watchAudio(mirror);
     if (!mirror.show(active.definition, active.instance, true)) feedback('This visual could not be previewed on this device.');
     else { shownAt = performance.timeOrigin + performance.now(); media?.resume(mirror, active.definition); }
+    treatPreview();
   }
 
   function patch(change) {
@@ -155,18 +170,37 @@
     active = {
       definition: clone(item.definition), instance, baseInstance: clone(instance),
       selectedKey: catalog.itemKey(item), presetId: entry.user_preset_id || null,
-      name: entry.user_preset_id || visual ? entry.display_name : '',
+      name: entry.user_preset_id || visual ? entry.saved_name ?? entry.display_name : '',
       savedInstance: entry.user_preset_id || visual ? clone(instance) : null,
       pendingPresetId: null, visual,
     };
     if (!lastError) feedback('');
+    loadWork(active, item);
     changed();
     return true;
   }
 
+  // The open work's own pictures for its image slots, read from My Visuals. Until they arrive (or if one cannot be
+  // read) that slot keeps its existing picture.
+  let workLoad = 0, workLook = null;
+  // The open work's own look (treatment.json); other visuals show the neutral look.
+  function treatPreview() { VisualsLibrary.treat($('preview'), active ? workLook : null); }
+  function loadWork(target, item) {
+    const token = ++workLoad;
+    workLook = item?.entry?.treatment || null; treatPreview();
+    media?.setWork(null);
+    if (!item?.entry?.default_images?.length || !library.supported) return;
+    library.workImages(item).then(({images, failed}) => {
+      if (token !== workLoad || active !== target) { images.forEach(image => image?.close?.()); return; }
+      media?.setWork(images, failed);
+    });
+  }
+
   async function clearVisual() {
     active = null;
+    workLoad++; media?.setWork(null);
     media?.stop(); mirror?.hide();
+    workLook = null; treatPreview();
     changed();
     return true;
   }
@@ -185,7 +219,7 @@
   }
 
   async function finishDelete(id) {
-    await catalog.hydrateUserPresets(store);
+    await hydratePresets();
     for (const key of [picker.options.favoritesStorageKey, picker.options.recentsStorageKey]) {
       try {
         const values = JSON.parse(preferenceStorage.getItem(key) || '[]');
@@ -227,7 +261,7 @@
       editing.name = saved.name; editing.savedInstance = clone(saved.instance_snapshot);
       editing.baseInstance = clone(saved.instance_snapshot); editing.selectedKey = 'preset:' + saved.preset_id;
       editing.visual = null;
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       changed();
       await persist();
     } catch (error) { failed(error); }
@@ -275,6 +309,7 @@
       if (item.entry.package_digest !== saved.package_digest) throw Object.assign(Error('The saved visual did not reopen.'), {code: 'persistence_unknown'});
       library.put(item, {...row, row_version: saved.row_version, package_digest: saved.package_digest});
       if (active === editing) {
+        workLook = item.entry.treatment || null; treatPreview();
         editing.visual = {visual_id: saved.visual_id, package_digest: saved.package_digest, title: item.entry.display_name};
         editing.name = item.entry.display_name; editing.selectedKey = catalog.itemKey(item);
         editing.savedInstance = clone(item.entry.default_instance); editing.baseInstance = clone(item.entry.default_instance);
@@ -336,7 +371,7 @@
       if (!confirmed) return;
       try {
         await backend.refresh();
-        await catalog.hydrateUserPresets(store);
+        await hydratePresets();
         await restore(await store.getMeta(SESSION));
         deleting = null; lastError = null; feedback(''); savedVersion = ++editVersion;
         parameters.setMode(mode, {force: true}); showPreview(); render();
@@ -357,7 +392,7 @@
           active.name = preset.record.name; active.savedInstance = clone(preset.record.instance_snapshot);
         }
       }
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       lastError = null; feedback('');
       editVersion++;
       await persist();
@@ -422,7 +457,7 @@
       await VrchApp.ready();
       await store.open();
       await catalog.load();
-      await catalog.hydrateUserPresets(store);
+      await hydratePresets();
       await restore(await store.getMeta(SESSION));
       makeControls();
       loaded = true;
@@ -431,16 +466,44 @@
       showPreview(); render();
       // My Visuals is optional: without the API or the visitor's permission the App keeps its own visuals. The library
       // is listed when the picker opens; a restored work is read alone so the picker summary shows it.
-      library.info().then(() => {
+      library.info().then(info => {
         render();
+        if (!isOutput && info?.write === true && info.migrateItem === true && typeof VrchApp.visuals?.migrateItem === 'function') void migrate();
         const ref = active?.visual;
         if (ref && !catalog.get('visual:' + ref.visual_id)) return library.call('get', ref.visual_id, ref.package_digest)
           .then(row => library.open({visual_id: ref.visual_id, package_digest: ref.package_digest, title: row.title, cover_path: row.cover_path, updated_at: row.updated_at}))
-          .then(item => { library.put(item); render(); });
+          .then(item => { library.put(item); render(); if (active?.visual?.visual_id === ref.visual_id && active.visual.package_digest === ref.package_digest) loadWork(active, item); });
       }).catch(() => {});
     } catch (error) { failed(error); }
   }
 
+
+  // Once per launch, after the workspace has opened: the library answers visuals it already has without adding them again.
+  async function migrate() {
+    if (migration) return;
+    migration = {state: 'running'};
+    try { migration = {state: 'done', ...await ShaderMigration.migrate({library, backend, catalog, contract})}; }
+    catch (error) { migration = {state: 'failed', error: error?.code || error?.message || 'failed'}; }
+    for (const result of ['added', 'updated', 'copied', 'already_present'])
+      for (const item of migration[result] || []) if (item.visual_id) inLibrary.add(item.preset_id);
+    if (inLibrary.size) { render(); catalog.renderAll(); if (picker?.isOpen()) picker.refresh(); }
+  }
+  // A save that My Visuals now holds is listed there as that work. The save itself stays in this App as it was, named as
+  // the App's save wherever it shows: in favorites and recents, and under My Visuals while it is the open edit.
+  const inLibrary = new Set(), APP_SAVE = ' (App save)';
+  const appSave = id => !!id && inLibrary.has(id);
+  function syncAppSaves() {
+    for (const entry of catalog.catalog?.entries || []) {
+      if (!appSave(entry.user_preset_id)) continue;
+      entry.picker_visible = active?.presetId === entry.user_preset_id;
+      // The picker shows the label; the save keeps its own name (saved_name, read when it opens).
+      if (entry.saved_name === undefined) { entry.saved_name = entry.display_name; entry.display_name += APP_SAVE; }
+    }
+  }
+  async function hydratePresets() {
+    await catalog.hydrateUserPresets(store);
+    if (inLibrary.size) { syncAppSaves(); catalog.renderAll(); }
+  }
 
   // ---- Output role ------------------------------------------------------------------------------------------------
   // A picture-only instance (Playground's output, a second screen) shows the visual being edited and nothing else.
@@ -450,10 +513,12 @@
   // messages are limited to 16 KiB. A picture larger than the parts allow drops to a lower quality.
   const FRAME_MAX_WIDTH = 960, FRAME_PART = 15000, FRAME_PARTS = 16, AUDIO_MS = 33, TRACK_MS = 66, FRAME_MS = 100;
   let shownAt = 0, published = '', lastAudio = null, sentAudio = null, lastTrack = 0, lastFrame = 0, frameKey = 'A', frameBusy = false, frameId = 0, frameCanvas = null;
+  const starterOut = new AppStarterAudio.Sender(), starterIn = new AppStarterAudio.Receiver();
+  window.__starterAudio = () => AppStarterAudio.counts(starterOut, starterIn);
   function compact(sample) {
     if (!sample || typeof sample !== 'object') return null;
     const out = {};
-    for (const [key, value] of Object.entries(sample)) out[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
+    for (const [key, value] of Object.entries(sample)) if (!key.startsWith('starter_v1')) out[key] = typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value && value.length ? Array.from(value, v => Math.round(v * 10) / 10) : value;
     return out;
   }
   function liveSource(key) { return media?.enabled && media.sources[key] ? media.sources[key] : null; }
@@ -461,7 +526,7 @@
     if (isOutput || !relay || !loaded) return;
     const state = active ? {scene_id: active.definition.scene_id, params: active.instance.params, bindings: active.instance.bindings,
       modulation_master: active.instance.modulation_master, quality_mode: active.instance.quality_mode, shown_at: shownAt,
-      live: {A: !!liveSource('A'), B: !!liveSource('B')}, content_hash: active.instance.scene_ref.content_hash,
+      live: {A: !!liveSource('A'), B: !!liveSource('B')}, work: {A: !!media?.usesWork('A'), B: !!media?.usesWork('B')}, content_hash: active.instance.scene_ref.content_hash,
       ...(active.visual ? {visual_id: active.visual.visual_id, package_digest: active.visual.package_digest} : {})} : {scene_id: null};
     const text = JSON.stringify(state);
     if (text === published) return;
@@ -491,7 +556,13 @@
     if (isOutput || !relay || !loaded || document.hidden) return;
     publish();
     if (!active || !mirror) return;
-    if (lastAudio !== sentAudio) { sentAudio = lastAudio; send({type: 'audio', sample: compact(lastAudio)}); }
+    if (lastAudio !== sentAudio) {
+      sentAudio = lastAudio;
+      const sample = compact(lastAudio);
+      // A work with the starter audio profile relays the frame its preview read and the preview's beat clock.
+      if (sample && AppStarterAudio.needs(active.definition)) Object.assign(sample, starterOut.take());
+      send({type: 'audio', sample});
+    }
     if (active.definition.analysis_requirements?.length && now - lastTrack >= TRACK_MS) {
       lastTrack = now;
       const values = mirror.effect?.signalBus?.values || {}, tracking = {};
@@ -511,7 +582,10 @@
   function watchAudio(target) {
     // The editor's audio provider also feeds the output: each sample the preview reads is relayed.
     const set = target.setAudioProvider.bind(target);
-    target.setAudioProvider = provider => set(provider ? () => { const sample = provider(); lastAudio = sample; return sample; } : (lastAudio = null, null));
+    target.setAudioProvider = provider => set(provider ? () => {
+      const sample = provider(); lastAudio = sample;
+      return active && AppStarterAudio.needs(active.definition) ? starterOut.watch(sample) : sample;
+    } : (lastAudio = null, starterOut.reset(), null));
   }
   class OutputPicture {
     constructor() { this.canvas = document.createElement('canvas'); this.busy = false; this.pending = null; this.live = false; this.id = null; this.parts = []; this.got = 0; }
@@ -553,9 +627,23 @@
     } catch (_) { return; }
     const pictures = {A: new OutputPicture(), B: new OutputPicture()};
     let relayed = null, shown = null, state = null, count = 1, unreadable = null;
-    mirror.setAudioProvider(() => relayed);
+    // The followed work's own pictures, read here as the editor reads them; shown where the editor shows them.
+    let work = {key: null, images: [null, null]};
+    window.__shaderOutput.work = () => ({key: work.key, loaded: work.images.map(Boolean), shown: [!!(state?.work?.A && work.images[0]), !!(state?.work?.B && work.images[1])]});
+    const loadWorkImages = item => {
+      const key = item?.entry?.visual_id && item.entry.default_images?.length ? item.entry.visual_id + '/' + item.entry.package_digest : null;
+      if (work.key === key) return;
+      work.images.forEach(image => image?.close?.());
+      work = {key, images: [null, null]};
+      if (key) library.workImages(item).then(({images}) => {
+        if (work.key !== key) { images.forEach(image => image?.close?.()); return; }
+        work.images = images; sources();
+      });
+    };
+    mirror.setAudioProvider(() => starterIn.apply(relayed));
     const sources = () => {
-      const a = state?.live?.A && pictures.A.live ? pictures.A.canvas : undefined, b = state?.live?.B && pictures.B.live ? pictures.B.canvas : undefined;
+      const a = state?.live?.A && pictures.A.live ? pictures.A.canvas : state?.work?.A && work.images[0] || undefined;
+      const b = state?.live?.B && pictures.B.live ? pictures.B.canvas : state?.work?.B && work.images[1] || undefined;
       mirror.setSources(a, count > 1 ? b : a);
     };
     // A work from My Visuals is read at the digest the editor shows (the editor's access covers its output). If it
@@ -582,6 +670,7 @@
         ...(next.params ? {params: next.params} : {}), ...(next.bindings ? {bindings: next.bindings} : {}),
         ...(next.modulation_master ? {modulation_master: next.modulation_master} : {}), ...(next.quality_mode ? {quality_mode: next.quality_mode} : {})}, {trusted: false});
       count = item.definition.runtime?.max_sources ?? 1;
+      loadWorkImages(item);
       for (const key of ['A', 'B']) if (!next.live?.[key]) pictures[key].live = false;
       if (shown?.key !== key || shown?.shown_at !== next.shown_at) {
         if (!mirror.show(item.definition, instance, true)) return;
@@ -589,12 +678,13 @@
       } else mirror.patchInstance(instance);
       shown = {key, shown_at: next.shown_at}; window.__shaderOutput.scene = next.scene_id;
       window.__shaderOutput.visual = item.entry.visual_id ? {visual_id: item.entry.visual_id, package_digest: item.entry.package_digest} : null;
+      VisualsLibrary.treat(host, item.entry.treatment);
       sources();
     };
     relay?.onMessage(({kind, data} = {}) => {
       if (!data || typeof data !== 'object') return;
       if (kind === 'state') follow(data);
-      else if (data.type === 'audio') relayed = data.sample && typeof data.sample === 'object' ? data.sample : null;
+      else if (data.type === 'audio') { relayed = data.sample && typeof data.sample === 'object' ? data.sample : null; starterIn.take(relayed); }
       else if (data.type === 'track' && data.values && typeof data.values === 'object') mirror.effect?.signalBus?.setExternalValues(data.values);
       else if (data.type === 'frame' && pictures[data.key]) { const url = pictures[data.key].take(data); if (url) void pictures[data.key].show(url, sources); }
     });

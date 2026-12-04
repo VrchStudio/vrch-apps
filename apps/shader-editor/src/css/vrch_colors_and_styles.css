@@ -172,7 +172,7 @@
   --vrch-theme-text-rgb: 255, 107, 189;
   --vrch-theme-border: var(--vrch-brand-deep);
   --vrch-theme-wine: color-mix(in srgb, var(--vrch-brand-deep) 18%, var(--vrch-surface-1));
-  --vrch-theme-selection: color-mix(in srgb, var(--vrch-brand-deep) 10%, var(--vrch-surface-2));
+  --vrch-theme-selection: var(--vrch-surface-3);
   --vrch-theme-selection-text: var(--vrch-selection-foreground);
 
   /* Paper and stage mappings are opt-in; operational containers stay neutral. */
