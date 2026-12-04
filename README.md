@@ -106,7 +106,7 @@ node tests/mobile_audio_release.cjs ferrofluid
 AUDIO_REPORT=official-audio.jsonl node tests/mobile_audio_release.cjs --official
 ```
 
-For the same sweep in iOS Safari, run **Actions → Mobile WebKit audio** with **Audit all published audio Apps** selected. The workflow retains the per-App results, including failed cases. A hardware speaker or Bluetooth listening test requires a physical phone.
+For the same sweep in iOS Safari, run **Actions → Mobile WebKit audio** with **Audit all published audio Apps** selected. Optionally enter comma-separated official slugs to retest a subset. The workflow retains the per-App results, including failed cases. A hardware speaker or Bluetooth listening test requires a physical phone.
 
 The official audit checks the loaded version and package digest against the public catalog, runs one App at a time, and appends one JSON record per App. Supply slugs after `--official` for a targeted rerun. Both commands exit unsuccessfully if any selected audio App fails. Linux runners need a running audio server with an output sink.
 

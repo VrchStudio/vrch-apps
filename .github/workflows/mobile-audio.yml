@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       catalog: {description: Audit all published audio Apps, type: boolean, default: false}
-      app: {description: App slug for a candidate check, type: string}
+      app: {description: Candidate slug or optional comma-separated catalog slugs, type: string}
       source_ref: {description: Full source SHA for a candidate check, type: string}
 permissions:
   contents: read
@@ -82,7 +82,8 @@ jobs:
         run: |
           node --test tests/mobile_audio_meter_test.cjs
           if [[ "$CATALOG" == true ]]; then
-            node tests/mobile_audio_release.cjs --official
+            IFS=, read -r -a selected <<< "$APP"
+            node tests/mobile_audio_release.cjs --official "${selected[@]}"
           else
             python3 candidate/tools/apps.py build "$APP"
             if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then

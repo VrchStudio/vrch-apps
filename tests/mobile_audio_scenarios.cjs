@@ -27,9 +27,9 @@ const scenarios={
   'hardware-check':{seconds:10,start:async t=>{await tap('#audioTab')(t);await tap('#outputButton')(t);}},
   'magic-circle':{repeat:key('K4')}, 'wake-gate':{start:key('K3')},
   'vape-grain':{mic:true,start:held('#k3')}, 'flux-fx':{start:key('K1')}, 'pitch-shift':{mic:true},
-  'pitchplay':{start:key('K1')}, 'vocal-chain':{mic:true}, 'beatbox-coach':{mic:true,repeat:tap('#pads .pad')},
-  'petal-fm':{start:tap('#lcd'),repeat:strike('#keys .k.w')}, 'shaker-shaker':{repeat:tap('#view')},
-  'note-deck':{start:async t=>{await tap('#sound')(t);},repeat:tap('#pads button')},
+  'pitchplay':{start:key('K1')}, 'vocal-chain':{mic:true}, 'beatbox-coach':{mic:true,repeat:strike('#pads .pad')},
+  'petal-fm':{start:tap('#lcd'),repeat:strike('#keys .k.w')}, 'shaker-shaker':{repeat:strike('#view')},
+  'note-deck':{start:async t=>{await tap('#sound')(t);},repeat:strike('#pads button')},
   'palmnotes-beat':{start:tap('#practice'),repeat:strike('#pads button')},
   'palmnotes-duo':{fixture:testCamera,start:t=>gesture(t,'hand')},
   'midi-monitor':{fixture:midiKeyboard,start:async t=>{
