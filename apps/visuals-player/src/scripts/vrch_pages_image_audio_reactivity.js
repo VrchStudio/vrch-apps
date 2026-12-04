@@ -274,6 +274,8 @@
                 this.bands.raw_low=0; this.bands.raw_mid=0; this.bands.raw_high=0; this.bands.rms=0; this.bands.centroid=0;
                 this.bands.v2_raw_energy=0; this.bands.v2_raw_low=0; this.bands.v2_raw_mid=0; this.bands.v2_raw_high=0;
                 this.bands.v2_low_share=0; this.bands.v2_mid_share=0; this.bands.v2_high_share=0;
+                delete this.bands.starter_v1;
+                delete this.bands.readStarterAudio;
                 this.bands.v2_brightness=0; this.bands.v2_flux=0; this.bands.v2_spectrum=null;
                 return this.bands;
             }
@@ -311,6 +313,8 @@
             this.bands.high = Math.max(0, this.bands.high - floor);
             this.bands.raw_low=sample.raw_low; this.bands.raw_mid=sample.raw_mid; this.bands.raw_high=sample.raw_high;
             Object.assign(this.bands,sample);
+            delete this.bands.starter_v1;
+            if (!this.bands.readStarterAudio) globalThis.VrchStarterAudio?.attach(this.bands,this.analyser);
             return this.bands;
         }
     }

@@ -6,6 +6,8 @@
     constructor({sdk, mount, onChange}) {
       this.sdk = sdk; this.mount = mount; this.onChange = onChange;
       this.selection = {}; this.choices = {}; this.sessions = {}; this.rows = {}; this.sources = {};
+      // The open work's own picture for each image slot; None (Sample) shows it, a camera or channel replaces it.
+      this.work = {A: null, B: null}; this.workFailed = new Set();
       this.mirror = null; this.enabled = false; this.count = 0;
       this.menu = VrchPagesLiveConsoleActionPopover.createActionPopoverController({document, window});
       for (const [key, label] of [['audio', 'Audio'], ['A', 'Image A'], ['B', 'Image B']]) {
@@ -35,9 +37,21 @@
     }
     render(key, message = '', error = false) {
       const row = this.rows[key];
-      row.button.textContent = this.choices[key].label;
+      const own = this.choices[key].kind === 'sample' && key !== 'audio';
+      row.button.textContent = own && this.work[key] ? 'Work image' : this.choices[key].label;
+      if (!message && own && this.workFailed.has(key)) message = 'Work image unavailable';
       row.status.textContent = message; row.status.hidden = !message; row.retry.hidden = !error;
     }
+    // Replaces the open work's pictures; the previous work's are released.
+    setWork(images, failed = []) {
+      const next = {A: images?.[0] || null, B: images?.[1] || null};
+      for (const key of ['A', 'B']) if (this.work[key] && this.work[key] !== next.A && this.work[key] !== next.B) this.work[key].close?.();
+      this.work = next; this.workFailed = new Set(failed.map(slot => slot === 1 ? 'B' : 'A'));
+      this.render('A'); this.render('B');
+      this.updateSources();
+    }
+    // Whether a slot is showing the work's own picture now.
+    usesWork(key) { return !this.sources[key] && this.choices[key]?.kind === 'sample' && !!this.work[key]; }
     async refreshAudioChoice() {
       const state = await this.sdk.audio.devices();
       if (!this.enabled || this.choices.audio.kind !== 'device') return;
@@ -55,7 +69,7 @@
         devices = state.devices || [];
       } catch (error) { issue = this.message(error); }
       finally { row.button.disabled = false; }
-      const items = [{id: 'none', label: empty(key).label, choice: empty(key)}];
+      const items = [{id: 'none', label: key !== 'audio' && this.work[key] ? 'Work image' : empty(key).label, choice: empty(key)}];
       for (const device of devices) if (device.available !== false) items.push({id: 'device:' + device.id, label: device.label, choice: {kind: key === 'audio' ? 'device' : 'camera', id: device.id, label: device.label}});
       for (let channel = 1; channel <= 8; channel++) items.push({id: 'channel:' + channel, label: 'Channel ' + channel, choice: {kind: 'channel', channel, label: 'Channel ' + channel}});
       for (const item of items) item.current = JSON.stringify(item.choice) === JSON.stringify(this.choices[key]);
@@ -75,6 +89,7 @@
     }
     resume(mirror, definition) {
       this.mirror = mirror; this.enabled = true;
+      this.starter = AppStarterAudio.needs(definition);
       this.count = definition?.runtime?.max_sources ?? 1;
       const tracking = definition?.analysis_requirements?.[0];
       for (const [index, key] of ['A', 'B'].entries()) {
@@ -100,7 +115,10 @@
       delete this.sources[key];
       if (key === 'audio') this.mirror?.setAudioProvider(null); else this.updateSources();
     }
-    updateSources() { this.mirror?.setSources(this.sources.A, this.count > 1 ? this.sources.B : this.sources.A); }
+    updateSources() {
+      const pick = key => this.sources[key] || (this.usesWork(key) ? this.work[key] : undefined);
+      this.mirror?.setSources(pick('A'), this.count > 1 ? pick('B') : pick('A'));
+    }
     stop() { this.enabled = false; for (const key of ['audio', 'A', 'B']) this.close(key); }
     message(error) {
       if (error.code === 'preview_io_disabled') return 'Use on device';
@@ -161,6 +179,9 @@
           if (choice.kind === 'camera') opened.onFrame(draw);
           else this.latest(session, live, opened, async data => {
             if (!(data instanceof ArrayBuffer) || data.byteLength <= 8) throw Error('Unsupported image message');
+            // The Live Console sends a work's default images to its Viewer on the same channel as tagged chunks
+            // ("VWM1"); they are not frames for this input.
+            if (new DataView(data).getUint32(0) === 0x56574d31) return;
             const bitmap = await createImageBitmap(new Blob([data.slice(8)]));
             try { draw(bitmap); } finally { bitmap.close(); }
           }, status);
@@ -211,9 +232,11 @@
       const a = session.analyser; if (!a || session.cancelled) return null;
       a.getByteFrequencyData(session.frequency); a.getByteTimeDomainData(session.time); a.getFloatFrequencyData(session.db); a.getFloatTimeDomainData(session.samples);
       const sample = VrchImageAudio.computeSceneSignalSample(session.frequency, session.time, {sampleRate: 48000, fftSize: 1024, frequencyDecibels: session.db, previousFrequencyDecibels: session.previous, timeSamples: session.samples});
-      session.previous.set(session.db); return sample;
+      session.previous.set(session.db);
+      // Only a work that declares the starter audio profile reads the input's own PCM analysis.
+      return this.starter ? VrchStarterAudio.attach(sample, a) : sample;
     }
-    dispose() { this.stop(); this.unsubscribe(); this.menu.close?.(); }
+    dispose() { this.stop(); this.setWork(null); this.unsubscribe(); this.menu.close?.(); }
   }
   window.ShaderMedia = ShaderMedia;
 })();
