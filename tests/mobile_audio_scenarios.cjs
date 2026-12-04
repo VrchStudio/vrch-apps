@@ -5,6 +5,7 @@ const key = name => async ({hardware}) => hardware(name).tap();
 const tap = selector => async ({app}) => app.locator(selector).first().tap();
 const held = selector => async ({page, app}) => {
   const control=app.locator(selector).first();
+  if(control.hold){await control.hold();return;}
   await control.scrollIntoViewIfNeeded();
   const box=await control.boundingBox();
   if (!box) throw Error('Cannot hold '+selector);

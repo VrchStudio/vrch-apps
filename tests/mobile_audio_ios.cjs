@@ -1,0 +1,163 @@
+// SafariDriver controls Mobile Safari in Apple's iPhone Simulator. Use the
+// same Playground resources, speaker meter and App scenarios as the local run.
+const http=require('node:http');
+const fs=require('node:fs');
+const {Readable}=require('node:stream');
+const {pipeline}=require('node:stream/promises');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const driver='http://127.0.0.1:4444/session';
+const elementId='element-6066-11e4-a52e-4f735466cecf';
+
+async function request(url,method,body){
+  const res=await fetch(url,{method,headers:{'content-type':'application/json'},
+    body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
+  const value=(await res.json()).value;
+  if(!res.ok||value?.error)throw Error(value?.message||'SafariDriver HTTP '+res.status);
+  return value;
+}
+
+// Only an individual App's synthetic inputs and two instrumented scripts vary.
+// Loopback keeps the App package and test instruments on the runner.
+async function playgroundMirror(upstream,packagePath){
+  const scripts=[],routes=[];
+  const context={
+    addInitScript(fn,arg){scripts.push('('+fn.toString()+')('+ (arg===undefined?'':JSON.stringify(arg)) +');');},
+    route(pattern,handle){routes.push({pattern,handle});},
+    async unrouteAll(){},
+    async grantPermissions(permissions){
+      context.addInitScript(types=>{
+        if(window!==top)return;
+        const md=navigator.mediaDevices;
+        const original=md.getUserMedia.bind(md),list=md.enumerateDevices.bind(md);
+        const makeAudio=()=>{
+          const ac=new AudioContext({sampleRate:48000}),out=ac.createMediaStreamDestination();
+          const tone=ac.createOscillator(),gain=ac.createGain();tone.frequency.value=220;gain.gain.value=.23;
+          tone.connect(gain).connect(out);tone.start();void ac.resume();
+          return out.stream;
+        };
+        let audio;
+        if(types.includes('microphone'))addEventListener('touchend',()=>{audio=makeAudio();},{once:true,capture:true});
+        Object.defineProperty(md,'getUserMedia',{configurable:true,value:async constraints=>{
+          if(constraints.audio&&types.includes('microphone'))return (audio||=makeAudio()).clone();
+          if(constraints.video&&types.includes('camera')){
+            const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+            const ctx=canvas.getContext('2d');let phase=0;
+            const timer=setInterval(()=>{ctx.fillStyle=++phase%2?'#888':'#777';ctx.fillRect(0,0,320,240);},66);
+            const stream=canvas.captureStream(15);
+            addEventListener('pagehide',()=>clearInterval(timer),{once:true});return stream;
+          }
+          return original(constraints);
+        }});
+        if(types.includes('camera'))Object.defineProperty(md,'enumerateDevices',{configurable:true,value:async()=>[
+          ...await list(),{deviceId:'audio-check-camera',kind:'videoinput',label:'Audio test camera',groupId:'audio-check'}]});
+      },permissions);
+    }
+  };
+  const server=http.createServer(async(req,res)=>{
+    try{
+      if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return;}
+      const path=new URL(req.url,'http://localhost');
+      if(path.pathname==='/__audio/setup.js'){res.setHeader('content-type','text/javascript');res.end(scripts.join('\n'));return;}
+      if(path.pathname==='/__audio/candidate'&&packagePath){await pipeline(fs.createReadStream(packagePath),res);return;}
+      const target=new URL(upstream);target.pathname=path.pathname;target.search=path.search;
+      const response=await fetch(target,{method:req.method,signal:AbortSignal.timeout(50000)});
+      res.statusCode=response.status;
+      for(const name of ['content-type','access-control-allow-origin','cross-origin-resource-policy','content-security-policy']){
+        const value=response.headers.get(name);if(value)res.setHeader(name,value);
+      }
+      res.setHeader('cache-control','no-store');
+      const route=routes.find(r=>r.pattern.test(path.pathname+path.search));
+      if(route){
+        await route.handle({fetch:async()=>({ok:()=>response.ok,status:()=>response.status,text:()=>response.text()}),
+          fulfill:async({body})=>res.end(body)});return;
+      }
+      if(response.headers.get('content-type')?.includes('text/html')&&path.pathname==='/playground'){
+        res.end((await response.text()).replace(/<head[^>]*>/i,'$&<script src="/__audio/setup.js"></script>'));return;
+      }
+      if(response.body)await pipeline(Readable.fromWeb(response.body),res);else res.end();
+    }catch(error){if(!res.headersSent)res.writeHead(502);res.end();if(!res.destroyed)console.error(error.message);}
+  });
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+  context.playgroundURL='http://127.0.0.1:'+server.address().port+'/playground';
+  return {context,close(){server.closeAllConnections();server.close();}};
+}
+
+async function launchIOS(playground,packagePath){
+  const capabilities={alwaysMatch:{browserName:'Safari',platformName:'iOS','safari:useSimulator':true,
+    'safari:deviceUDID':process.env.IOS_SIMULATOR_UDID,pageLoadStrategy:'eager'}};
+  const {sessionId,capabilities:actual}=await request(driver,'POST',{capabilities});
+  const endpoint=driver+'/'+sessionId;
+  const command=(path,body)=>request(endpoint+path,'POST',body);
+  if(actual.platformName.toLowerCase()!=='ios'||!actual['safari:useSimulator']){
+    await request(endpoint,'DELETE');throw Error('Expected iOS Simulator, got '+JSON.stringify(actual));
+  }
+  console.log('Mobile Safari '+actual.browserVersion+' · '+actual['safari:deviceName']+' · iOS '+actual['safari:platformVersion']);
+  const mirror=await playgroundMirror(playground,packagePath);
+  const context=mirror.context;
+  let lastFrame,queue=Promise.resolve(),disposed=false;
+  const sync=(script,args=[])=>command('/execute/sync',{script,args});
+  function inFrame(frame,action){
+    const task=queue.then(async()=>{
+      if(disposed)throw Error('Safari session closed');
+      if(lastFrame!==frame){
+        await command('/frame',{id:null});lastFrame='page';
+        if(frame==='app'){
+          const id=await sync('return document.querySelector("#previewMount iframe")');
+          if(!id)throw Error('App iframe is missing');
+          await command('/frame',{id});lastFrame='app';
+        }
+      }
+      return action();
+    });queue=task.catch(()=>{});return task;
+  }
+  async function until(action,ms=7000){
+    const end=Date.now()+ms;
+    do{const value=await action();if(value)return value;await sleep(150);}while(Date.now()<end);
+    throw Error('Timed out waiting for Mobile Safari control');
+  }
+  const controlScript=`const [css,pattern,flags]=arguments;
+    const regex=pattern?new RegExp(pattern,flags):null;
+    return [...document.querySelectorAll(css)].find(e=>{
+      const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden"&&
+        (!regex||regex.test(e.getAttribute("aria-label")||e.textContent.trim()));
+    })||null;`;
+  const touch=(actions)=>command('/actions',{actions:[{type:'pointer',id:'finger',parameters:{pointerType:'touch'},actions}]});
+  function locator(frame,selector,pattern){
+    const css=selector.replaceAll(':visible','');
+    const find=()=>sync(controlScript,[css,pattern?.source||'',pattern?.flags||'']);
+    const withElement=action=>until(()=>inFrame(frame,async()=>{
+      const element=await find();if(!element)return false;
+      await action(element);return true;
+    }));
+    const click=options=>withElement(async element=>{
+      if(options?.delay){
+        await touch([{type:'pointerMove',duration:0,origin:element,x:0,y:0},{type:'pointerDown',button:0},
+          {type:'pause',duration:options.delay},{type:'pointerUp',button:0}]);
+      }else await command('/element/'+element[elementId]+'/click',{});
+    });
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,
+      isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
+      getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
+      innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
+      allTextContents:()=>inFrame(frame,async()=>{const el=await find();return el?[await sync('return arguments[0].innerText',[el])]:[];}),
+      hold:()=>withElement(el=>touch([{type:'pointerMove',duration:0,origin:el,x:0,y:0},{type:'pointerDown',button:0}])),
+    };return control;
+  }
+  function view(frame){
+    return {locator:s=>locator(frame,s),getByRole:(role,{name})=>locator(frame,role==='button'?'button,[role="button"]':role,
+      typeof name==='string'?new RegExp('^'+name+'$'):name),
+      evaluate:(fn,arg)=>inFrame(frame,()=>command('/execute/async',{script:
+        'const done=arguments[arguments.length-1];Promise.resolve().then(()=>('+fn.toString()+
+        ')(arguments[0])).then(v=>done({value:v??null}),e=>done({failure:String(e)}));',args:[arg??null]})).then(result=>{
+          if(result.failure)throw Error(result.failure);return result.value;
+        })
+    };
+  }
+  const page=view('page');context.appFrame=view('app');
+  page.goto=async url=>{await command('/url',{url});lastFrame=undefined;};
+  page.waitForTimeout=sleep;
+  page.waitForFunction=(fn,arg,options)=>until(()=>page.evaluate(fn,arg).then(Boolean),options.timeout);
+  context.newPage=async()=>page;
+  return {newContext:async()=>context,async close(){if(disposed)return;disposed=true;mirror.close();await request(endpoint,'DELETE').catch(()=>{});}};
+}
+module.exports={launchIOS};

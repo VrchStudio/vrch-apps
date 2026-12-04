@@ -9,7 +9,10 @@ const playground=process.env.PLAYGROUND_URL||'https://vrch.ai/playground';
 async function check(entry,official){
   const {slug,version}=entry, scenario=scenarios[slug];
   if(!scenario)throw Error('Register a playable scenario for '+slug);
-  const browser=await webkit.launch({headless:process.env.WEBKIT_HEADED!=='1'});
+  const packagePath=official?null:path.join(root,'dist',slug,slug+'-'+version+'.vrchapp');
+  const browser=process.env.IOS_SIMULATOR_UDID
+    ? await require('./mobile_audio_ios.cjs').launchIOS(playground,packagePath)
+    : await webkit.launch({headless:process.env.WEBKIT_HEADED!=='1'});
   const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
   let expired=false;
   const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},90000);
@@ -21,10 +24,10 @@ async function check(entry,official){
     if(scenario.mic)await context.grantPermissions(['microphone']);
     if(scenario.fixture)await scenario.fixture(context);
     page=await context.newPage();
-    page.on('pageerror',error=>messages.push(error.message));
-    page.on('console',message=>{if(message.type()==='error')messages.push(message.text());});
-    page.setDefaultTimeout(7000);
-    const url=new URL(playground);url.searchParams.set('view','2d');
+    page.on?.('pageerror',error=>messages.push(error.message));
+    page.on?.('console',message=>{if(message.type()==='error')messages.push(message.text());});
+    page.setDefaultTimeout?.(7000);
+    const url=new URL(context.playgroundURL||playground);url.searchParams.set('view','2d');
     if(official)url.searchParams.set('app',slug);
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     if(official){
@@ -33,19 +36,21 @@ async function check(entry,official){
         return current?.slug===expected.slug&&current.version===expected.version&&current.packageDigest===expected.packageDigest;
       },entry,{timeout:60000});
     }else{
-      const packagePath=path.join(root,'dist',slug,slug+'-'+version+'.vrchapp');
       const id=await page.evaluate(async bytes=>{
         const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
         const store=await openLocalProjects();
-        try{return (await store.importPackage(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)))).projectId;}
+        try{
+          const data=bytes?Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('/__audio/candidate')).arrayBuffer());
+          return (await store.importPackage(data)).projectId;
+        }
         finally{store.close();}
-      },fs.readFileSync(packagePath).toString('base64'));
+      },context.playgroundURL?null:fs.readFileSync(packagePath).toString('base64'));
       url.searchParams.set('workspace',id);await page.goto(url.href,{waitUntil:'domcontentloaded'});
       const close=page.locator('#makeClose');if(await close.isVisible())await close.click();
     }
     await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
     const iframe=page.locator('#previewMount iframe');
-    app=await (await iframe.elementHandle()).contentFrame();
+    app=context.appFrame||await (await iframe.elementHandle()).contentFrame();
     const t={page,app,hardware:id=>page.locator('[data-input="'+id+'"]').first()};
     // Unlock media with a real input gesture that does not toggle the App's transport.
     await page.locator('h1.app-title').tap();
@@ -54,6 +59,7 @@ async function check(entry,official){
     const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
     const prompts=[confirm,unlock,appStart];
     async function tapPrompt(control){
+      if(context.appFrame){await control.tap();return;}
       const rect=await control.boundingBox({timeout:500}).catch(()=>null);
       if(rect)await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
     }
