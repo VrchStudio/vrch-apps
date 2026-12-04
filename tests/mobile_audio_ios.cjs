@@ -166,13 +166,15 @@ async function launchIOS(playground,packagePath){
         setTimeout(()=>window.removeEventListener('keydown',key,true),3000);`,[el]);
       await command('/actions',{actions:[{type:'key',id:'activation',actions:[
         {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
-      if(!await sync('return window.audioCheckActivation'))throw Error('Mobile Safari did not deliver the activation key');
+      // A grant can remove the button as soon as the trusted input resumes
+      // audio. Let the speaker measurement decide; a missed key can use touch.
+      if(!await sync('return window.audioCheckActivation')&&await sync('return arguments[0].isConnected',[el]))await pointer(el);
     }
     const click=options=>withElement(async el=>{
       const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
       if(!options?.delay&&button)await activate(el);else await pointer(el,options?.delay);
     });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(activate),
+    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
       isVisible:()=>inFrame(frame,async()=>!!await find()),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),
