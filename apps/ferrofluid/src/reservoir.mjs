@@ -13,45 +13,43 @@ function sampleMaterial(field,j,row,ch,fx,fy){
   return mix(top,bottom,fy);
 }
 
-export function loadImage(path){
-  return new Promise((resolve,reject)=>{
-    const image=new Image();image.crossOrigin='anonymous';
-    image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Missing image '+path));image.src=path;
-  });
-}
-async function texture(path){
-  const image=await loadImage(path),canvas=document.createElement('canvas');
-  canvas.width=image.width;canvas.height=image.height;
-  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
-  return {w:image.width,h:image.height,data:ctx.getImageData(0,0,image.width,image.height).data};
-}
-const [studio,ore]=await Promise.all(['assets/studio-film.webp','assets/iron-grain.webp'].map(texture));
+export const makeCanvas=()=>typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
+let ore;
 const lensSize=256,lens=new Float32Array(3*lensSize*lensSize);
-for(let j=0;j<lensSize;j++)for(let i=0;i<lensSize;i++){
-  const nx=2*i/(lensSize-1)-1,ny=2*j/(lensSize-1)-1;
-  const k=3*(j*lensSize+i),r=Math.min(1,Math.hypot(nx,ny)),z=Math.sqrt(1-r*r);
-  const u=Math.round((.5+.5*nx)*(studio.w-1)),v=Math.round((.5+.5*ny)*(studio.w-1)),t=4*(v*studio.w+u);
-  // The iron suspension reflects two continuous panels through a thin oil coat.
-  // A broad reflection remains visible on black iron even between sharp glints.
-  const key=(((nx+.28+.19*ny)/.24)**4+((ny+.49-.18*nx)/.115)**4)**.25;
-  const edge=(((nx-.57+.10*ny)/.094)**4+((ny+.18+.28*nx)/.25)**4)**.25;
-  const fill=28*Math.exp(-4*((nx+.35)**2+(ny+.51)**2));
-  const white=45*(1-smooth(.37,1.34,key))+41*(1-smooth(.40,1.26,edge));
-  const glints=218*(1-smooth(.13,.68,key))+197*(1-smooth(.10,.61,edge));
-  const rim=29*(1-z)**2*(.35+.65*smooth(-.68,.35,-nx-.5*ny));
-  const reflectY=2*z*ny,reflectZ=2*z*z-1;
-  const chamber=smooth(-.04,.97,reflectY-.37*reflectZ);
-  const broadSky=Math.exp(-2.65*((nx-.07)**2+(ny-.16)**2));
-  // Extended side illumination rolls across the dark face as its normal turns.
-  const sideFill=Math.exp(-2.8*(nx+.25*ny+.15)**2-1.8*(ny-.39)**2);
-  const sideFalloff=Math.exp(-12*(nx+.53*ny-.35)**2-2.2*(ny-.23)**2);
-  const rimImage=Math.exp(-((reflectY-.29*reflectZ-.48)**2)/.0065)*smooth(.18,.83,r);
-  for(let ch=0;ch<3;ch++)lens[k+ch]=[9,8,7][ch]+fill+white+glints+rim
-    +sideFill*[11,12,13][ch]+sideFalloff*[9,10,10][ch]+chamber*[13,12,11][ch]+broadSky*[8,9,10][ch]+rimImage*[17,16,15][ch]+103*(studio.data[t+ch]/255)**2.3+12*(studio.data[t+ch+studio.w*studio.w*4]/255)**1.35;
+export function prepareMaterial(studioImage,grainImage) {
+  function texture(image) {
+    const canvas=makeCanvas();canvas.width=image.width;canvas.height=image.height;
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+    return {w:image.width,h:image.height,data:ctx.getImageData(0,0,image.width,image.height).data};
+  }
+  const studio=texture(studioImage);ore=texture(grainImage);
+  for(let j=0;j<lensSize;j++)for(let i=0;i<lensSize;i++){
+    const nx=2*i/(lensSize-1)-1,ny=2*j/(lensSize-1)-1;
+    const k=3*(j*lensSize+i),r=Math.min(1,Math.hypot(nx,ny)),z=Math.sqrt(1-r*r);
+    const u=Math.round((.5+.5*nx)*(studio.w-1)),v=Math.round((.5+.5*ny)*(studio.w-1)),t=4*(v*studio.w+u);
+    // The iron suspension reflects two continuous panels through a thin oil coat.
+    // A broad reflection remains visible on black iron even between sharp glints.
+    const key=(((nx+.28+.19*ny)/.24)**4+((ny+.49-.18*nx)/.115)**4)**.25;
+    const edge=(((nx-.57+.10*ny)/.094)**4+((ny+.18+.28*nx)/.25)**4)**.25;
+    const fill=28*Math.exp(-4*((nx+.35)**2+(ny+.51)**2));
+    const white=45*(1-smooth(.37,1.34,key))+41*(1-smooth(.40,1.26,edge));
+    const glints=218*(1-smooth(.13,.68,key))+197*(1-smooth(.10,.61,edge));
+    const rim=29*(1-z)**2*(.35+.65*smooth(-.68,.35,-nx-.5*ny));
+    const reflectY=2*z*ny,reflectZ=2*z*z-1;
+    const chamber=smooth(-.04,.97,reflectY-.37*reflectZ);
+    const broadSky=Math.exp(-2.65*((nx-.07)**2+(ny-.16)**2));
+    // Extended side illumination rolls across the dark face as its normal turns.
+    const sideFill=Math.exp(-2.8*(nx+.25*ny+.15)**2-1.8*(ny-.39)**2);
+    const sideFalloff=Math.exp(-12*(nx+.53*ny-.35)**2-2.2*(ny-.23)**2);
+    const rimImage=Math.exp(-((reflectY-.29*reflectZ-.48)**2)/.0065)*smooth(.18,.83,r);
+    for(let ch=0;ch<3;ch++)lens[k+ch]=[9,8,7][ch]+fill+white+glints+rim
+      +sideFill*[11,12,13][ch]+sideFalloff*[9,10,10][ch]+chamber*[13,12,11][ch]+broadSky*[8,9,10][ch]+rimImage*[17,16,15][ch]+103*(studio.data[t+ch]/255)**2.3+12*(studio.data[t+ch+studio.w*studio.w*4]/255)**1.35;
+  }
 }
+
 export class Reservoir {
   constructor(size){
-    this.n=clamp(size,160,565);this.canvas=document.createElement('canvas');
+    this.n=clamp(size,160,565);this.canvas=makeCanvas();
     this.canvas.width=this.canvas.height=this.n;this.ctx=this.canvas.getContext('2d');
     this.image=this.ctx.createImageData(this.n,this.n);
     this.field=new Float32Array(this.n*this.n);this.thickness=new Float32Array(this.field.length);
