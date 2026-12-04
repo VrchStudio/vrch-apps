@@ -1,6 +1,15 @@
-import {loadImage,Reservoir} from './reservoir.mjs';
+import {makeCanvas,prepareMaterial,Reservoir} from './reservoir.mjs';
 const TAU=2*Math.PI;
-const [gravityPlate,freePlate]=await Promise.all(['assets/cell.webp','assets/cell-free.webp'].map(loadImage));
+let gravityPlate,freePlate;
+export const artworkNames=['assets/cell.webp','assets/cell-free.webp','assets/studio-film.webp','assets/iron-grain.webp'];
+export function prepareArtwork(images){
+  [gravityPlate,freePlate]=images;
+  prepareMaterial(images[2],images[3]);
+}
+export function viewport(canvas){
+  const dpr=Math.min(devicePixelRatio||1,1.5,1920/Math.max(1,canvas.clientWidth,canvas.clientHeight));
+  return [Math.max(2,Math.round(canvas.clientWidth*dpr)),Math.max(2,Math.round(canvas.clientHeight*dpr))];
+}
 function plate(ctx,w,h,x,y,r,space){
   const bed=ctx.createLinearGradient(0,0,w,h);bed.addColorStop(0,'#202326');bed.addColorStop(.6,'#191c1e');bed.addColorStop(1,'#17191a');ctx.fillStyle=bed;ctx.fillRect(0,0,w,h);
   const span=r*1.21,img=space?freePlate:gravityPlate;
@@ -13,8 +22,8 @@ export class Chamber {
   constructor(canvas, output=false) {
     this.canvas=canvas;this.output=output;
     this.ctx=canvas.getContext('2d',{alpha:false});
-    this.background=document.createElement('canvas');this.freeBackground=document.createElement('canvas');this.glass=document.createElement('canvas');
-    this.wet=document.createElement('canvas');this.wet.width=this.wet.height=256;
+    this.background=makeCanvas();this.freeBackground=makeCanvas();this.glass=makeCanvas();
+    this.wet=makeCanvas();this.wet.width=this.wet.height=256;
     this.wetCtx=this.wet.getContext('2d');this.previousLife=-1;
   }
   meniscus(wet,pose,delta){
@@ -75,10 +84,8 @@ export class Chamber {
     ctx.globalAlpha=.26*strength;ctx.strokeStyle='#beaa8f';ctx.lineWidth=Math.max(.62,r*.0048);trace(0);
     ctx.restore();
   }
-  draw(pose) {
-    const canvas=this.canvas, ctx=this.ctx;
-    const dpr=Math.min(window.devicePixelRatio||1,1.5,1920/Math.max(1,canvas.clientWidth,canvas.clientHeight));
-    const w=Math.max(2,Math.round(canvas.clientWidth*dpr)),h=Math.max(2,Math.round(canvas.clientHeight*dpr));
+  draw(pose,size=viewport(this.canvas)) {
+    const canvas=this.canvas,ctx=this.ctx,[w,h]=size;
     // The photographed outer rim extends to 1.11 times the fluid radius.
     // Frame the whole cell on the output, including the ring above the fluid.
     const r=this.output ? .47*Math.min(w,h)/1.11 : Math.min(w*.446,h*.462);
