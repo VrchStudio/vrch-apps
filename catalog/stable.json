@@ -6572,7 +6572,7 @@
     },
     "68d650e9-c866-4681-8c60-56653744c880": {
       "slug": "ferrofluid",
-      "latest": "0.1.1",
+      "latest": "0.1.2",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -6611,6 +6611,25 @@
             "updateApi": 2
           },
           "notes": "- Music fades in on Play and fades out on Stop. Press Play during the fade to pick up the same groove."
+        },
+        "0.1.2": {
+          "version": "0.1.2",
+          "name": "Ferrofluid",
+          "tag": "ferrofluid-v0.1.2",
+          "sourceCommit": "fcbd4c7c4a738a6e1b83cc832a64055437b72392",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/ferrofluid-v0.1.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/ferrofluid-v0.1.2/ferrofluid-0.1.2.vrchapp",
+          "size": 1855098,
+          "sha256": "6e90aaed7ef69567d24690a75611f970a2b9ce6b2bdafb2807b93a242b59a1d6",
+          "packageDigest": "6e90aaed7ef69567d24690a75611f970a2b9ce6b2bdafb2807b93a242b59a1d6",
+          "revision": "2c1f7f9c68111eede7987a3c504a601fd1a45684f8e189a29691593c51c9e103",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The built-in groove plays smoothly while the liquid moves on mobile WebKit browsers."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGNpcmNsZSBjeD0iNDgiIGN5PSI0OCIgcj0iNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JkYmRiZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZmlsbD0iI2VjZWNlYyIgZD0iTTE0IDU4cTkgNSAxNC0ybDUtMjAgNCAxNHEzIDUgNi0xbDctMjUgNSAyNXExIDYgNSAybDgtMTMtMSAxNnExIDkgMTUgNWEzNiAzNiAwIDAgMS02OC0xWiIvPjxwYXRoIGZpbGw9IiNmZjE0OTMiIGQ9Ik00NyA1NnE0LTUgNi0xM2wyIDlxMCA3LTggOVoiLz48L3N2Zz4K",
