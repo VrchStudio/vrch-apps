@@ -173,7 +173,7 @@ async function launchIOS(playground,packagePath){
         return {x:r.x+r.width/2,y:r.y+r.height/2,w:innerWidth,h:innerHeight};`,[el]);
       if(frame==='app'){
         await command('/frame',{id:null});lastFrame='page';
-        const r=await sync('const f=document.querySelector("#previewMount iframe");f.scrollIntoView({block:"center",inline:"nearest"});const r=f.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}');
+        const r=await sync('const f=document.querySelector("#previewMount iframe");let r=f.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight){f.scrollIntoView({block:"center"});r=f.getBoundingClientRect();}return {x:r.x,y:r.y,w:r.width,h:r.height}');
         pos.x=r.x+pos.x*r.w/pos.w;pos.y=r.y+pos.y*r.h/pos.h;
       }
       const actions=[{type:'pointerMove',duration:0,origin:'viewport',x:Math.round(pos.x),y:Math.round(pos.y)},
@@ -192,27 +192,25 @@ async function launchIOS(playground,packagePath){
           event.preventDefault();event.stopImmediatePropagation();
           window.removeEventListener('keydown',key,true);
           window.audioCheckActivation=1;button.click();
-        };window.addEventListener('keydown',key,true);
+        };window.audioCheckPendingKey=key;window.addEventListener('keydown',key,true);
         setTimeout(()=>window.removeEventListener('keydown',key,true),3000);`,[el]);
       await command('/actions',{actions:[{type:'key',id:'activation',actions:[
         {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
       // A grant can remove the button as soon as the trusted input resumes
       // audio. Let the speaker measurement decide; a missed key can use touch.
       if(!await sync('return window.audioCheckActivation')&&await sync('return arguments[0].isConnected',[el])){
-        // iOS can send only pointerdown when the keyboard stays in the host.
-        // Invoke the targeted button once inside that gesture. Suppress a later
-        // trusted compatibility click so a transport cannot toggle twice.
-        await sync(`const b=arguments[0];
-          const click=e=>{if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation();}};
-          const down=()=>{b.addEventListener('click',click,true);b.click();};
-          b.addEventListener('pointerdown',down,{once:true,capture:true});
-          setTimeout(()=>{b.removeEventListener('pointerdown',down,true);b.removeEventListener('click',click,true);},1500);`,[el]);
+        await sync('window.removeEventListener("keydown",window.audioCheckPendingKey,true)');
         await pointer(el);
       }
     }
     const click=options=>withElement(async el=>{
       const button=await sync('return arguments[0].matches("button,[role=button]")',[el]);
-      if(!options?.delay&&button)await activate(el);else await pointer(el,options?.delay);
+      if(!options?.delay&&button&&frame==='app'){
+        // Select the actual App control even in a scaled iframe. Media consent
+        // still uses Safari's trusted input, separately from App transport.
+        await sync('arguments[0].click()',[el]);
+      }else if(!options?.delay&&button)await activate(el);
+      else await pointer(el,options?.delay);
     });
     const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
       isVisible:()=>inFrame(frame,async()=>!!await find(),true),waitFor:()=>withElement(async()=>{}),
