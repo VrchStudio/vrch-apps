@@ -4,6 +4,10 @@
 
 - PitchPlay can stop and restart live audio or the demo with K1.
 
+### Fixed
+
+- New four-key Apps appear in the development Playground catalog.
+
 ### Changed
 
 - Audio App releases flag inconclusive iPhone checks and block on repeatable playback faults.

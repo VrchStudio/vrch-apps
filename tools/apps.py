@@ -515,15 +515,21 @@ def build_candidates():
     with tempfile.TemporaryDirectory(dir=parent) as staging:
         out = Path(staging)
         migrated = []
-        for identifier, app in catalog['apps'].items():
-            slug = app['slug']
-            manifest = read_json(ROOT / 'apps' / slug / 'src/app.json')
+        for manifest_path in sorted((ROOT / 'apps').glob('*/src/app.json')):
+            slug = manifest_path.parents[1].name
+            manifest = read_json(manifest_path)
             if manifest.get('requires_app_keys') != 4:
                 continue
             package, release = build(slug, output=out / 'packages' / slug, source_commit=commit)
             release.update(assetUrl=base + 'packages/' + slug + '/' + package.name,
                            releaseUrl=f'https://github.com/{REPOSITORY}/commit/{commit}')
             save_json(package.parent / 'release.json', release)
+            # Snapshots host their own copy of the current package. A stable
+            # version can change location here only when its bytes are identical.
+            versions = catalog['apps'].get(release['appId'], {}).get('versions', {})
+            previous = versions.get(release['version'])
+            if previous and all(previous[k] == release[k] for k in ('sha256', 'revision', 'size')):
+                del versions[release['version']]
             catalog = update_catalog(catalog, release)
             migrated.append(slug)
         if not migrated:
