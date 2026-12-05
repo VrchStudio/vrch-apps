@@ -20,9 +20,11 @@ const music = selector => async ({app}) => {
 };
 const scenarios={
   'attractor':{start:async({app,page,hardware})=>{
-    await app.evaluate(()=>{const s=window.__attractor.state();if(s.muted||!s.audible)document.querySelector('#speaker').click();});
+    const speaker=app.locator('#speaker');
+    await speaker.tapWithGesture();
+    if(await app.evaluate(()=>window.__attractor.state().muted))await speaker.tapWithGesture();
     await hardware('K4').tap();
-    await app.getByRole('button',{name:'Strange Loop',exact:true}).tap();
+    await app.locator('#playerBody [data-row="track"] [data-value="0"]').tapWithGesture();
     await hardware('K4').tap();
     await page.evaluate(()=>window.armAudioRecording());
   }}, 'visuals-player':{start:music('#mute')},
