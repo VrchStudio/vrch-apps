@@ -100,6 +100,7 @@ async function check(entry,official){
       if(audible.length>1)return {runtime,status:'interrupted',sessions:audible};
       const reading=audible[0];
       if(reading?.done){
+        await require('./listen_output.cjs').saveOutput(page,entry,reading);
         if(reading.missing)return {runtime,...reading,status:'underrun'};
         if(reading.lastSound<reading.frames-3*reading.rate)return {runtime,...reading,status:'signal-ended'};
         return {runtime,...reading,status:'pass'};
