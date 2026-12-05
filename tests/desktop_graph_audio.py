@@ -99,13 +99,24 @@ def verify(browser,slug):
         def loaded():
             allow()
             state=js('return window.vrchSimulator?.state()?.official')
-            if state and state.get('slug')==slug and js('return !!vrchSimulator.state().shell?.active'):
+            if state and state.get('slug')==slug and js('const s=vrchSimulator.state().shell;return !!s?.active && !s.candidate'):
                 return visible('#previewMount iframe:not([inert])')
         app=until(loaded,'active catalog App')
         meta=js('return vrchSimulator.state().official')
-        frame(app)
-        js("const script=document.createElement('script');script.textContent=arguments[0];document.head.append(script);script.remove();",Path(__file__).with_name('desktop_graph_frame_meter.js').read_text())
-        frame()
+        def observe_app():
+            frame()
+            current=loaded()
+            if not current:return False
+            try:
+                frame(current)
+                if not js('return !!window.VrchApp && document.readyState!=="loading"'):return False
+                js("const script=document.createElement('script');script.textContent=arguments[0];document.head.append(script);script.remove();",Path(__file__).with_name('desktop_graph_frame_meter.js').read_text())
+                return current
+            except RuntimeError as exc:
+                if any(reason in str(exc) for reason in ('no such window','stale element','no such frame')):return False
+                raise
+            finally:frame()
+        app=until(observe_app,'initialized App frame')
         allow()
         close=visible('#makeClose')
         if close:click(close)
