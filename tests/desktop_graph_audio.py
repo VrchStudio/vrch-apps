@@ -103,6 +103,9 @@ def verify(browser,slug):
                 return visible('#previewMount iframe:not([inert])')
         app=until(loaded,'active catalog App')
         meta=js('return vrchSimulator.state().official')
+        frame(app)
+        js("const script=document.createElement('script');script.textContent=arguments[0];document.head.append(script);script.remove();",Path(__file__).with_name('desktop_graph_frame_meter.js').read_text())
+        frame()
         allow()
         close=visible('#makeClose')
         if close:click(close)
@@ -120,8 +123,9 @@ def verify(browser,slug):
             try:
                 button=visible('[aria-label="Tap to start sound"],#gate-btn,#audio-gate')
                 if button:click(button)
+                graph=js('return window.graphReadings||[]')
             finally:frame()
-            sessions=js('return window.audioCheckSessions')
+            sessions=js('return window.audioCheckSessions')+graph
             active=[r for r in sessions if r.get('frames')]
             if len(active)>1:raise RuntimeError('Interrupted '+str(active))
             return active[0] if active and active[0].get('done') else None
