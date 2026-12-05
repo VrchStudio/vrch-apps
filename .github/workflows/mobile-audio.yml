@@ -5,6 +5,7 @@ on:
       - '.github/workflows/mobile-audio.yml'
       - '.github/workflows/release.yml'
       - 'tests/mobile_audio_*.cjs'
+      - 'tests/desktop_host_audio*'
       - 'tests/mobile-webkit/**'
       - 'tests/vibelive_loop_fixture.cjs'
   workflow_call:
@@ -29,7 +30,20 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       audio: ${{ steps.manifest.outputs.audio }}
+      desktop: ${{ steps.route.outputs.desktop }}
     steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with: {fetch-depth: 2, persist-credentials: false}
+      - id: route
+        name: Select desktop host playback checks
+        env:
+          SELECTED: ${{ inputs.app }}
+        run: |
+          desktop=false
+          case "$SELECTED" in attractor|palmnotes-duo|attractor,palmnotes-duo) desktop=true;; esac
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && ! git diff --quiet HEAD^1 HEAD -- apps/attractor apps/palmnotes-duo 'tests/desktop_host_audio*'; then desktop=true; fi
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
       - name: Validate candidate selection
         if: env.CATALOG != 'true'
         run: |
@@ -56,7 +70,7 @@ jobs:
           PY
   playback:
     needs: select
-    if: inputs.catalog || needs.select.outputs.audio == 'true'
+    if: needs.select.outputs.desktop != 'true' && (inputs.catalog || needs.select.outputs.audio == 'true')
     runs-on: macos-15
     timeout-minutes: ${{ inputs.catalog && 65 || 22 }}
     steps:
@@ -97,3 +111,42 @@ jobs:
           name: mobile-audio-results
           path: ${{ runner.temp }}/mobile-audio.jsonl
           if-no-files-found: ignore
+
+  desktop-playback:
+    needs: select
+    if: needs.select.outputs.desktop == 'true'
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request' && inputs.catalog != true
+        with:
+          ref: ${{ inputs.source_ref }}
+          path: candidate
+          persist-credentials: false
+      - name: Enable desktop Safari
+        run: sudo safaridriver --enable
+      - name: Play the package in Chrome and Safari
+        env:
+          SELECTED: ${{ inputs.app }}
+          OFFICIAL: ${{ inputs.catalog }}
+        run: |
+          set -euo pipefail
+          command -v chromedriver
+          source="$PWD"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then SELECTED=attractor,palmnotes-duo
+          elif [[ "$OFFICIAL" != true ]]; then source="$PWD/candidate"; fi
+          options=(--source "$source")
+          if [[ "$OFFICIAL" == true ]]; then options+=(--official); fi
+          IFS=, read -r -a apps <<< "$SELECTED"
+          for app in "${apps[@]}"; do
+            (cd "$source" && python3 tools/apps.py build "$app" > /dev/null)
+            for browser in Chrome Safari; do
+              python3 tests/desktop_host_audio.py "$browser" "$app" "${options[@]}" | tee -a desktop-results.jsonl
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: desktop-audio-results, path: desktop-results.jsonl, if-no-files-found: ignore}

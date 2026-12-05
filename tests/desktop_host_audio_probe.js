@@ -1,0 +1,70 @@
+// Loaded by WebDriver into the Playground before the App receives sound permission.
+// The tap is a parallel sink. The original output still goes to the selected device.
+function monitorOutput(expectedMode) {
+  const Native = AudioWorkletNode;
+  const report = window.desktopAudio = {mode: null};
+  function installProbe() {
+    class Probe extends AudioWorkletProcessor {
+    constructor() { super(); this.frames=0; this.quiet=0; this.longest=0; this.peak=0; }
+    process(inputs) {
+      const [channels] = inputs;
+      if (!channels?.length && !this.frames) return true;
+      const size=channels?.[0]?.length || 128;
+      let peak=0;
+      for(const channel of channels || []) for(const sample of channel) peak=Math.max(peak,Math.abs(sample));
+      if(!this.frames && peak<.0001)return true;
+      this.frames+=size;this.peak=Math.max(this.peak,peak);
+      this.quiet=peak<1e-7?this.quiet+size:0;this.longest=Math.max(this.longest,this.quiet);
+      if(this.frames>=sampleRate*12){
+        this.port.postMessage({seconds:this.frames/sampleRate,peak:this.peak,longestSilenceMs:this.longest*1000/sampleRate});
+        return false;
+      }
+      return true;
+    }
+  }
+    registerProcessor('desktop-output-probe',Probe);
+  }
+  window.AudioWorkletNode=class extends Native {
+    constructor(ctx,name,options){
+      super(ctx,name,options);
+      if(options?.processorOptions?.mode!==expectedMode)return;
+      report.mode=expectedMode;
+      const code='('+installProbe.toString()+')()';
+      const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+      ctx.audioWorklet.addModule(url).then(()=>{
+        const tap=new Native(ctx,'desktop-output-probe',{numberOfInputs:1,numberOfOutputs:0});
+        tap.port.onmessage=e=>Object.assign(report,e.data);this.connect(tap);
+      }).catch(e=>report.error=String(e)).finally(()=>URL.revokeObjectURL(url));
+    }
+  };
+}
+function cameraFixture() {
+  const devices=navigator.mediaDevices,original=devices.getUserMedia.bind(devices);
+  devices.getUserMedia=async constraints=>{
+    if(!constraints.video)return original(constraints);
+    const c=document.createElement('canvas');c.width=320;c.height=240;
+    const ctx=c.getContext('2d');let frame=0;
+    const timer=setInterval(()=>{ctx.fillStyle=++frame%2?'#777':'#888';ctx.fillRect(0,0,320,240);},66);
+    addEventListener('pagehide',()=>clearInterval(timer),{once:true});return c.captureStream(15);
+  };
+}
+function holdGesture() {
+  // A reproducible detector result, upstream of the packaged note gate, voice mapping and host synth.
+  const fingers=[[0,0,0],[-.2,.2,0],[-.4,.4,0],[-.6,.6,0],[-.8,.8,0]];
+  for(const x of [-.37,-.12,.12,.37])for(const y of [.45,.7,.95,1.2])fingers.push([x,y,0]);
+  const fist=fingers.map((p,i)=>[0,5,17].includes(i)?p:[0,.4,0]);
+  const hands=['Left','Right'].map((handedness,i)=>({handedness,confidence:1,world_landmarks:i?fingers:fist,
+    landmarks:fingers.map(([x,y,z])=>[(i?.7:.3)+x*.2,.45+y*.2,z])}));
+  const Original=Worker;
+  window.Worker=class {
+    constructor(url,...args){if(!String(url).startsWith('blob:'))return new Original(url,...args);}
+    postMessage(m){
+      if(m.type==='init' && m.kind==='hand'){
+        queueMicrotask(()=>this.onmessage({data:{type:'ready'}}));let id=0;
+        this.timer=setInterval(()=>this.onmessage({data:{type:'result',generation:m.generation,sourceRevision:0,
+          capturedAtMs:performance.now(),durationMs:0,frameId:++id,sourceWidth:320,sourceHeight:240,tracks:hands}}),50);
+      }else if(m.type==='frame')m.bitmap?.close?.();
+    }
+    terminate(){clearInterval(this.timer);}
+  };
+}
