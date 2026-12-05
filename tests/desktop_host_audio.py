@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import subprocess
 import time
 from urllib.request import Request, urlopen
@@ -54,7 +55,7 @@ def verify(browser, slug, official, root):
         until(ready,'desktop driver',15)
         caps = {'browserName': 'Safari' if safari else 'chrome', 'pageLoadStrategy': 'eager'}
         if safari: caps['platformName']='macOS'
-        else: caps['goog:chromeOptions']={'args':['--headless=new','--window-size=1440,900','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']}
+        else: caps['goog:chromeOptions']={'args':([] if sys.platform=='darwin' else ['--headless=new'])+['--window-size=1440,900','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']}
         session = request(base+'/session','POST',{'capabilities':{'alwaysMatch':caps}})
         endpoint=base+'/session/'+session['sessionId']
         actual=session['capabilities']
@@ -121,6 +122,10 @@ def verify(browser, slug, official, root):
             frame()
             if muted: click(key)
         def reading():
+            report=js('return window.desktopAudio')
+            if report and report.get('mode'):
+                if report.get('error'): raise RuntimeError(report)
+                return report if report.get('seconds') else None
             allow()
             frame(app)
             unlock=visible('[aria-label="Tap to start sound"],#gate-btn,#audio-gate')
@@ -138,6 +143,8 @@ def verify(browser, slug, official, root):
         frame(app)
         state=js('return window.__attractor?.state()||window.PalmNotesDuo?.state')
         assert (state.get('soundingKey')==12 if mode=='synth' else state.get('track')=='Strange Loop' and state.get('audible')),state
+        if mode=='synth':
+            result['notes']=js('return window.testNoteHistory')
         assert result['mode']==mode and result['peak']>.001 and result['longestSilenceMs']<=3,result
         print(json.dumps({'browser':actual['browserName'],'browserVersion':actual['browserVersion'],'slug':slug,
                           'version':version,'sha256':digest,'official':official,**result}),flush=True)
