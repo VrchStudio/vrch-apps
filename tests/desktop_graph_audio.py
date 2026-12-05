@@ -133,29 +133,23 @@ def verify(browser,slug):
         close=visible('#makeClose')
         if close:click(close)
         click(visible('h1.app-title'))
-        if slug=='visuals-player':
-            frame(app)
-            mute=until(lambda:visible('#mute'),'music control')
-            def play_music():
-                state=js('return window.__visualsPlayer?.state()?.music')
-                if state and state.get('audible') and not state.get('muted'):return True
-                if js("return document.querySelector('#mute')?.getAttribute('aria-label')!=='Mute'"):
-                    js("document.querySelector('#mute').click()")
-                time.sleep(.6)
-                return False
-            until(play_music,'unmuted catalog music',15)
-            frame()
-        else: click_key()
+        def press_button(element):
+            js('arguments[0].focus()',element)
+            post('/actions',{'actions':[{'type':'key','id':'button','actions':[{'type':'keyDown','value':'\ue007'},{'type':'keyUp','value':'\ue007'}]}]})
+        if slug!='visuals-player':click_key()
         def reading():
             allow()
             frame(app)
             try:
-                button=visible('[aria-label="Tap to start sound"],#gate-btn,#audio-gate')
-                if button:click(button)
+                button=js("return [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Tap to start sound'&&b.getClientRects().length)||null")
+                if button:press_button(button)
+                start=visible('#gate-btn,#audio-gate')
+                if start:press_button(start)
+                if slug=='visuals-player':
+                    mute=visible('#mute')
+                    if mute and js("return ['Play music','Unmute'].includes(document.querySelector('#mute').getAttribute('aria-label'))"):
+                        press_button(mute)
                 graph=js('return window.graphReadings||[]')
-                if js("return window.graphContext?.state==='suspended'"):
-                    # Unlock the App's prewarmed context with a real frame gesture.
-                    click(visible('body'))
             finally:frame()
             sessions=js('return window.audioCheckSessions')+graph
             active=[r for r in sessions if r.get('frames')]
