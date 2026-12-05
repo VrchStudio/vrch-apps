@@ -17,6 +17,10 @@ VrchAppsPCM.prototype.process = function(inputs, outputs) {
     if (!state.streak || ready > 0) { state.gaps++; state.streak = 0; }
     state.streak += missing; state.longest = Math.max(state.longest, state.streak);
   } else state.streak = 0;
+  // Independent observation: the signal in this diagnostic package never crosses digital zero.
+  let zeroFrames=0;
+  for (let i=0;i<size;i++) if(out[0][i]===0) zeroFrames++;
+  state.outputZeros=(state.outputZeros||0)+zeroFrames;
   state.frames += size; state.missing += missing;
   state.peak = Math.max(state.peak, peak);
   if (peak >= .0001) state.lastSound = state.frames;
