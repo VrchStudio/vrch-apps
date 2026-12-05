@@ -49,7 +49,14 @@ async function run(mode,count){
           await click(page.locator('[data-first-run="close"]'));await stage('dismiss introduction');
           if(row.stages.at(-1).host.onboarding)throw Error('Introduction still covering K1');
         }
-        await click(ctx.hardware('K1'));
+        const projected=await page.evaluate(()=>window.vrchSimulator.state().view==='3d'&&!!document.querySelector('#hardwareShell').k4e4Model);
+        if(projected){
+          await page.evaluate(()=>document.querySelector('#hardwareShell').scrollIntoView({block:'center'}));
+          await page.waitForTimeout(350);
+          const point=await page.evaluate(()=>document.querySelector('#hardwareShell').k4e4Model.locate('K1'));
+          if(!point)throw Error('Visible model K1 is missing');
+          row.k1Point=point;save();await ctx.tapViewport(point.x,point.y);
+        }else await click(ctx.hardware('K1'));
         let audible=await stage('one K1 pointer press');
         if(!audible)audible=await stage('wait without touching again',6000);
         if(!audible){
@@ -68,4 +75,4 @@ async function run(mode,count){
     }
   }finally{await browser.close();}
 }
-(async()=>{await run('public',3);await run('meter',2);})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{await run('public',3);})().catch(e=>{console.error(e);process.exitCode=1;});

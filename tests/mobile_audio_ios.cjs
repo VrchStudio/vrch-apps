@@ -241,6 +241,10 @@ async function launchIOS(playground,packagePath){
     await command('/actions',{actions:[{type:'key',id:'activation',actions:[
       {type:'keyDown',value:'\uE007'},{type:'keyUp',value:'\uE007'}]}]});
   });
+  context.tapViewport=(x,y)=>inFrame('page',()=>touch([
+    {type:'pointerMove',duration:0,origin:'viewport',x:Math.round(x),y:Math.round(y)},
+    {type:'pointerDown',button:0},{type:'pause',duration:90},{type:'pointerUp',button:0}
+  ]));
   context.hardware=name=>locator('page','[data-input="'+name+'"]');
   context.newPage=async()=>page;
   context.audioRuntime={platform:'iOS Simulator',device:actual['safari:deviceName'],
