@@ -94,13 +94,25 @@ def verify(browser,slug):
         # Seed origin storage before starting a graphics-heavy Playground App.
         goto(ORIGIN+'/robots.txt')
         js("localStorage.setItem('vrch-playground-first-run','seen')")
-        goto(ORIGIN+'/playground?view=2d&app='+slug)
+        goto(ORIGIN+'/playground?view=2d&app=ferrofluid')
         js(PROBE)
         def loaded():
             allow()
             state=js('return window.vrchSimulator?.state()?.official')
             if state and state.get('slug')==slug and js('const s=vrchSimulator.state().shell;return !!s?.active && !s.candidate'):
                 return visible('#previewMount iframe:not([inert])')
+        # Some instruments open their graph during initialization. Attach the
+        # passive meter before the catalog launcher delivers the SDK to the frame.
+        js("""const probe=arguments[0],post=MessagePort.prototype.postMessage;
+        MessagePort.prototype.postMessage=function(message,...args){
+          if(message?.sdk?.audioWorkletBlob && typeof message.sdk.mainText==='string'){
+            message={...message,sdk:{...message.sdk,mainText:probe+'\n'+message.sdk.mainText}};
+          }
+          return post.call(this,message,...args);
+        };""".replace("'\n'","'\\n'"),Path(__file__).with_name('desktop_graph_frame_meter.js').read_text())
+        until(lambda:js('return window.vrchSimulator?.state()?.official?.slug==="ferrofluid"'),'initial catalog')
+        card=until(lambda:visible('.playground-card[data-slug="'+slug+'"]'),'catalog card')
+        js('arguments[0].click()',card)
         app=until(loaded,'active catalog App')
         meta=js('return vrchSimulator.state().official')
         def observe_app():
@@ -145,7 +157,7 @@ def verify(browser,slug):
         except Exception:
             print(js('return [window.audioCheckSessions,document.querySelector("#modal:not([hidden])")?.innerText]'),flush=True)
             frame(app)
-            print(js('return document.body.innerText.slice(0,500)'),flush=True)
+            print(js('return [document.body.innerText.slice(0,700),window.graphReadings,document.querySelector("#chipPlay")?.textContent]'),flush=True)
             raise
         print(json.dumps({'browser':actual['browserName'],'browserVersion':actual['browserVersion'],'slug':slug,
                           'origin':ORIGIN,'version':meta['version'],'digest':meta['packageDigest'],**result}),flush=True)
