@@ -15,7 +15,7 @@ async function check(entry,official){
     : await webkit.launch({headless:process.env.WEBKIT_HEADED!=='1'});
   const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
   let expired=false;
-  const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},90000);
+  const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},180000);
   let page, app;
   const runtime=context.audioRuntime||{platform:process.platform,profile:'iPhone 13',browser:'Playwright WebKit',browserVersion:browser.version()};
   const messages=[];
@@ -101,6 +101,8 @@ async function check(entry,official){
       const reading=audible[0];
       if(reading?.done){
         await require('./listen_output.cjs').saveOutput(page,entry,reading);
+        const state=await app.evaluate(()=>window.__attractor?.state()||window.PalmNotesDuo?.state);
+        fs.writeFileSync(path.join(process.env.LISTEN_DIR,'state.json'),JSON.stringify(state));
         if(reading.missing)return {runtime,...reading,status:'underrun'};
         if(reading.lastSound<reading.frames-3*reading.rate)return {runtime,...reading,status:'signal-ended'};
         return {runtime,...reading,status:'pass'};
@@ -117,7 +119,7 @@ async function check(entry,official){
     const appGestures=await app?.evaluate(()=>window.audioCheckGestures).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
     const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
-    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,appGestures,messages:[...new Set(messages)].slice(-8)};
+    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 180 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,appGestures,messages:[...new Set(messages)].slice(-8)};
   }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
 }
 

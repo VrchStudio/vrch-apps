@@ -1,5 +1,9 @@
 # Attractor
 
+## 0.9.1
+
+- Music plays more steadily on mobile WebKit while the figure responds to it.
+
 ## 0.9.0
 
 - K1 operates the speaker button to play, mute or unmute music.

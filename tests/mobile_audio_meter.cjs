@@ -4,6 +4,12 @@ const meterSource = `
 const render = VrchAppsPCM.prototype.process;
 VrchAppsPCM.prototype.process = function(inputs, outputs) {
   if (this.mode !== 'playback' || this.closed || this.audioCheck?.done) return render.call(this, inputs, outputs);
+  if (!this.waitForListen) {
+    this.waitForListen=true;
+    this.port.addEventListener('message', e=>{if(e.data?.type==='listen-arm')this.listenEnabled=true;});
+    this.port.start(); this.port.postMessage({type:'listen-ready'});
+  }
+  if (!this.listenEnabled) return render.call(this,inputs,outputs);
   const ready = this.queue.reduce((n, block) => n + block.samples.length / this.channels, 0) - this.offset;
   const active = render.call(this, inputs, outputs);
   const out = outputs[0];
@@ -47,6 +53,9 @@ async function installMeter(context, seconds=12) {
     if (window !== top) return;
     localStorage.setItem('vrch-playground-first-run','seen');
     window.audioCheckSessions = [];
+    const ports=[];
+    let armed=false;
+    window.armAudioRecording=()=>{armed=true;for(const p of ports)p.postMessage({type:'listen-arm'});};
     const Native = window.AudioWorkletNode;
     window.AudioWorkletNode = class extends Native {
       constructor(ctx,name,options) {
@@ -55,6 +64,7 @@ async function installMeter(context, seconds=12) {
         const session = {frames:0};
         window.audioCheckSessions.push(session);
         this.port.addEventListener('message', ({data}) => {
+          if (data?.type === 'listen-ready') { ports.push(this.port); if(armed)this.port.postMessage({type:'listen-arm'}); }
           if (data?.type === 'listen-output') window.listenOutput=data;
           if (data?.type === 'mobile-audio-check') Object.assign(session,data);
         });

@@ -19,7 +19,13 @@ const music = selector => async ({app}) => {
   if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tap();
 };
 const scenarios={
-  'attractor':{start:music('#speaker')}, 'visuals-player':{start:music('#mute')},
+  'attractor':{start:async({app,page,hardware})=>{
+    await app.evaluate(()=>{const s=window.__attractor.state();if(s.muted||!s.audible)document.querySelector('#speaker').click();});
+    await hardware('K4').tap();
+    await app.getByRole('button',{name:'Strange Loop',exact:true}).tap();
+    await hardware('K4').tap();
+    await page.evaluate(()=>window.armAudioRecording());
+  }}, 'visuals-player':{start:music('#mute')},
   'ferrofluid':{start:async t=>{await t.app.locator('#pressRow:not([hidden])').waitFor({state:'visible'});await key('K1')(t);}}, 'chladni':{start:key('K1')}, 'chladni-3d':{start:key('K1')},
   'botanica-core':{start:key('K1')}, 'drum-808':{start:key('K1')}, 'hit-shapes':{start:key('K1')},
   'disco-ball':{start:key('K1')}, 'xy-scope':{start:key('K1')}, 'metronome':{start:key('K1')},
@@ -31,7 +37,7 @@ const scenarios={
   'petal-fm':{start:tap('#lcd'),repeat:strike('#keys .k.w')}, 'shaker-shaker':{repeat:strike('#view')},
   'note-deck':{start:async t=>{await tap('#sound')(t);},repeat:strike('#pads button')},
   'palmnotes-beat':{start:tap('#practice'),repeat:strike('#pads button')},
-  'palmnotes-duo':{fixture:testCamera,start:t=>gesture(t,'hand')},
+  'palmnotes-duo':{fixture:testCamera,start:async t=>{await t.page.evaluate(()=>window.armAudioRecording());await gesture(t,'hand');}},
   'midi-monitor':{fixture:midiKeyboard,start:async t=>{
     await tap('#input')(t);
     await t.page.getByRole('button',{name:/Audio test keyboard/i}).tap();
