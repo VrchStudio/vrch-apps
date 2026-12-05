@@ -19,7 +19,7 @@ const music = selector => async ({app}) => {
   if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tap();
 };
 const scenarios={
-  'attractor':{seconds:20,start:async({app,page})=>{
+  'attractor':{seconds:38,start:async({app,page})=>{
     await page.evaluate(()=>window.armAudioRecording());
     const speaker=app.locator('#speaker');
     await speaker.waitFor({state:'visible'});

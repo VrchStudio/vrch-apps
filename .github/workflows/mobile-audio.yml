@@ -23,13 +23,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/contents/desk-47554640147.enc?ref=codex/attractor-duo-listen-dec05" --jq .content | base64 -D > candidate
           for n in {1..90}; do
-            if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/desk-$GITHUB_RUN_ID.enc?ref=codex/attractor-duo-listen-dec05" > "$RUNNER_TEMP/candidate"; then break; fi
+            if gh api "repos/$GITHUB_REPOSITORY/contents/key-$GITHUB_RUN_ID.b64?ref=codex/attractor-duo-listen-dec05" --jq .content | base64 -D | base64 -D > wrapped && test "$(wc -c < wrapped | tr -d ' ')" = 384; then break; fi
             sleep 5
           done
-          cd "$RUNNER_TEMP"
-          split -b 384 -a 5 candidate segment
-          openssl pkeyutl -decrypt -inkey audio.key -pkeyopt rsa_padding_mode:oaep -in segmentaaaaa -out audio.pass
+          openssl pkeyutl -decrypt -inkey audio.key -pkeyopt rsa_padding_mode:oaep -in wrapped -out audio.pass
           tail -c +385 candidate | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:audio.pass -out candidate.tgz
           cd "$GITHUB_WORKSPACE"
           tar -xzf "$RUNNER_TEMP/candidate.tgz"
