@@ -77,24 +77,26 @@ function tone(value, leaseMs = config.tracking.staleMs) {
     if(selected)current.octave=selected.octave;
     current.deadline = performance.now() + leaseMs;
   }
-  renderNote(value);
+  if (soundingKey !== value) renderNote(value);
 }
 
-// Exactly two 20ms blocks are in flight. Playback ACKs provide the sole audio
+// Three 20ms blocks are in flight. Playback ACKs provide the sole audio
 // clock; there is no second AudioContext, interval pump or model-frame clock.
-// If the UI freezes, the host drains at most 40ms and then emits silence. After
+// If the UI freezes, the host drains at most 60ms and then emits silence. After
 // recovery we check the wall-clock lease before generating any further sound.
 async function pump(value) {
   try {
     while (current === value && !closed) {
-      const now = performance.now(), remaining = Math.max(0, value.deadline - now);
+      const now = performance.now(), remaining = Math.max(0, value.deadline - now - value.pending * value.blockMs);
       // Once the host queue has drained, resume from silence rather than
       // replaying the pre-stall envelope as a short stray note.
       if (now - value.lastGenerated > value.bufferMs) value.synth.envelope = 0;
       value.lastGenerated = now;
       value.synth.set({frequency: remaining > 0 ? value.frequency : 0, leaseMs: remaining, level: settings.volume / 100, voice: settings.voice, octave: value.octave});
-      const samples = new Float32Array(960); value.synth.render(samples);
+      const samples = new Float32Array(value.output.blockFrames); value.synth.render(samples);
+      value.pending++;
       const result = await value.output.write(samples);
+      value.pending--;
       if (result.dropped) throw Error('Audio could not keep up');
     }
   } catch (error) { fail(value, error, preview ? 'Choose Listen in Apps, then tap a note.' : 'Sound stopped. Check output in Menu, then Retry.'); }
@@ -178,10 +180,11 @@ async function start() {
   let step = 'Sound unavailable. Check output in Menu, then Retry.';
   try {
     value.output = await sdk.audio.openOutput({channels: 1}); check();
-    value.bufferMs = 2 * value.output.blockFrames / value.output.sampleRate * 1000;
+    value.blockMs = value.output.blockFrames / value.output.sampleRate * 1000;
+    value.pending = 0; value.bufferMs = 3 * value.blockMs;
     value.lastGenerated = performance.now();
     value.output.onError(error => fail(value, error, 'Sound stopped. Check output in Menu, then Retry.'));
-    void pump(value); void pump(value);
+    for (let lane = 0; lane < 3; lane++) void pump(value);
     if (!preview) {
       step = 'Hand tracking could not start. Retry.';
       value.tracker = createTracker(result => receive(value, result), error => fail(value, error, 'Hand tracking stopped. Retry.'));

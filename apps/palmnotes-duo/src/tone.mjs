@@ -33,17 +33,20 @@ export class Tone {
       const on = this.target > 0;
       const step = 1 / (this.rate * (on ? this.voice.attackMs : this.voice.releaseMs) / 1000);
       this.envelope = on ? Math.min(1, this.envelope + step) : Math.max(0, this.envelope - step);
-      if (on) this.frequency += (this.target - this.frequency) * (1 - Math.exp(-1 / (this.rate * 0.008)));
+      if (on) this.frequency += (this.target - this.frequency) * this.smoothing;
       this.phase = (this.phase + this.frequency / this.rate) % 1;
       const p = this.phase * 2 * Math.PI;
-      const decay = this.voice.sustain + (1 - this.voice.sustain) * Math.exp(-this.age / (this.rate * this.voice.decayMs / 1000));
-      let value = 0;
+      const decay = this.voice.sustain === 1 ? 1 : this.voice.sustain + (1 - this.voice.sustain) * Math.exp(-this.age / (this.rate * this.voice.decayMs / 1000));
+      const falloff = this.voice.harmonicDecay ? Math.exp(-this.age * this.voice.harmonicDecay / (this.rate * this.voice.decayMs / 1000)) : 1;
+      const twiceCos = 2 * Math.cos(p);
+      let value = 0, partialDecay = 1, prev = 0, sine = Math.sin(p);
       for (let harmonic = 0; harmonic < this.weights.length; harmonic++) {
         // Smooth actual coefficients, so even rapid preset/volume changes
         // continue from the current sound rather than restarting a crossfade.
-        const partialDecay = this.voice.harmonicDecay ? Math.exp(-this.age * harmonic * this.voice.harmonicDecay / (this.rate * this.voice.decayMs / 1000)) : 1;
         this.weights[harmonic] += (this.targetWeights[harmonic] * decay * partialDecay * this.level - this.weights[harmonic]) * this.smoothing;
-        value += Math.sin(p * (harmonic + 1)) * this.weights[harmonic];
+        value += sine * this.weights[harmonic];
+        const next = twiceCos * sine - prev;
+        prev = sine; sine = next; partialDecay *= falloff;
       }
       output[i] = value * this.envelope;
       this.age++;

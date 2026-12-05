@@ -42,7 +42,7 @@ const spread = (seen, key) => Math.round((Math.max(...seen.map(s => s[key])) - M
     assert.deepEqual([(await state(app)).source, (await state(app)).track, await status(app)], ['music', 'Strange Loop', 'Strange Loop']);
     assert.deepEqual(await speaker(app), {on: 'true', label: 'Mute'});
     assert.deepEqual(await everyFrame(v.page, () => window.__asked || []), [], 'music asks for no input');
-    assert.deepEqual(await everyFrame(v.page, () => window.__sound || []), [{sampleRate: 48000, sink: 'none'}], 'one 48 kHz context that leaves the speakers to the host');
+    assert.deepEqual(await everyFrame(v.page, () => window.__sound || []), [], 'only the host opens a realtime speaker clock');
     await v.page.locator('#stageDevice').screenshot({path: path.join(OUT, 'device-music.png')});
 
     /* ---- the speaker: muted, the music plays on unheard and the figure keeps time; tapped again it is back ---- */
