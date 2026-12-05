@@ -1,5 +1,9 @@
 # PalmNotes Duo
 
+## 0.3.1
+
+- Held notes play continuously until the hand gesture changes or is released.
+
 ## 0.3.0
 
 - K1 starts camera play and K2 selects the next voice.

@@ -1,6 +1,6 @@
 import {recognize, NoteGate} from './gesture.mjs';
 import {createTracker} from './tracker.mjs';
-import {Tone} from './tone.mjs';
+import {voiceParameters} from './tone.mjs';
 import {createPictureSender, createPictureReceiver} from './picture-relay.mjs';
 
 const sdk = globalThis.VrchApp, $ = id => document.getElementById(id);
@@ -9,6 +9,8 @@ const sdk = globalThis.VrchApp, $ = id => document.getElementById(id);
 // no controls, saves nothing and shows no text.
 const isOutput = sdk.context?.role === 'output', relay = sdk.output || null;
 document.documentElement.dataset.role = isOutput ? 'output' : 'control';
+let outputVisible = typeof relay?.onPresence !== 'function';
+if (!isOutput) relay?.onPresence?.(({active}) => { outputVisible = active; });
 const offerPicture = isOutput ? () => {} : createPictureSender(relay);
 let sharedLive = null, sentHands = 0;
 const round3 = v => Math.round((Number(v) || 0) * 1000) / 1000;
@@ -20,7 +22,7 @@ function shareLive() {
 }
 function shareHands(force = false) {
   const now = performance.now();
-  if (isOutput || !relay || preview || (!force && now - sentHands < 33)) return;
+  if (isOutput || !relay || !outputVisible || preview || (!force && now - sentHands < 33)) return;
   sentHands = now;
   const h = Object.values(hands).filter(hand => Array.isArray(hand?.landmarks)).map(hand => ({m: hand === hands[settings.melodyHand] ? 1 : 0, p: hand.landmarks.map(q => [round3(q[0]), round3(q[1])])}));
   try { relay.send({t: 'hands', h, c: count, o: octave}); } catch (_) {}
@@ -30,6 +32,7 @@ let preview = sdk.context.mode === 'preview';
 let config, gate, phase = 'idle', current = null, epoch = 0, closed = false;
 let settings = {volume: 70, voice: 'soft', melodyHand: 'left'}, retained = {}, version = 0;
 let canSave = false, saving = false, edit = 0, savedEdit = 0, saveTimer;
+let staleObservation = null;
 let landmarks = [], lastResult = -Infinity, count = null, octave = null, soundingKey = null, raw = null, hands = {}, bits = {}, gesture = 'none', melodyGesture = 'none';
 let previewPending = null, previewEndsAt = 0, watchdog, errorText = '', frames = 0, inferenceMs = 0, mappingRevision = 0;
 const pressed = new Set(), source = document.createElement('canvas'), ctx = $('camera').getContext('2d');
@@ -70,37 +73,22 @@ function render() {
   void sdk.monitor.set({K2: {label: 'Voice', value: voice.name}, K1: {label: preview ? '' : phase === 'live' ? 'Stop' : 'Start'}, E1: {label: 'Volume', value: settings.volume + '%'}, E2: {label: 'Tone', value: voice.name}, K3: {label: 'Note hand', value: role.monitor}}).catch(() => {});
 }
 
-function tone(value, leaseMs = config.tracking.staleMs) {
-  if (current) {
-    const selected=config.sounds.find(n=>n.id===value);
-    current.frequency = selected?.frequency || 0;
-    if(selected)current.octave=selected.octave;
-    current.deadline = performance.now() + leaseMs;
+function updateVoice() {
+  if (!current?.output) return;
+  const voice=config.voices.find(v=>v.id===settings.voice);
+  current.output.note(voiceParameters(voice,config.sound.registerBalance,current.frequency,current.octave,settings.volume));
+}
+function tone(value) {
+  const note=config.sounds.find(n=>n.id===value);
+  if(current && current.frequency!==(note?.frequency||0)){
+    current.frequency=note?.frequency||0;
+    if(note)current.octave=note.octave;
+    updateVoice();
   }
-  renderNote(value);
+  if(soundingKey!==value)renderNote(value);
 }
 
-// Exactly two 20ms blocks are in flight. Playback ACKs provide the sole audio
-// clock; there is no second AudioContext, interval pump or model-frame clock.
-// If the UI freezes, the host drains at most 40ms and then emits silence. After
-// recovery we check the wall-clock lease before generating any further sound.
-async function pump(value) {
-  try {
-    while (current === value && !closed) {
-      const now = performance.now(), remaining = Math.max(0, value.deadline - now);
-      // Once the host queue has drained, resume from silence rather than
-      // replaying the pre-stall envelope as a short stray note.
-      if (now - value.lastGenerated > value.bufferMs) value.synth.envelope = 0;
-      value.lastGenerated = now;
-      value.synth.set({frequency: remaining > 0 ? value.frequency : 0, leaseMs: remaining, level: settings.volume / 100, voice: settings.voice, octave: value.octave});
-      const samples = new Float32Array(960); value.synth.render(samples);
-      const result = await value.output.write(samples);
-      if (result.dropped) throw Error('Audio could not keep up');
-    }
-  } catch (error) { fail(value, error, preview ? 'Choose Listen in Apps, then tap a note.' : 'Sound stopped. Check output in Menu, then Retry.'); }
-}
-
-function rest() { gate.reset(); landmarks = []; raw = null; hands = {}; bits = {}; $('hands').textContent = 'LEFT — · RIGHT —'; gesture = 'none'; melodyGesture = 'none'; lastResult = -Infinity; tone(null, 0); shareHands(true); }
+function rest() { gate.reset(); landmarks = []; raw = null; hands = {}; bits = {}; $('hands').textContent = 'LEFT — · RIGHT —'; gesture = 'none'; melodyGesture = 'none'; lastResult = -Infinity; tone(null); shareHands(true); }
 
 async function release(value) {
   if (!value) return;
@@ -136,13 +124,14 @@ function receive(value, result) {
   if (current !== value || phase !== 'live' || result.sourceRevision !== mappingRevision) return;
   const now = performance.now(), age = now - result.capturedAtMs;
   inferenceMs = result.durationMs; frames++;
-  if (age > config.tracking.staleMs) { rest(); return; }
+  if (age > config.tracking.staleMs) return;
   const detected = recognize(result.tracks, {...config.tracking,melodyHand:settings.melodyHand}, {bits,melodyGesture}, result.sourceWidth / result.sourceHeight, config.sounds);
   ({hands, bits, gesture, melodyGesture} = detected); raw = detected.key;
   landmarks = Object.values(hands).map(hand => hand.landmarks);
+  staleObservation = null;
   lastResult = result.capturedAtMs;
   const valueCount = gate.update(raw, result.capturedAtMs);
-  tone(valueCount, config.tracking.staleMs - Math.max(0, age));
+  tone(valueCount);
   shareHands();
   const noteSide=settings.melodyHand, controlSide=noteSide==='left'?'right':'left';
   const noteHand=hands[noteSide], controlHand=hands[controlSide];
@@ -155,7 +144,7 @@ function draw(frame, value) {
   const width=frame.width, height=frame.height;
   if (source.width !== width || source.height !== height) {source.width=width;source.height=height;$('camera').width=width;$('camera').height=height;}
   sourceCtx.drawImage(frame,0,0);
-  offerPicture(source);
+  if (outputVisible) offerPicture(source);
   ctx.save();
   ctx.drawImage(source, 0, 0);
   if (performance.now() - lastResult <= config.tracking.staleMs) for (const hand of landmarks) {
@@ -172,16 +161,13 @@ function draw(frame, value) {
 
 async function start() {
   if (closed || phase === 'starting' || phase === 'live') return;
-  const token = ++epoch, value = {released: new Set(), frequency: 0, octave: 0, deadline: 0, synth: new Tone(48000, config.sound, config.voices)};
+  const token = ++epoch, value = {released: new Set(), frequency: 0, octave: 0};
   const check = () => { if (closed || token !== epoch) throw Object.assign(Error('Cancelled'), {cancelled: true}); };
   current = value; phase = 'starting'; render();
   let step = 'Sound unavailable. Check output in Menu, then Retry.';
   try {
-    value.output = await sdk.audio.openOutput({channels: 1}); check();
-    value.bufferMs = 2 * value.output.blockFrames / value.output.sampleRate * 1000;
-    value.lastGenerated = performance.now();
+    value.output = await sdk.audio.openInstrument(); check();
     value.output.onError(error => fail(value, error, 'Sound stopped. Check output in Menu, then Retry.'));
-    void pump(value); void pump(value);
     if (!preview) {
       step = 'Hand tracking could not start. Retry.';
       value.tracker = createTracker(result => receive(value, result), error => fail(value, error, 'Hand tracking stopped. Retry.'));
@@ -208,6 +194,7 @@ function change(values) {
   const roleChanged='melodyHand' in values && values.melodyHand!==settings.melodyHand;
   settings = {...settings, ...values};
   if (roleChanged) { mappingRevision++; rest(); }
+  else updateVoice();
   render(); edit++; clearTimeout(saveTimer); saveTimer = setTimeout(save, 350);
 }
 
@@ -230,7 +217,7 @@ async function audition(n) {
   if (previewPending !== null && phase === 'live') {
     const selected = previewPending; previewPending = null;
     previewEndsAt = performance.now() + config.sound.previewMs;
-    tone(config.sounds.find(n=>n.note===selected&&n.octave===0).id, config.sound.previewMs); message('Note preview', 'No camera recognition in Preview');
+    tone(config.sounds.find(n=>n.note===selected&&n.octave===0).id); message('Note preview', 'No camera recognition in Preview');
   }
 }
 
@@ -279,8 +266,11 @@ async function initialize() {
   });
   watchdog = setInterval(() => {
     if (phase !== 'live') return;
-    if (preview) { if (previewEndsAt && performance.now() >= previewEndsAt) { previewEndsAt = 0; tone(null, 0); } }
-    else if (performance.now() - lastResult > config.tracking.staleMs) {
+    if (preview) { if (previewEndsAt && performance.now() >= previewEndsAt) { previewEndsAt = 0; tone(null); } }
+    else if (Number.isFinite(lastResult) && performance.now() - lastResult > config.tracking.staleMs) {
+      // After a busy frame the timer can run ahead of an already queued detector
+      // result. Give that result one turn before ending an unchanged held note.
+      if (staleObservation !== lastResult) { staleObservation = lastResult; return; }
       rest(); $('tracking').textContent = 'SHOW BOTH HANDS';
     }
   }, 50);

@@ -1,5 +1,9 @@
 # Attractor
 
+## 0.9.1
+
+- Music keeps playing while the figure redraws, including on desktop WebKit.
+
 ## 0.9.0
 
 - K1 operates the speaker button to play, mute or unmute music.
