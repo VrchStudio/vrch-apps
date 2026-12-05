@@ -150,7 +150,6 @@ def verify(browser,slug):
                 if js("return window.graphContext?.state==='suspended'"):
                     # Unlock the App's prewarmed context with a real frame gesture.
                     click(visible('body'))
-                    js("void window.graphContext.resume()")
             finally:frame()
             sessions=js('return window.audioCheckSessions')+graph
             active=[r for r in sessions if r.get('frames')]
