@@ -32,6 +32,7 @@ let preview = sdk.context.mode === 'preview';
 let config, gate, phase = 'idle', current = null, epoch = 0, closed = false;
 let settings = {volume: 70, voice: 'soft', melodyHand: 'left'}, retained = {}, version = 0;
 let canSave = false, saving = false, edit = 0, savedEdit = 0, saveTimer;
+let staleObservation = null;
 let landmarks = [], lastResult = -Infinity, count = null, octave = null, soundingKey = null, raw = null, hands = {}, bits = {}, gesture = 'none', melodyGesture = 'none';
 let previewPending = null, previewEndsAt = 0, watchdog, errorText = '', frames = 0, inferenceMs = 0, mappingRevision = 0;
 const pressed = new Set(), source = document.createElement('canvas'), ctx = $('camera').getContext('2d');
@@ -123,10 +124,11 @@ function receive(value, result) {
   if (current !== value || phase !== 'live' || result.sourceRevision !== mappingRevision) return;
   const now = performance.now(), age = now - result.capturedAtMs;
   inferenceMs = result.durationMs; frames++;
-  if (age > config.tracking.staleMs) { rest(); return; }
+  if (age > config.tracking.staleMs) return;
   const detected = recognize(result.tracks, {...config.tracking,melodyHand:settings.melodyHand}, {bits,melodyGesture}, result.sourceWidth / result.sourceHeight, config.sounds);
   ({hands, bits, gesture, melodyGesture} = detected); raw = detected.key;
   landmarks = Object.values(hands).map(hand => hand.landmarks);
+  staleObservation = null;
   lastResult = result.capturedAtMs;
   const valueCount = gate.update(raw, result.capturedAtMs);
   tone(valueCount);
@@ -265,7 +267,10 @@ async function initialize() {
   watchdog = setInterval(() => {
     if (phase !== 'live') return;
     if (preview) { if (previewEndsAt && performance.now() >= previewEndsAt) { previewEndsAt = 0; tone(null); } }
-    else if (performance.now() - lastResult > config.tracking.staleMs) {
+    else if (Number.isFinite(lastResult) && performance.now() - lastResult > config.tracking.staleMs) {
+      // After a busy frame the timer can run ahead of an already queued detector
+      // result. Give that result one turn before ending an unchanged held note.
+      if (staleObservation !== lastResult) { staleObservation = lastResult; return; }
       rest(); $('tracking').textContent = 'SHOW BOTH HANDS';
     }
   }, 50);

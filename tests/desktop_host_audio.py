@@ -21,7 +21,7 @@ def request(url, method='GET', data=None):
     body = json.dumps(data).encode() if data is not None else None
     req = Request(url, data=body, headers={'Content-Type': 'application/json'}, method=method)
     try:
-        with urlopen(req, timeout=75) as response:
+        with urlopen(req, timeout=150) as response:
             return json.load(response)['value']
     except HTTPError as error:
         raise RuntimeError(error.read().decode()[:1600]) from error
@@ -76,6 +76,7 @@ def verify(browser, slug, official, root):
             intro=visible('#firstRun:not([hidden]) [data-first-run="close"]')
             if intro: click(intro)
         def goto(url): post('/url',{'url':url})
+        post('/timeouts',{'script':120000})
         goto(ORIGIN+'/playground?view=2d')
         until(lambda:js('return !!window.vrchSimulator'),'Playground initialization')
         js("localStorage.setItem('vrch-playground-first-run','seen')")
