@@ -42,13 +42,13 @@ function monitorOutput(expectedMode) {
 }
 function cameraFixture() {
   const devices=navigator.mediaDevices,original=devices.getUserMedia.bind(devices);
-  devices.getUserMedia=async constraints=>{
+  Object.defineProperty(devices,'getUserMedia',{configurable:true,value:async constraints=>{
     if(!constraints.video)return original(constraints);
     const c=document.createElement('canvas');c.width=320;c.height=240;
     const ctx=c.getContext('2d');let frame=0;
     const timer=setInterval(()=>{ctx.fillStyle=++frame%2?'#777':'#888';ctx.fillRect(0,0,320,240);},66);
     addEventListener('pagehide',()=>clearInterval(timer),{once:true});return c.captureStream(15);
-  };
+  }});
 }
 function holdGesture() {
   // A reproducible detector result, upstream of the packaged note gate, voice mapping and host synth.
@@ -60,16 +60,26 @@ function holdGesture() {
   const fist=fingers.map((p,i)=>[0,5,17].includes(i)?p:[0,.4,0]);
   const hands=['Left','Right'].map((handedness,i)=>({handedness,confidence:1,world_landmarks:i?fingers:fist,
     landmarks:fingers.map(([x,y,z])=>[(i?.7:.3)+x*.2,.45+y*.2,z])}));
-  const Original=Worker;
-  window.Worker=class {
-    constructor(url,...args){if(!String(url).startsWith('blob:'))return new Original(url,...args);}
-    postMessage(m){
+  function detector(hands) {
+    self.onmessage=({data:m})=>{
       if(m.type==='init' && m.kind==='hand'){
-        queueMicrotask(()=>this.onmessage({data:{type:'ready'}}));let id=0;
-        this.timer=setInterval(()=>this.onmessage({data:{type:'result',generation:m.generation,sourceRevision:0,
-          capturedAtMs:performance.now(),durationMs:0,frameId:++id,sourceWidth:320,sourceHeight:240,tracks:hands}}),50);
+        self.postMessage({type:'ready'});
+        let frameId=0;
+        setInterval(()=>self.postMessage({type:'result',generation:m.generation,sourceRevision:0,
+          captureEpoch:performance.timeOrigin+performance.now(),durationMs:0,frameId:++frameId,
+          sourceWidth:320,sourceHeight:240,tracks:hands}),50);
       }else if(m.type==='frame')m.bitmap?.close?.();
-    }
-    terminate(){clearInterval(this.timer);}
+    };
+  }
+  const Original=Worker;
+  window.Worker=function(url,...options){
+    if(!String(url).startsWith('blob:'))return new Original(url,...options);
+    const src='('+detector.toString()+')('+JSON.stringify(hands)+')';
+    const fixture=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    const worker=new Original(fixture,...options);
+    worker.addEventListener('message',event=>{
+      if(event.data.type==='result')event.data.capturedAtMs=event.data.captureEpoch-performance.timeOrigin;
+    });
+    return worker;
   };
 }

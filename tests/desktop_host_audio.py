@@ -106,7 +106,8 @@ def verify(browser, slug, official, root):
             assert meta['version']==version and meta['slug']==slug and meta['packageDigest']==digest,meta
         frame(app)
         until(lambda:js('return !!(window.__attractor||window.PalmNotesDuo)'),'App initialization')
-        if mode=='synth':js(PROBE+'\nholdGesture();')
+        if mode=='synth':
+            js("const s=document.createElement('script');s.textContent=arguments[0];document.head.append(s);s.remove();",PROBE+'\nholdGesture();')
         frame()
         allow()
         close=visible('#makeClose')
@@ -139,7 +140,7 @@ def verify(browser, slug, official, root):
             result=until(reading,'12 seconds of rendered audio',50)
         except Exception:
             print(js('return {url:location.href,modal:document.querySelector("#modal:not([hidden])")?.innerText,report:window.desktopAudio}'),flush=True)
-            frame(app);print(js('return {player:window.__attractor?.state()||window.PalmNotesDuo?.state}'),flush=True)
+            frame(app);print(js('return {player:window.__attractor?.state()||window.PalmNotesDuo?.state,message:document.querySelector("#message")?.innerText}'),flush=True)
             raise
         frame(app)
         state=js('return window.__attractor?.state()||window.PalmNotesDuo?.state')

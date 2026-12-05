@@ -31,6 +31,7 @@ jobs:
     outputs:
       audio: ${{ steps.manifest.outputs.audio }}
       desktop: ${{ steps.route.outputs.desktop }}
+      slugs: ${{ steps.route.outputs.slugs }}
     steps:
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
@@ -44,6 +45,10 @@ jobs:
           case "$SELECTED" in attractor|palmnotes-duo|attractor,palmnotes-duo) desktop=true;; esac
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && ! git diff --quiet HEAD^1 HEAD -- apps/attractor apps/palmnotes-duo 'tests/desktop_host_audio*'; then desktop=true; fi
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
+          if [[ "$desktop" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then SELECTED=attractor,palmnotes-duo; fi
+            jq -cn --arg names "$SELECTED" '$names|split(",")' | sed 's/^/slugs=/' >> "$GITHUB_OUTPUT"
+          fi
       - name: Validate candidate selection
         if: env.CATALOG != 'true'
         run: |
@@ -118,7 +123,9 @@ jobs:
     runs-on: macos-15
     strategy:
       fail-fast: false
-      matrix: {browser: [Chrome, Safari]}
+      matrix:
+        browser: [Chrome, Safari]
+        slug: ${{ fromJSON(needs.select.outputs.slugs || '[]') }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -132,26 +139,22 @@ jobs:
       - name: Enable desktop Safari
         if: matrix.browser == 'Safari'
         run: sudo safaridriver --enable
-      - name: Play the package in Chrome and Safari
+      - name: Play the package
         env:
-          SELECTED: ${{ inputs.app }}
+          SLUG: ${{ matrix.slug }}
           OFFICIAL: ${{ inputs.catalog }}
           BROWSER: ${{ matrix.browser }}
         run: |
           set -euo pipefail
           source="$PWD"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then SELECTED=attractor,palmnotes-duo
-          elif [[ "$OFFICIAL" != true ]]; then source="$PWD/candidate"; fi
+          if [[ "$GITHUB_EVENT_NAME" != pull_request && "$OFFICIAL" != true ]]; then source="$PWD/candidate"; fi
           options=(--source "$source")
           if [[ "$OFFICIAL" == true ]]; then options+=(--official); fi
-          IFS=, read -r -a apps <<< "$SELECTED"
-          for app in "${apps[@]}"; do
-            (cd "$source" && python3 tools/apps.py build "$app" > /dev/null)
-            python3 tests/desktop_host_audio.py "$BROWSER" "$app" "${options[@]}" | tee -a desktop-results.jsonl
-          done
+          (cd "$source" && python3 tools/apps.py build "$SLUG" > /dev/null)
+          python3 tests/desktop_host_audio.py "$BROWSER" "$SLUG" "${options[@]}" | tee desktop-results.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-audio-results-${{ matrix.browser }}
+          name: desktop-audio-results-${{ matrix.browser }}-${{ matrix.slug }}
           path: desktop-results.jsonl
           if-no-files-found: ignore
