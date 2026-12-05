@@ -14,7 +14,8 @@ jobs:
       - run: npm ci --prefix tests/mobile-webkit
       - run: bash tests/mobile-webkit/start-ios.sh
       - name: Install simulator touch driver
-        env: {GH_TOKEN: ${{ github.token }}}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download v2.2.0 --repo cameroncooke/AXe -p AXe-macOS-v2.2.0-universal.tar.gz
           echo "456772eeec29cc3a4bcdf7f8fa46dfea39aa5e21350feea027e7e7c2f1c76922  AXe-macOS-v2.2.0-universal.tar.gz" | shasum -a 256 -c -
@@ -30,7 +31,8 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
       - uses: actions/upload-artifact@v4
         if: always()
-        with: name: audio-hid
+        with:
+          name: audio-hid
           path: |
             hid.json
             trial-*.png
