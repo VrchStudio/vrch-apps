@@ -40,36 +40,36 @@ function monitorOutput(expectedMode) {
     }
   };
 }
+// Inject only the camera peripheral at the SDK input boundary. Safari CI has
+// no physical camera. The App still opens and plays its actual host instrument.
 function cameraFixture() {
-  const devices=navigator.mediaDevices,original=devices.getUserMedia.bind(devices);
-  const log=window.testCameraLog=[];
-  const list=devices.enumerateDevices.bind(devices);
-  Object.defineProperty(devices,'enumerateDevices',{configurable:true,value:async()=>[
-    ...await list(),{kind:'videoinput',deviceId:'fixture-camera',label:'Gesture fixture',groupId:'fixture'}]});
-  const canvases=new WeakMap();
-  // Desktop Safari may suspend autoplay for a canvas stream without a physical
-  // capture grant. Deliver the fixture's actual bitmaps as an input track.
-  if(!window.MediaStreamTrackProcessor)window.MediaStreamTrackProcessor=class {
-    constructor({track}){
-      const canvas=canvases.get(track);
-      if(!canvas)throw Error('Expected the fixture camera track');
-      this.readable=new ReadableStream({async pull(controller){
-        await new Promise(resolve=>setTimeout(resolve,66));
-        controller.enqueue(await createImageBitmap(canvas));
-      }});
+  const bridge=window.__vrchAppBootstrap.port;
+  const forward=bridge.postMessage.bind(bridge);
+  const canvas=document.createElement('canvas');
+  canvas.width=320;canvas.height=240;
+  const ctx=canvas.getContext('2d');
+  bridge.postMessage=(request,...rest)=>{
+    if(request.method!=='camera.open' && request.method!=='camera.close')return forward(request,...rest);
+    const {id,generation}=request;
+    let result={};
+    if(request.method==='camera.open'){
+      const ports=new MessageChannel(),camera=ports.port1;
+      result={id:'fixture-camera',generation,port:camera,width:320,height:240,frameRate:15};
+      let sequence=0,busy=false;
+      const timer=setInterval(async()=>{
+        if(busy)return;
+        busy=true;
+        try{
+          ctx.fillStyle=++sequence%2?'#777':'#888';ctx.fillRect(0,0,320,240);
+          const frame=await createImageBitmap(canvas);
+          camera.dispatchEvent(new MessageEvent('message',{data:{type:'frame',generation,sequence,frame}}));
+        }finally{busy=false;}
+      },66);
+      ports.port2.onmessage=({data})=>{if(data.type==='close'){clearInterval(timer);ports.port2.close();}};
+      addEventListener('pagehide',()=>clearInterval(timer),{once:true});
     }
+    queueMicrotask(()=>bridge.dispatchEvent(new MessageEvent('message',{data:{type:'sdk_result',id,generation,result}})));
   };
-  Object.defineProperty(devices,'getUserMedia',{configurable:true,value:async constraints=>{
-    if(!constraints.video)return original(constraints);
-    log.push('requested');
-    const c=document.createElement('canvas');c.width=320;c.height=240;
-    const ctx=c.getContext('2d');let frame=0;
-    const timer=setInterval(()=>{ctx.fillStyle=++frame%2?'#777':'#888';ctx.fillRect(0,0,320,240);},66);
-    ctx.fillRect(0,0,320,240);
-    addEventListener('pagehide',()=>clearInterval(timer),{once:true});
-    try{const stream=c.captureStream(15);const track=stream.getVideoTracks()[0];canvases.set(track,c);log.push(track.readyState);return stream;}
-    catch(error){log.push(String(error));throw error;}
-  }});
 }
 function holdGesture() {
   // A reproducible detector result, upstream of the packaged note gate, voice mapping and host synth.
