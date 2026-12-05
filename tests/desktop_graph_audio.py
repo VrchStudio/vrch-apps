@@ -52,7 +52,14 @@ def verify(browser,slug):
         caps = {'browserName': 'Safari' if safari else 'chrome', 'pageLoadStrategy': 'eager'}
         if safari: caps['platformName']='macOS'
         else: caps['goog:chromeOptions']={'args':([] if sys.platform=='darwin' else ['--headless=new'])+['--window-size=1440,900','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']}
-        session = request(base+'/session','POST',{'capabilities':{'alwaysMatch':caps}})
+        for attempt in range(3):
+            try:
+                session = request(base+'/session','POST',{'capabilities':{'alwaysMatch':caps}})
+                break
+            except RuntimeError as exc:
+                if 'session not created' not in str(exc) or attempt==2:raise
+                time.sleep(2)
+
         endpoint=base+'/session/'+session['sessionId']
         actual=session['capabilities']
         if safari and ('mac' not in actual['platformName'].lower() or actual.get('safari:useSimulator')):

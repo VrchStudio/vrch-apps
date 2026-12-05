@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: sudo safaridriver --enable && open -a Safari
+      - run: sudo safaridriver --enable
       - run: python3 tests/desktop_graph_audio.py "$PLAYGROUND" "$APP"
         env:
           PLAYGROUND: ${{ inputs.origin }}
