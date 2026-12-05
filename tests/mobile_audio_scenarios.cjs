@@ -19,14 +19,12 @@ const music = selector => async ({app}) => {
   if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tap();
 };
 const scenarios={
-  'attractor':{seconds:24,start:async({app,page,hardware})=>{
-    const speaker=app.locator('#speaker');
-    await speaker.tapWithGesture();
-    if(await app.evaluate(()=>window.__attractor.state().muted))await speaker.tapWithGesture();
-    await hardware('K4').tap();
-    await app.locator('#playerBody [data-row="track"] [data-value="0"]').tapWithGesture();
-    await hardware('K4').tap();
+  'attractor':{seconds:20,start:async({app,page})=>{
     await page.evaluate(()=>window.armAudioRecording());
+    const speaker=app.locator('#speaker');
+    await speaker.waitFor({state:'visible'});
+    await speaker.tapWithGesture();
+    if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tapWithGesture();
   }}, 'visuals-player':{start:music('#mute')},
   'ferrofluid':{start:async t=>{await t.app.locator('#pressRow:not([hidden])').waitFor({state:'visible'});await key('K1')(t);}}, 'chladni':{start:key('K1')}, 'chladni-3d':{start:key('K1')},
   'botanica-core':{start:key('K1')}, 'drum-808':{start:key('K1')}, 'hit-shapes':{start:key('K1')},

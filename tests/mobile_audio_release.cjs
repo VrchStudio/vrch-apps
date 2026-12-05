@@ -127,7 +127,9 @@ async function check(entry,official){
   const args=process.argv.slice(2),official=args[0]==='--official',requested=official?args.slice(1):args;
   if(!official&&requested.length!==1)throw Error('Use <candidate-slug>, or --official [slug ...]');
   let entries;
-  if(official){
+  if(official && process.env.LISTEN_GALLERY){
+    entries=[JSON.parse(fs.readFileSync(path.join(process.env.LISTEN_GALLERY,'entry.json')))];
+  }else if(official){
     const {request}=require('playwright');
     const http=await request.newContext({userAgent:devices['iPhone 13'].userAgent});
     const endpoint=new URL('/playground/github/main/catalog/playground.json',playground);

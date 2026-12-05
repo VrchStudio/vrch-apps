@@ -62,6 +62,13 @@ async function playgroundMirror(upstream,packagePath){
       const path=new URL(req.url,'http://localhost');
       if(path.pathname==='/__audio/setup.js'){res.setHeader('content-type','text/javascript');res.end(scripts.join('\n'));return;}
       if(path.pathname==='/__audio/candidate'&&packagePath){await pipeline(fs.createReadStream(packagePath),res);return;}
+      if (process.env.LISTEN_GALLERY && (path.pathname.startsWith('/playground/github/') || path.pathname.startsWith('/playground/packages/'))) {
+        const f=require('node:path').resolve(process.env.LISTEN_GALLERY,'.'+decodeURIComponent(path.pathname).slice('/playground'.length));
+        if(f.startsWith(process.env.LISTEN_GALLERY+'/') && fs.existsSync(f) && fs.statSync(f).isFile()) {
+          res.setHeader('content-type',f.endsWith('.json')?'application/json':'application/octet-stream');
+          res.setHeader('X-Vrch-Playground-Route','1');res.setHeader('access-control-allow-origin','*');res.end(fs.readFileSync(f));return;
+        }
+      }
       const target=new URL(upstream);target.pathname=path.pathname;target.search=path.search;
       const response=await fetch(target,{method:req.method,signal:AbortSignal.timeout(50000)});
       res.statusCode=response.status;
