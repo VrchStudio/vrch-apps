@@ -75,6 +75,17 @@ def verify(browser, slug, official, root):
                 return
             intro=visible('#firstRun:not([hidden]) [data-first-run="close"]')
             if intro: click(intro)
+        def click_key():
+            def press():
+                allow()
+                key=visible('[data-input="K1"]')
+                if not key:return False
+                try:click(key)
+                except RuntimeError as error:
+                    if 'element click intercepted' in str(error) or 'element not interactable' in str(error):return False
+                    raise
+                return True
+            until(press,'unobstructed K1',15)
         def goto(url): post('/url',{'url':url})
         post('/timeouts',{'script':120000})
         # Seed origin storage before starting a graphics-heavy Playground App.
@@ -117,15 +128,14 @@ def verify(browser, slug, official, root):
             js('document.getElementById("stage").focus({preventScroll:true})')
             post('/actions',{'actions':[{'type':'key','id':'activation','actions':[
                 {'type':'keyDown','value':'\ue008'},{'type':'keyUp','value':'\ue008'}]}]})
-            click(until(lambda:visible('[data-input="K1"]'),'K1'))
+            click_key()
         else:
             # K1 can also wake an already selected track after the host unlocks audio.
-            key=until(lambda:visible('[data-input="K1"]'),'K1')
-            click(key)
+            click_key()
             frame(app)
             muted=js('return window.__attractor.state().muted')
             frame()
-            if muted: click(key)
+            if muted: click_key()
         def reading():
             report=js('return window.desktopAudio')
             if report and report.get('mode'):
