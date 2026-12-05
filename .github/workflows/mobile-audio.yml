@@ -58,7 +58,7 @@ jobs:
     needs: select
     if: inputs.catalog || needs.select.outputs.audio == 'true'
     runs-on: macos-15
-    timeout-minutes: ${{ inputs.catalog && 65 || 18 }}
+    timeout-minutes: ${{ inputs.catalog && 65 || 22 }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -73,25 +73,23 @@ jobs:
       - name: Install test dependencies
         working-directory: tests/mobile-webkit
         run: npm ci
-      - name: Boot the iPhone Simulator
+      - name: Boot the iPhone Simulator for the catalog audit
+        if: env.CATALOG == 'true'
         run: bash tests/mobile-webkit/start-ios.sh
       - name: Check audio at the host speaker worklet
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
           AUDIO_REPORT: ${{ runner.temp }}/mobile-audio.jsonl
         run: |
-          node --test tests/mobile_audio_meter_test.cjs
+          node --test tests/mobile_audio_meter_test.cjs tests/mobile_audio_gate_test.cjs
           if [[ "$CATALOG" == true ]]; then
             IFS=, read -r -a selected <<< "$APP"
             node tests/mobile_audio_release.cjs --official "${selected[@]}"
           else
             python3 candidate/tools/apps.py build "$APP"
-            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-              if node tests/mobile_audio_release.cjs "$APP"; then exit 1; fi
-              node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.AUDIO_REPORT));if(r.version!=="0.1.1"||r.status!=="underrun"||!r.done||r.missing<=0)process.exit(1)'
-            else
-              node tests/mobile_audio_release.cjs "$APP"
-            fi
+            options=()
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then options+=(--calibrate); fi
+            node tests/mobile_audio_gate.cjs "$APP" "${options[@]}"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

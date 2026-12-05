@@ -4,6 +4,10 @@
 
 - PitchPlay can stop and restart live audio or the demo with K1.
 
+### Changed
+
+- Audio App releases flag inconclusive iPhone checks and block on repeatable playback faults.
+
 ### Added
 
 - Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
