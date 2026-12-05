@@ -23,8 +23,10 @@ for i,case in enumerate(('still','animation','starve','animation','still')):
             transport=folder/'src/buffered-groove.mjs'
             transport.write_text(transport.read_text().replace('if(stopped)return;\n    const pcm','if(stopped)return;\n    if(sent>=96000 && sent<98880 && played<=96000){setTimeout(enqueue,240);return;}\n    const pcm').replace('if(sent>=96000 && sent<98880 && played<=96000){setTimeout(enqueue,240);return;}','if(sent>=96000 && performance.now()<(portPauseUntil ||= performance.now()+240)){setTimeout(enqueue,245);return;}').replace('function enqueue(){','let portPauseUntil=0;\n  function enqueue(){'))
         # Build with the normal deterministic packager. Only source roots here are edited.
-        shutil.copytree(root/'tools',Path(workspace)/'tools')
-        subprocess.run(['python3',str(Path(workspace)/'tools/apps.py'),'build','ferrofluid'],check=True,stdout=subprocess.DEVNULL)
+        import sys
+        sys.path.insert(0,str(root/'tools'))
+        from apps import build
+        build('ferrofluid',root=Path(workspace),source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip())
         output=Path(workspace)/'result.jsonl'
         env={**os.environ,'APP_SOURCE_ROOT':workspace,'AUDIO_REPORT':str(output)}
         subprocess.run(['node',str(root/'tests/mobile_audio_release.cjs'),'ferrofluid'],env=env)
