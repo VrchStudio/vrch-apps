@@ -60,6 +60,7 @@ async function playgroundMirror(upstream,packagePath){
     try{
       if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return;}
       const path=new URL(req.url,'http://localhost');
+      if(path.pathname==='/__audio/observation'){res.setHeader('cache-control','no-store');res.end(context.observe?.(JSON.parse(path.searchParams.get('s')))||'idle');return;}
       if(path.pathname==='/__audio/setup.js'){res.setHeader('content-type','text/javascript');res.end(scripts.join('\n'));return;}
       if(path.pathname==='/__audio/candidate'&&packagePath){await pipeline(fs.createReadStream(packagePath),res);return;}
       const target=new URL(upstream);target.pathname=path.pathname;target.search=path.search;
@@ -257,4 +258,4 @@ async function launchIOS(playground,packagePath){
     return closing;
   }};
 }
-module.exports={launchIOS};
+module.exports={launchIOS,playgroundMirror};
