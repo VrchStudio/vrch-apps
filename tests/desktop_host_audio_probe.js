@@ -46,10 +46,18 @@ function cameraFixture() {
   const list=devices.enumerateDevices.bind(devices);
   Object.defineProperty(devices,'enumerateDevices',{configurable:true,value:async()=>[
     ...await list(),{kind:'videoinput',deviceId:'fixture-camera',label:'Gesture fixture',groupId:'fixture'}]});
-  const play=HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play=async function(){
-    try { const result=await play.call(this); if(this.srcObject)log.push('stream playing');return result; }
-    catch(error){log.push(String(error));throw error;}
+  const canvases=new WeakMap();
+  // Desktop Safari may suspend autoplay for a canvas stream without a physical
+  // capture grant. Deliver the fixture's actual bitmaps as an input track.
+  if(!window.MediaStreamTrackProcessor)window.MediaStreamTrackProcessor=class {
+    constructor({track}){
+      const canvas=canvases.get(track);
+      if(!canvas)throw Error('Expected the fixture camera track');
+      this.readable=new ReadableStream({async pull(controller){
+        await new Promise(resolve=>setTimeout(resolve,66));
+        controller.enqueue(await createImageBitmap(canvas));
+      }});
+    }
   };
   Object.defineProperty(devices,'getUserMedia',{configurable:true,value:async constraints=>{
     if(!constraints.video)return original(constraints);
@@ -59,7 +67,7 @@ function cameraFixture() {
     const timer=setInterval(()=>{ctx.fillStyle=++frame%2?'#777':'#888';ctx.fillRect(0,0,320,240);},66);
     ctx.fillRect(0,0,320,240);
     addEventListener('pagehide',()=>clearInterval(timer),{once:true});
-    try{const stream=c.captureStream(15);log.push(stream.getVideoTracks()[0].readyState);return stream;}
+    try{const stream=c.captureStream(15);const track=stream.getVideoTracks()[0];canvases.set(track,c);log.push(track.readyState);return stream;}
     catch(error){log.push(String(error));throw error;}
   }});
 }

@@ -77,8 +77,8 @@ def verify(browser, slug, official, root):
             if intro: click(intro)
         def goto(url): post('/url',{'url':url})
         post('/timeouts',{'script':120000})
-        goto(ORIGIN+'/playground?view=2d')
-        until(lambda:js('return !!window.vrchSimulator'),'Playground initialization')
+        # Seed origin storage before starting a graphics-heavy Playground App.
+        goto(ORIGIN+'/robots.txt')
         js("localStorage.setItem('vrch-playground-first-run','seen')")
         if official:
             url=ORIGIN+'/playground?view=2d&app='+slug
