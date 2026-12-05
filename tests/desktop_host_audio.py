@@ -118,7 +118,7 @@ def verify(browser, slug, official, root):
         frame(app)
         until(lambda:js('return !!(window.__attractor||window.PalmNotesDuo)'),'App initialization')
         if mode=='synth':
-            until(lambda:js('return document.getElementById("status")?.textContent==="READY" && document.getElementById("notes")?.children.length'),'ready gesture controls')
+            until(lambda:js('return document.getElementById("status")?.textContent==="READY" && document.querySelector("#message span")?.textContent.includes("Left hand plays")'),'ready gesture controls')
             js("const s=document.createElement('script');s.textContent=arguments[0];document.head.append(s);s.remove();",PROBE+'\ncameraFixture();holdGesture();')
         frame()
         allow()
@@ -130,6 +130,13 @@ def verify(browser, slug, official, root):
             post('/actions',{'actions':[{'type':'key','id':'activation','actions':[
                 {'type':'keyDown','value':'\ue008'},{'type':'keyUp','value':'\ue008'}]}]})
             click_key()
+            # The host can consume a press while its opening transition finishes.
+            # Repeat only while the App still reports idle, before any sound starts.
+            time.sleep(1)
+            frame(app)
+            idle=js("return window.PalmNotesDuo.state.phase==='idle'")
+            frame()
+            if idle:click_key()
         else:
             # K1 can also wake an already selected track after the host unlocks audio.
             click_key()
