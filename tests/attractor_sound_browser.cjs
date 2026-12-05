@@ -42,7 +42,7 @@ const spread = (seen, key) => Math.round((Math.max(...seen.map(s => s[key])) - M
     assert.deepEqual([(await state(app)).source, (await state(app)).track, await status(app)], ['music', 'Strange Loop', 'Strange Loop']);
     assert.deepEqual(await speaker(app), {on: 'true', label: 'Mute'});
     assert.deepEqual(await everyFrame(v.page, () => window.__asked || []), [], 'music asks for no input');
-    assert.deepEqual(await everyFrame(v.page, () => window.__sound || []), [{sampleRate: 48000, sink: 'none'}], 'one 48 kHz context that leaves the speakers to the host');
+    assert.deepEqual(await everyFrame(v.page, () => window.__sound || []), [], 'only the host opens a realtime speaker clock');
     await v.page.locator('#stageDevice').screenshot({path: path.join(OUT, 'device-music.png')});
 
     /* ---- the speaker: muted, the music plays on unheard and the figure keeps time; tapped again it is back ---- */
@@ -50,7 +50,7 @@ const spread = (seen, key) => Math.round((Math.max(...seen.map(s => s[key])) - M
     await v.page.waitForTimeout(1200);
     seen = await sway(v.page, state, app);
     result.muted = {heard: await heard(v.page, 400), sway: Math.max(...['a', 'b', 'c', 'd'].map(k => spread(seen, k)))};
-    assert(result.muted.heard.left < 0.002 && result.muted.heard.right < 0.002, 'muted, nothing is heard: ' + JSON.stringify(result.muted));
+    assert(result.muted.heard.left < 0.002 && result.muted.heard.right < 0.002, 'muted, nothing is heard: ' + JSON.stringify({measurement:result.muted,state:await state(app)}));
     assert(result.muted.sway >= 0.02 && (await state(app)).muted && (await state(app)).source === 'music', 'and the figure still follows the music: ' + JSON.stringify(result.muted));
     assert.deepEqual([await speaker(app), await status(app)], [{on: 'false', label: 'Unmute'}, '']);
     await v.click(app, '#speaker');

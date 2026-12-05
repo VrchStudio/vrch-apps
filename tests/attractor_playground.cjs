@@ -44,7 +44,7 @@ function instrument() {
     window.AudioWorkletNode = class extends Native {
       constructor(ctx, name, options) {
         super(ctx, name, options);
-        if (options?.processorOptions?.mode !== 'playback') return;
+        if (!['playback','media'].includes(options?.processorOptions?.mode)) return;
         tap.nodes++;
         const listen = new Native(ctx, 'vrch-apps-pcm-v1', {numberOfInputs: 1, numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit', processorOptions: {mode: 'capture', channels: 2, generation: -7}});
         const pair = new MessageChannel();
