@@ -66,22 +66,20 @@ async function testCamera(context){
   // This is an audio release check. Supply completed detector results for the
   // synthetic camera: the Linux WebKit worker has no WebGL2 inference context.
   await appPeripheral(context,()=>{
-    const send=Worker.prototype.postMessage, tracking=new WeakMap();
-    Worker.prototype.postMessage=function(message,...rest){
-      if(message?.type==='init'&&['hand','pose'].includes(message.kind)&&message.modelUrl){
-        tracking.set(this,message.kind);
-        queueMicrotask(()=>this.dispatchEvent(new MessageEvent('message',{data:{type:'ready'}})));
-        return;
+    const Native=Worker;
+    window.Worker=class extends Native{
+      constructor(url,...options){
+        super(String(url).startsWith('blob:')?URL.createObjectURL(new Blob(['self.onmessage=()=>{}'],{type:'text/javascript'})):url,...options);
       }
-      if(message?.type==='frame'&&tracking.has(this)){
-        const data={type:'result',generation:message.generation,frameId:message.frameId,sourceRevision:message.sourceRevision,
-          capturedAtMs:message.timestamp,sourceWidth:message.bitmap.width,sourceHeight:message.bitmap.height,
-          durationMs:0,tracks:window.mobileAudioTestTracks||[]};
-        message.bitmap.close();
-        queueMicrotask(()=>this.dispatchEvent(new MessageEvent('message',{data})));
-        return;
+      postMessage(message,...rest){
+        if(message?.type!=='init'||message.kind!=='hand'||!message.modelUrl)return super.postMessage(message,...rest);
+        const send=data=>this.onmessage?.({data});
+        queueMicrotask(()=>send({type:'ready'}));
+        let frameId=0;
+        this.fixtureTimer=setInterval(()=>send({type:'result',generation:message.generation,frameId:++frameId,sourceRevision:0,
+          capturedAtMs:performance.now(),sourceWidth:320,sourceHeight:240,durationMs:0,tracks:window.mobileAudioTestTracks||[]}),67);
       }
-      return send.call(this,message,...rest);
+      terminate(){clearInterval(this.fixtureTimer);super.terminate();}
     };
   });
   await context.grantPermissions(['camera']);
