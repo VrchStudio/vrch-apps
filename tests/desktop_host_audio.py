@@ -114,6 +114,9 @@ def verify(browser, slug, official, root):
         if close and not visible('#modal:not([hidden])'):click(close)
         allow()
         if mode=='synth':
+            js('document.getElementById("stage").focus({preventScroll:true})')
+            post('/actions',{'actions':[{'type':'key','id':'activation','actions':[
+                {'type':'keyDown','value':'\ue008'},{'type':'keyUp','value':'\ue008'}]}]})
             click(until(lambda:visible('[data-input="K1"]'),'K1'))
         else:
             # K1 can also wake an already selected track after the host unlocks audio.
@@ -139,7 +142,7 @@ def verify(browser, slug, official, root):
         try:
             result=until(reading,'12 seconds of rendered audio',50)
         except Exception:
-            print(js('return {url:location.href,modal:document.querySelector("#modal:not([hidden])")?.innerText,report:window.desktopAudio}'),flush=True)
+            print(js('return {url:location.href,modal:document.querySelector("#modal:not([hidden])")?.innerText,camera:window.testCameraLog,report:window.desktopAudio}'),flush=True)
             frame(app);print(js('return {player:window.__attractor?.state()||window.PalmNotesDuo?.state,message:document.querySelector("#message")?.innerText}'),flush=True)
             raise
         frame(app)
