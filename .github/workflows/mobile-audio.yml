@@ -20,29 +20,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          mkdir -p dist/ferrofluid old/apps/ferrofluid/src captures
-          gh release download ferrofluid-v0.1.1 --pattern '*.vrchapp' --dir dist/ferrofluid
-          echo 'e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5  dist/ferrofluid/ferrofluid-0.1.1.vrchapp' | shasum -a 256 -c -
-          unzip -p dist/ferrofluid/ferrofluid-0.1.1.vrchapp app.json > old/apps/ferrofluid/src/app.json
-          ln -s "$PWD/dist" old/dist
+          mkdir -p dist/ferrofluid captures
+          for version in 0.1.1 0.1.2; do
+            gh release download "ferrofluid-v$version" --pattern '*.vrchapp' --dir dist/ferrofluid
+          done
           unset GH_TOKEN
-          hits=0
-          for app in ferrofluid palmnotes-duo attractor body-vibes; do
-            for trial in 1 2; do
-              export LISTEN_DIR="$PWD/captures/$app-$trial"
+          echo 'e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5  dist/ferrofluid/ferrofluid-0.1.1.vrchapp' | shasum -a 256 -c -
+          echo '6e90aaed7ef69567d24690a75611f970a2b9ce6b2bdafb2807b93a242b59a1d6  dist/ferrofluid/ferrofluid-0.1.2.vrchapp' | shasum -a 256 -c -
+          for version in 0.1.1 0.1.2; do
+            export APP_SOURCE_ROOT="$PWD/pkg-$version"
+            mkdir -p "$APP_SOURCE_ROOT/apps/ferrofluid/src"
+            ln -s "$PWD/dist" "$APP_SOURCE_ROOT/dist"
+            unzip -p "dist/ferrofluid/ferrofluid-$version.vrchapp" app.json > "$APP_SOURCE_ROOT/apps/ferrofluid/src/app.json"
+            unzip -p "dist/ferrofluid/ferrofluid-$version.vrchapp" assets/groove.mp3 | shasum -a 256
+            for attempt in 1 2; do
+              export LISTEN_DIR="$PWD/captures/$version-$attempt"
               mkdir -p "$LISTEN_DIR"
               export AUDIO_REPORT="$LISTEN_DIR/result.jsonl"
-              if [[ "$app" == ferrofluid ]]; then
-                APP_SOURCE_ROOT="$PWD/old" node tests/mobile_audio_release.cjs ferrofluid || true
-              else
-                node tests/mobile_audio_release.cjs --official "$app" || true
-              fi
-              if node -e 'const r=require(process.env.LISTEN_DIR+"/capture.json"); const m=JSON.parse(require("fs").readFileSync(process.env.AUDIO_REPORT)); process.exit(m.status==="underrun" && (r.missing/r.frames>=0.1 || r.longest/r.rate>=0.2) ? 0:1)'; then
-                hits=$((hits+1))
-                break
-              fi
+              node tests/mobile_audio_release.cjs ferrofluid || true
+              if [[ -s "$LISTEN_DIR/capture.json" && -s "$AUDIO_REPORT" ]]; then break; fi
             done
-            if [[ "$hits" -ge 3 ]]; then break; fi
+          done
+          for version in 0.1.1 0.1.2; do
+            compgen -G "captures/$version-*/capture.json" > /dev/null
           done
       - uses: actions/upload-artifact@v4
         if: always()
