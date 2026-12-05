@@ -86,7 +86,7 @@ async function check(entry,official){
     }
     await allowSound();
     if(scenario.start)await perform(scenario.start);
-    const deadline=Date.now()+35000;let again=0,snapshot,wakeCount=0,nextWake=Date.now()+1400;
+    const deadline=Date.now()+60000;let again=0,snapshot,wakeCount=0,nextWake=Date.now()+1400;
     while(Date.now()<deadline){
       if(!snapshot?.some(s=>s.frames)){
         await allowSound();

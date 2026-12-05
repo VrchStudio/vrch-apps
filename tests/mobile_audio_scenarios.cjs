@@ -19,7 +19,7 @@ const music = selector => async ({app}) => {
   if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tap();
 };
 const scenarios={
-  'attractor':{start:async({app,page,hardware})=>{
+  'attractor':{seconds:24,start:async({app,page,hardware})=>{
     const speaker=app.locator('#speaker');
     await speaker.tapWithGesture();
     if(await app.evaluate(()=>window.__attractor.state().muted))await speaker.tapWithGesture();
