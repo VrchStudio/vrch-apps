@@ -2,7 +2,7 @@
 
 ## 0.3.1
 
-- Hand-played notes sound more continuous on mobile WebKit.
+- Held notes play continuously until the hand gesture changes or is released.
 
 ## 0.3.0
 
