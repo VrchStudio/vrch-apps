@@ -43,7 +43,8 @@ jobs:
                 export LISTEN_DIR="$PWD/captures/$app-$variant-$trial"
                 mkdir -p "$LISTEN_DIR"
                 export AUDIO_REPORT="$LISTEN_DIR/result.jsonl"
-                node tests/listen_mac.cjs --official "$app" || true
+                node tests/listen_mac.cjs "$app" || true
+                cat "$AUDIO_REPORT"
                 if [[ -s "$LISTEN_DIR/state.json" ]]; then break; fi
               done
             done

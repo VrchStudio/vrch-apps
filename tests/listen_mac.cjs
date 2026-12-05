@@ -110,7 +110,7 @@ async function check(entry,official){
     throw Error('No complete audible window '+JSON.stringify(snapshot));
   }catch(error){
     const host=await page?.evaluate(()=>({listening:window.vrchSimulator?.state().listening,
-      keyDisabled:document.querySelector('[data-input="K1"]')?.disabled,
+      url:location.href,body:document.body.innerText.slice(-1600),ready:document.readyState,official:window.vrchSimulator?.state()?.official,frameCount:document.querySelectorAll('iframe').length,keyDisabled:document.querySelector('[data-input="K1"]')?.disabled,
       gestures:window.audioCheckGestures,media:document.querySelector('#modal:not([hidden])')?.innerText})).catch(()=>undefined);
     const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music||
       [...document.querySelectorAll('#groove,#signal,#gate-msg,#gate-btn')].map(el=>[el.id,el.textContent,el.getAttribute('aria-pressed'),el.dataset.live])).catch(()=>undefined);
