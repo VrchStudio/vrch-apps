@@ -147,6 +147,10 @@ def verify(browser,slug):
                 button=visible('[aria-label="Tap to start sound"],#gate-btn,#audio-gate')
                 if button:click(button)
                 graph=js('return window.graphReadings||[]')
+                if js("return window.graphContext?.state==='suspended'"):
+                    # Unlock the App's prewarmed context with a real frame gesture.
+                    click(visible('body'))
+                    js("void window.graphContext.resume()")
             finally:frame()
             sessions=js('return window.audioCheckSessions')+graph
             active=[r for r in sessions if r.get('frames')]
@@ -157,7 +161,7 @@ def verify(browser,slug):
         except Exception:
             print(js('return [window.audioCheckSessions,document.querySelector("#modal:not([hidden])")?.innerText]'),flush=True)
             frame(app)
-            print(js('return [document.body.innerText.slice(0,700),window.graphReadings,document.querySelector("#chipPlay")?.textContent]'),flush=True)
+            print(js('return [document.body.innerText.slice(0,700),window.graphReadings,window.graphContext?.state,window.graphContext?.currentTime,document.querySelector("#chipPlay")?.textContent]'),flush=True)
             raise
         print(json.dumps({'browser':actual['browserName'],'browserVersion':actual['browserVersion'],'slug':slug,
                           'origin':ORIGIN,'version':meta['version'],'digest':meta['packageDigest'],**result}),flush=True)
