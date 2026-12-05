@@ -7,6 +7,7 @@ function monitorOutput(expectedMode) {
     class Probe extends AudioWorkletProcessor {
     constructor() { super(); this.frames=0; this.quiet=0; this.longest=0; this.peak=0; }
     process(inputs) {
+      if(this.done)return false;
       const [channels] = inputs;
       if (!channels?.length && !this.frames) return true;
       const size=channels?.[0]?.length || 128;
@@ -16,6 +17,7 @@ function monitorOutput(expectedMode) {
       this.frames+=size;this.peak=Math.max(this.peak,peak);
       this.quiet=peak<1e-7?this.quiet+size:0;this.longest=Math.max(this.longest,this.quiet);
       if(this.frames>=sampleRate*12){
+        this.done=true;
         this.port.postMessage({seconds:this.frames/sampleRate,peak:this.peak,longestSilenceMs:this.longest*1000/sampleRate});
         return false;
       }
@@ -50,6 +52,9 @@ function cameraFixture() {
 }
 function holdGesture() {
   // A reproducible detector result, upstream of the packaged note gate, voice mapping and host synth.
+  const notes=window.testNoteHistory=[];
+  const note=document.getElementById('note');
+  new MutationObserver(()=>notes.push([Math.round(performance.now()),note.textContent])).observe(note,{childList:true});
   const fingers=[[0,0,0],[-.2,.2,0],[-.4,.4,0],[-.6,.6,0],[-.8,.8,0]];
   for(const x of [-.37,-.12,.12,.37])for(const y of [.45,.7,.95,1.2])fingers.push([x,y,0]);
   const fist=fingers.map((p,i)=>[0,5,17].includes(i)?p:[0,.4,0]);
