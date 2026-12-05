@@ -53,6 +53,8 @@
 
 ### Fixed
 
+- Attractor music and PalmNotes Duo notes play more steadily on mobile WebKit.
+
 - Ferrofluid fades its music in and out when you press Play or Stop.
 
 - VibeLive Synth reports an offline Mac when sending a vibe at startup.

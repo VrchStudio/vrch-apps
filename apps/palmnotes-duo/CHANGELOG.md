@@ -1,5 +1,9 @@
 # PalmNotes Duo
 
+## 0.3.1
+
+- Hand-played notes sound more continuous on mobile WebKit.
+
 ## 0.3.0
 
 - K1 starts camera play and K2 selects the next voice.
