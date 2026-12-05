@@ -37,7 +37,7 @@ const scenarios={
   'petal-fm':{start:tap('#lcd'),repeat:strike('#keys .k.w')}, 'shaker-shaker':{repeat:strike('#view')},
   'note-deck':{start:async t=>{await tap('#sound')(t);},repeat:strike('#pads button')},
   'palmnotes-beat':{start:tap('#practice'),repeat:strike('#pads button')},
-  'palmnotes-duo':{fixture:testCamera,start:async t=>{await t.page.evaluate(()=>window.armAudioRecording());await gesture(t,'hand');}},
+  'palmnotes-duo':{fixture:context=>context.grantPermissions(['camera']),start:async t=>{await t.page.evaluate(()=>window.armAudioRecording());await t.hardware('K1').click();}},
   'midi-monitor':{fixture:midiKeyboard,start:async t=>{
     await tap('#input')(t);
     await t.page.getByRole('button',{name:/Audio test keyboard/i}).tap();

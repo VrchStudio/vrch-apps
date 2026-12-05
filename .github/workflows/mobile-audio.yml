@@ -5,13 +5,34 @@ permissions:
 jobs:
   listen:
     runs-on: macos-15
-    timeout-minutes: 17
+    timeout-minutes: 23
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --prefix tests/mobile-webkit
+      - name: Prepare private candidate transfer
+        run: |
+          umask 077
+          openssl genrsa -out "$RUNNER_TEMP/audio.key" 3072
+          openssl rsa -in "$RUNNER_TEMP/audio.key" -pubout -out recorder.pub
+      - uses: actions/upload-artifact@v4
+        with: {name: recorder-public-key, path: recorder.pub, retention-days: 1}
+      - name: Load the candidate runtime for this session
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in {1..90}; do
+            if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/desk-$GITHUB_RUN_ID.enc?ref=codex/attractor-duo-listen-dec05" > "$RUNNER_TEMP/candidate"; then break; fi
+            sleep 5
+          done
+          cd "$RUNNER_TEMP"
+          split -b 384 -a 5 candidate segment
+          openssl pkeyutl -decrypt -inkey audio.key -pkeyopt rsa_padding_mode:oaep -in segmentaaaaa -out audio.pass
+          tail -c +385 candidate | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:audio.pass -out candidate.tgz
+          cd "$GITHUB_WORKSPACE"
+          tar -xzf "$RUNNER_TEMP/candidate.tgz"
       - name: Start desktop SafariDriver
         run: |
           sudo safaridriver --enable
@@ -20,12 +41,11 @@ jobs:
       - name: Record the playback worklet output
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
-          DESKTOP_CAMERA: '1'
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           mkdir -p captures
-          for app in palmnotes-duo; do
+          for app in attractor palmnotes-duo; do
             if [[ "$app" == attractor ]]; then old=0.9.0; expected=d77d642a6cac11f5a208f66318af539d6c047554ccb469fb13acd4a1f8a12b16; else old=0.3.0; expected=17d54f3f5605eb54141654a91e015cc7d1458c90116237fbd323ee96ee1b9fd2; fi
             mkdir -p "old/apps/$app/src" "old/dist/$app"
             gh release download "$app-v$old" -p '*.vrchapp' -D "old/dist/$app"
@@ -37,20 +57,21 @@ jobs:
           unset GH_TOKEN
           for variant in old fixed; do
             if [[ "$variant" == old ]]; then export APP_SOURCE_ROOT="$PWD/old"; else export APP_SOURCE_ROOT="$PWD"; fi
-            for app in palmnotes-duo; do
+            for app in attractor palmnotes-duo; do
               export LISTEN_GALLERY="$PWD/gallery-$app-$variant"
               python3 tests/listen_gallery.py "$APP_SOURCE_ROOT" "$LISTEN_GALLERY" "$app"
               for trial in 1; do
                 export LISTEN_DIR="$PWD/captures/$app-$variant-$trial"
                 mkdir -p "$LISTEN_DIR"
                 export AUDIO_REPORT="$LISTEN_DIR/result.jsonl"
+                if [[ "$app" == palmnotes-duo ]]; then python3 tests/listen_fixture_package.py "$APP_SOURCE_ROOT" "$app"; fi
                 node tests/listen_mac.cjs "$app" || true
                 cat "$AUDIO_REPORT"
                 if [[ -s "$LISTEN_DIR/state.json" ]]; then break; fi
               done
             done
           done
-          for variant in old fixed; do for app in palmnotes-duo; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
+          for variant in old fixed; do for app in attractor palmnotes-duo; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

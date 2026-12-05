@@ -3,7 +3,7 @@
 const meterSource = `
 const render = VrchAppsPCM.prototype.process;
 VrchAppsPCM.prototype.process = function(inputs, outputs) {
-  if (this.mode !== 'playback' || this.closed || this.audioCheck?.done) return render.call(this, inputs, outputs);
+  if (!['playback','synth','media'].includes(this.mode) || this.closed || this.audioCheck?.done) return render.call(this, inputs, outputs);
   if (!this.waitForListen) {
     this.waitForListen=true;
     this.port.addEventListener('message', e=>{if(e.data?.type==='listen-arm')this.listenEnabled=true;});
@@ -22,7 +22,7 @@ VrchAppsPCM.prototype.process = function(inputs, outputs) {
   let peak = 0;
   for (const channel of out) for (const v of channel) peak = Math.max(peak, Math.abs(v));
   if (!state.frames && peak < .0001) return active;
-  const size = out[0].length, missing = Math.max(0, size - ready);
+  const size = out[0].length, missing = this.mode==='playback'?Math.max(0,size-ready):(peak===0?size:0);
   if (missing) {
     if (!state.streak || ready > 0) { state.gaps++; state.streak = 0; }
     state.streak += missing; state.longest = Math.max(state.longest, state.streak);
@@ -60,7 +60,7 @@ async function installMeter(context, seconds=12) {
     window.AudioWorkletNode = class extends Native {
       constructor(ctx,name,options) {
         super(ctx,name,options);
-        if (options?.processorOptions?.mode !== 'playback') return;
+        if (!['playback','synth','media'].includes(options?.processorOptions?.mode)) return;
         const session = {frames:0};
         window.audioCheckSessions.push(session);
         this.port.addEventListener('message', ({data}) => {

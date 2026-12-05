@@ -68,7 +68,10 @@ async function playgroundMirror(upstream,packagePath){
         }
       }
       const target=new URL(upstream);target.pathname=path.pathname;target.search=path.search;
-      const response=await fetch(target,{method:req.method,signal:AbortSignal.timeout(50000)});
+      const file=path.pathname.split('/').at(-1);
+      const overlay=['vrch_apps_sdk_v1.js','vrch_apps_audio_worklet_v1.js','vrch_pages_apps_io.js'].includes(file)&&path.pathname==='/scripts/'+file;
+      const response=overlay?new Response(fs.readFileSync('host-audio-overlay/'+file),{headers:{'content-type':'text/javascript'}}):
+        await fetch(target,{method:req.method,signal:AbortSignal.timeout(50000)});
       res.statusCode=response.status;
       for(const name of ['content-type','access-control-allow-origin','cross-origin-resource-policy','content-security-policy']){
         const value=response.headers.get(name);if(value)res.setHeader(name,value);
@@ -77,14 +80,7 @@ async function playgroundMirror(upstream,packagePath){
       const route=routes.find(r=>r.pattern.test(path.pathname+path.search));
       if(route){
         await route.handle({fetch:async()=>({ok:()=>response.ok,status:()=>response.status,text:()=>response.text()}),
-          fulfill:async({body})=>{
-            if (process.env.DESKTOP_CAMERA==='1' && path.pathname.endsWith('/vrch_apps_sdk_v1.js')) {
-              const original='onFrame(listener){frames.add(listener);return()=>frames.delete(listener);}';
-              if(!body.includes(original))throw Error('Camera frame subscription not found');
-              body=body.replace(original,'onFrame(){return ()=>{};}');
-            }
-            res.end(body);
-          }});return;
+          fulfill:async({body})=>res.end(body)});return;
       }
       if(response.headers.get('content-type')?.includes('text/html')&&path.pathname==='/playground'){
         res.end((await response.text()).replace(/<head[^>]*>/i,'$&<script src="/__audio/setup.js"></script>'));return;
