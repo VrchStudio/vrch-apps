@@ -104,7 +104,7 @@ def verify(browser, slug, official, root):
             if not isinstance(project,str): raise RuntimeError(project)
             url=ORIGIN+'/playground?view=2d&workspace='+project
         goto(url)
-        js(PROBE+'\nmonitorOutput(arguments[0]);if(arguments[0]==="synth")cameraFixture();',mode)
+        js(PROBE+'\nmonitorOutput(arguments[0]);',mode)
         def loaded():
             allow()
             state=js('const s=window.vrchSimulator?.state();return s&&{active:!!s.shell?.active,official:s.official};')
@@ -118,7 +118,8 @@ def verify(browser, slug, official, root):
         frame(app)
         until(lambda:js('return !!(window.__attractor||window.PalmNotesDuo)'),'App initialization')
         if mode=='synth':
-            js("const s=document.createElement('script');s.textContent=arguments[0];document.head.append(s);s.remove();",PROBE+'\nholdGesture();')
+            until(lambda:js('return document.getElementById("status")?.textContent==="READY" && document.getElementById("notes")?.children.length'),'ready gesture controls')
+            js("const s=document.createElement('script');s.textContent=arguments[0];document.head.append(s);s.remove();",PROBE+'\ncameraFixture();holdGesture();')
         frame()
         allow()
         close=visible('#makeClose')
@@ -152,7 +153,7 @@ def verify(browser, slug, official, root):
         try:
             result=until(reading,'12 seconds of rendered audio',50)
         except Exception:
-            print(js('return {url:location.href,modal:document.querySelector("#modal:not([hidden])")?.innerText,camera:window.testCameraLog,report:window.desktopAudio}'),flush=True)
+            print(js('return {url:location.href,modal:document.querySelector("#modal:not([hidden])")?.innerText,report:window.desktopAudio}'),flush=True)
             frame(app);print(js('return {player:window.__attractor?.state()||window.PalmNotesDuo?.state,message:document.querySelector("#message")?.innerText}'),flush=True)
             raise
         frame(app)
