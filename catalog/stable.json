@@ -5510,7 +5510,7 @@
     },
     "7456c5e9-8856-4134-90a5-c036a8d8b199": {
       "slug": "attractor",
-      "latest": "0.9.0",
+      "latest": "0.9.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -5758,6 +5758,25 @@
             "updateApi": 2
           },
           "notes": "- K1 operates the speaker button to play, mute or unmute music."
+        },
+        "0.9.1": {
+          "version": "0.9.1",
+          "name": "Attractor",
+          "tag": "attractor-v0.9.1",
+          "sourceCommit": "a4c64bdbade39fdd4488a50fe5cd0662aaae0341",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/attractor-v0.9.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/attractor-v0.9.1/attractor-0.9.1.vrchapp",
+          "size": 6312566,
+          "sha256": "2ec4c5b56bb378f56555f063d1195bdfa0e24a585698f925505897683903eeb4",
+          "packageDigest": "2ec4c5b56bb378f56555f063d1195bdfa0e24a585698f925505897683903eeb4",
+          "revision": "55531b7fe6b660887255dfc7be2e39c7fabe133829884230c72f075f8695f912",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Music keeps playing while the figure redraws, including on desktop WebKit."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+RmlndXJlIHRyYWNlZCBieSBhIGZvcm11bGE8L3RpdGxlPgogIDxwYXRoIGQ9Ik0zMyA4QzE3IDggNyAyMSA4IDM2YzEgMTIgMTEgMjAgMjEgMTYgOC0zIDYtMTIgMy0yMCIgc3Ryb2tlPSIjZThlOGUzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMyA4YzEzIDAgMjMgMTAgMjMgMjQgMCA5LTMgMTctOCAyNC0zLTktOC0xNy0xNi0yNCIgc3Ryb2tlPSIjYWFhOWE1IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMiAzMmMtNC02LTExLTctMTQtM3MwIDExIDYgMTEgOS01IDgtOCIgc3Ryb2tlPSIjZmYxNDkzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgo8L3N2Zz4K",
