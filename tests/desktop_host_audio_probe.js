@@ -42,12 +42,25 @@ function monitorOutput(expectedMode) {
 }
 function cameraFixture() {
   const devices=navigator.mediaDevices,original=devices.getUserMedia.bind(devices);
+  const log=window.testCameraLog=[];
+  const list=devices.enumerateDevices.bind(devices);
+  Object.defineProperty(devices,'enumerateDevices',{configurable:true,value:async()=>[
+    ...await list(),{kind:'videoinput',deviceId:'fixture-camera',label:'Gesture fixture',groupId:'fixture'}]});
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=async function(){
+    try { const result=await play.call(this); if(this.srcObject)log.push('stream playing');return result; }
+    catch(error){log.push(String(error));throw error;}
+  };
   Object.defineProperty(devices,'getUserMedia',{configurable:true,value:async constraints=>{
     if(!constraints.video)return original(constraints);
+    log.push('requested');
     const c=document.createElement('canvas');c.width=320;c.height=240;
     const ctx=c.getContext('2d');let frame=0;
     const timer=setInterval(()=>{ctx.fillStyle=++frame%2?'#777':'#888';ctx.fillRect(0,0,320,240);},66);
-    addEventListener('pagehide',()=>clearInterval(timer),{once:true});return c.captureStream(15);
+    ctx.fillRect(0,0,320,240);
+    addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+    try{const stream=c.captureStream(15);log.push(stream.getVideoTracks()[0].readyState);return stream;}
+    catch(error){log.push(String(error));throw error;}
   }});
 }
 function holdGesture() {
