@@ -112,7 +112,7 @@ async function check(entry,official){
     const host=await page?.evaluate(()=>({listening:window.vrchSimulator?.state().listening,
       url:location.href,body:document.body.innerText.slice(-1600),ready:document.readyState,official:window.vrchSimulator?.state()?.official,frameCount:document.querySelectorAll('iframe').length,keyDisabled:document.querySelector('[data-input="K1"]')?.disabled,
       gestures:window.audioCheckGestures,media:document.querySelector('#modal:not([hidden])')?.innerText})).catch(()=>undefined);
-    const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music||
+    const state=await app?.evaluate(()=>window.__attractor?.state()||window.__visualsPlayer?.state()?.music||window.PalmNotesDuo?.state||
       [...document.querySelectorAll('#groove,#signal,#gate-msg,#gate-btn')].map(el=>[el.id,el.textContent,el.getAttribute('aria-pressed'),el.dataset.live])).catch(()=>undefined);
     const appGestures=await app?.evaluate(()=>window.audioCheckGestures).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');

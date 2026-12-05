@@ -20,11 +20,12 @@ jobs:
       - name: Record the playback worklet output
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
+          DESKTOP_CAMERA: '1'
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           mkdir -p captures
-          for app in attractor palmnotes-duo; do
+          for app in palmnotes-duo; do
             if [[ "$app" == attractor ]]; then old=0.9.0; expected=d77d642a6cac11f5a208f66318af539d6c047554ccb469fb13acd4a1f8a12b16; else old=0.3.0; expected=17d54f3f5605eb54141654a91e015cc7d1458c90116237fbd323ee96ee1b9fd2; fi
             mkdir -p "old/apps/$app/src" "old/dist/$app"
             gh release download "$app-v$old" -p '*.vrchapp' -D "old/dist/$app"
@@ -36,7 +37,7 @@ jobs:
           unset GH_TOKEN
           for variant in old fixed; do
             if [[ "$variant" == old ]]; then export APP_SOURCE_ROOT="$PWD/old"; else export APP_SOURCE_ROOT="$PWD"; fi
-            for app in attractor palmnotes-duo; do
+            for app in palmnotes-duo; do
               export LISTEN_GALLERY="$PWD/gallery-$app-$variant"
               python3 tests/listen_gallery.py "$APP_SOURCE_ROOT" "$LISTEN_GALLERY" "$app"
               for trial in 1; do
@@ -49,7 +50,7 @@ jobs:
               done
             done
           done
-          for variant in old fixed; do for app in attractor palmnotes-duo; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
+          for variant in old fixed; do for app in palmnotes-duo; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

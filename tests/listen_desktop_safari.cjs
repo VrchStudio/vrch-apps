@@ -77,7 +77,19 @@ async function playgroundMirror(upstream,packagePath){
       const route=routes.find(r=>r.pattern.test(path.pathname+path.search));
       if(route){
         await route.handle({fetch:async()=>({ok:()=>response.ok,status:()=>response.status,text:()=>response.text()}),
-          fulfill:async({body})=>res.end(body)});return;
+          fulfill:async({body})=>{
+            if (process.env.DESKTOP_CAMERA==='1' && path.pathname.endsWith('/vrch_apps_sdk_v1.js')) {
+              const original='onFrame(listener){frames.add(listener);return()=>frames.delete(listener);}';
+              if(!body.includes(original))throw Error('Camera frame subscription not found');
+              body=body.replace(original,`onFrame(listener){
+                const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+                const ctx=canvas.getContext('2d');let phase=0;
+                const timer=setInterval(()=>{ctx.fillStyle=++phase%2?'#888':'#777';ctx.fillRect(0,0,320,240);listener(canvas);},67);
+                return ()=>clearInterval(timer);
+              }`);
+            }
+            res.end(body);
+          }});return;
       }
       if(response.headers.get('content-type')?.includes('text/html')&&path.pathname==='/playground'){
         res.end((await response.text()).replace(/<head[^>]*>/i,'$&<script src="/__audio/setup.js"></script>'));return;
