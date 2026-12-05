@@ -12,6 +12,7 @@
   const isOutput = context.role === 'output', relay = sdk.output || null;
   document.documentElement.dataset.role = isOutput ? 'output' : 'control';
   if (context.name) document.title = context.name;
+  let outputVisible = typeof relay?.onPresence !== 'function';
   const $ = id => document.getElementById(id);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const epoch = () => performance.timeOrigin + performance.now();
@@ -194,7 +195,7 @@
     log.push([now, added]);
     while (log.length > 2 && now - log[0][0] > 1000) log.shift();
     if (isOutput) return;
-    write(letters); send(); sendLine();
+    write(letters); if (outputVisible) { send(); sendLine(); }
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -712,6 +713,10 @@
     document.addEventListener('visibilitychange', () => player.pause(document.hidden));
     sdk.controls.onEvent(onControl);
     await sdk.ready();
+    relay?.onPresence?.(({active}) => {
+      outputVisible = active;
+      if (active) { sent = null; sentLine = null; publish(); }
+    });
     void player.setSource(kept.source);
     soundChanged();
     requestAnimationFrame(frame);

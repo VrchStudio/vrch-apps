@@ -394,7 +394,31 @@
     }
     // How many of 64 x 64 cells one batch touches, seen from the front: very few means the figure has collapsed to
     // some points. (Not asked of a flow.)
+    const censusBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, censusBuffer);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, seen.byteLength, gl.STREAM_READ);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    let censusFence = null, censusFormula = -1;
+    function countCells(threshold) {
+      let touched = 0;
+      for (let i = 0; i < seen.length; i += 4) if (seen[i] >= threshold) touched++;
+      return touched;
+    }
     function census(only) {
+      // The moving picture is sampled repeatedly. Collect the preceding GPU
+      // result without stalling the audio writer for a synchronous readback.
+      let previous = null;
+      if (only && censusFence) {
+        const status = gl.clientWaitSync(censusFence, 0, 0);
+        if (status === gl.TIMEOUT_EXPIRED) return null;
+        gl.deleteSync(censusFence); censusFence = null;
+        if (status !== gl.WAIT_FAILED && censusFormula === formula) {
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, censusBuffer);
+          gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, seen);
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+          previous = countCells(SHARED);
+        }
+      }
       const view = formulas[formula].view;
       wipe(cells);
       // Asked while the figure moves, each point adds a little to its cell, and the cells that many points share
@@ -402,10 +426,17 @@
       if (only) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / 255); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); } else gl.disable(gl.BLEND);
       run(1, cells, 1 / view, -1 / view, FRONT);
       gl.bindFramebuffer(gl.FRAMEBUFFER, cells.fbo);
+      if (only) {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, censusBuffer);
+        gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        censusFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        censusFormula = formula;
+        return previous;
+      }
       gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, seen);
-      let touched = 0;
-      for (let i = 0; i < seen.length; i += 4) if (seen[i] >= (only ? SHARED : 1)) touched++;
-      if (!only) collapsed = touched < FEW;
+      const touched = countCells(1);
+      collapsed = touched < FEW;
       return touched;
     }
     function add(into, first, second, k1, k2, blend) {
