@@ -9,6 +9,8 @@ const sdk = globalThis.VrchApp, $ = id => document.getElementById(id);
 // no controls, saves nothing and shows no text.
 const isOutput = sdk.context?.role === 'output', relay = sdk.output || null;
 document.documentElement.dataset.role = isOutput ? 'output' : 'control';
+let outputVisible = typeof relay?.onPresence !== 'function';
+if (!isOutput) relay?.onPresence?.(({active}) => { outputVisible = active; });
 const offerPicture = isOutput ? () => {} : createPictureSender(relay);
 let sharedLive = null, sentHands = 0;
 const round3 = v => Math.round((Number(v) || 0) * 1000) / 1000;
@@ -20,7 +22,7 @@ function shareLive() {
 }
 function shareHands(force = false) {
   const now = performance.now();
-  if (isOutput || !relay || preview || (!force && now - sentHands < 33)) return;
+  if (isOutput || !relay || !outputVisible || preview || (!force && now - sentHands < 33)) return;
   sentHands = now;
   const h = Object.values(hands).filter(hand => Array.isArray(hand?.landmarks)).map(hand => ({m: hand === hands[settings.melodyHand] ? 1 : 0, p: hand.landmarks.map(q => [round3(q[0]), round3(q[1])])}));
   try { relay.send({t: 'hands', h, c: count, o: octave}); } catch (_) {}
@@ -157,7 +159,7 @@ function draw(frame, value) {
   const width=frame.width, height=frame.height;
   if (source.width !== width || source.height !== height) {source.width=width;source.height=height;$('camera').width=width;$('camera').height=height;}
   sourceCtx.drawImage(frame,0,0);
-  offerPicture(source);
+  if (outputVisible) offerPicture(source);
   ctx.save();
   ctx.drawImage(source, 0, 0);
   if (performance.now() - lastResult <= config.tracking.staleMs) for (const hand of landmarks) {
