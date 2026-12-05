@@ -13,9 +13,9 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci --prefix tests/mobile-webkit
       - run: bash tests/mobile-webkit/start-ios.sh
-      - run: node tests/diagnose_ios_start.cjs
+      - run: node tests/diagnose_ios_retest.cjs
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: audio-start, path: startup.json}
+        with: {name: audio-retest, path: retest.json}
