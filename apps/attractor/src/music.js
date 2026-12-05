@@ -39,10 +39,7 @@
     // How far into the piece, in seconds, at performance time "now".
     position(now) {
       const output = this.output;
-      if (output?.playing) {
-        const ahead = Math.min((now - output.ackAt) / 1000, (output.cursor - output.played) / output.handle.sampleRate);
-        return output.played / output.handle.sampleRate + Math.max(0, ahead);
-      }
+      if (output?.playing) return output.handle.position;
       return Math.max(0, this.anchor.offset + (now - this.anchor.at) / 1000);
     }
     // The silent clock moves to the next piece at the end of this one.
@@ -79,8 +76,8 @@
     /* ---------- sound out ---------- */
     level() { return this.muted ? 0 : 1; }
     fade(output, target, seconds) {
-      output.target = target;
-      output.ramp = Math.round(seconds * output.handle.sampleRate);
+      output.level = target;
+      void output.handle.volume(target,seconds).catch(() => this.failed(output));
     }
     setMuted(muted) {
       this.muted = muted === true;
@@ -97,10 +94,16 @@
       this.opening = (async () => {
         let handle, output;
         try {
-          handle = await this.sdk.audio.openOutput({channels: 2});
+          handle = await this.sdk.audio.openPlayer();
           if (epoch !== this.epoch) throw stale();
-          output = this.output = {handle, serial: 0, pending: 0, playing: false, level: 0, index: -1};
+          output = this.output = {handle, serial: 0, playing: false, level: 0, index: -1};
           handle.onError(() => this.failed(output));
+          handle.onEnded(() => {
+            if(this.output!==output||!output.playing)return;
+            output.playing=false;
+            this.setTrack((this.index+1)%this.tracks.length,0);
+            void this.startAt(performance.now(),0).catch(() => {});
+          });
           await this.startAt(performance.now());
         } catch (error) {
           if (output) this.failed(output);
@@ -117,64 +120,32 @@
       if (this.output === output) { this.stopOutput(); this.onChange(); }
       else this.closeOutput(output);
     }
-    // Decode only the selected piece. The host's playback acknowledgements
-    // supply the clock for both the PCM stream and the figure.
+    // Send the selected compressed track once. The host owns its audio clock.
     async startAt(now, offset = null) {
-      const output = this.output;
-      if (!output || this.hidden) return;
-      if (offset == null) { this.advance(now); offset = this.position(now); }
-      const index = this.index, serial = ++output.serial, {handle} = output;
-      output.playing = false;
-      try {
-        if (output.index !== index || !output.buffer) {
-          output.buffer = null;
-          const response = await fetch(this.tracks[index].file);
-          if (!response.ok) throw Error('music ' + response.status);
-          const decoder = new OfflineAudioContext(2, 1, handle.sampleRate);
-          const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
-          if (this.output !== output || output.serial !== serial) return;
-          output.buffer = buffer;
-          output.index = index;
+      const output=this.output;
+      if(!output||this.hidden)return;
+      if(offset==null){this.advance(now);offset=this.position(now);}
+      const index=this.index,serial=++output.serial;
+      const active=()=>this.output===output&&output.serial===serial;
+      output.playing=false;
+      try{
+        if(output.index!==index){
+          output.index=-1;
+          await output.handle.pause();
+          const response=await fetch(this.tracks[index].file);
+          if(!response.ok)throw Error('music '+response.status);
+          const bytes=await response.arrayBuffer();
+          if(!active())return;
+          await output.handle.load(bytes);
+          if(!active())return;
+          output.index=index;
         }
-        const elapsed = offset + (performance.now() - now) / 1000;
-        output.played = output.cursor = Math.min(Math.floor(elapsed * handle.sampleRate), output.buffer.length - 1);
-        output.ackAt = performance.now(); output.playing = true; output.level = 0;
-        this.fade(output, this.level(), START_FADE_S);
-        this.fill(output);
-        this.onChange();
-      } catch (error) {
-        if (this.output === output && output.serial === serial) { this.failed(output); throw error; }
-      }
-    }
-    fill(output) {
-      const {handle, buffer, serial} = output;
-      if (!output.playing || output.closed || !buffer) return;
-      const left = buffer.getChannelData(0), right = buffer.getChannelData(Math.min(1, buffer.numberOfChannels - 1));
-      while (output.pending < 3 && output.cursor < buffer.length) {
-        const samples = new Float32Array(handle.blockFrames * 2);
-        const end = Math.min(buffer.length, output.cursor + handle.blockFrames);
-        for (let i = 0; output.cursor < end; output.cursor++, i += 2) {
-          if (output.ramp) output.level += (output.target - output.level) / output.ramp--;
-          samples[i] = left[output.cursor] * output.level;
-          samples[i+1] = right[output.cursor] * output.level;
-        }
-        output.pending++;
-        handle.write(samples).then(({dropped}) => {
-          output.pending--;
-          if (output.closed) return;
-          if (dropped) { this.failed(output); return; }
-          if (output.serial === serial && output.playing) {
-            output.played = end; output.ackAt = performance.now();
-            if (end === buffer.length && this.output === output) {
-              output.playing = false;
-              this.setTrack((output.index + 1) % this.tracks.length, 0);
-              void this.startAt(performance.now(), 0).catch(() => {});
-              return;
-            }
-          }
-          this.fill(output);
-        }).catch(() => this.failed(output));
-      }
+        const elapsed=offset+(performance.now()-now)/1000;
+        await output.handle.play({offset:elapsed,level:this.level(),fade:START_FADE_S});
+        if(!active())return;
+        output.level=this.level();output.playing=true;
+        this.fade(output,output.level,START_FADE_S);this.onChange();
+      }catch(error){if(active()){this.failed(output);throw error;}}
     }
     stopOutput(fade = false) {
       const output = this.output;
@@ -183,13 +154,13 @@
       if (!output) return;
       if (fade && output.playing && output.level > 0.001) {
         this.fade(output, 0, STOP_FADE_S);
-        // Allow the three queued blocks and the fade to reach the host.
-        setTimeout(() => this.closeOutput(output), STOP_FADE_S * 1000 + 80);
+        // Keep the authorized output alive through the release ramp.
+        setTimeout(() => this.closeOutput(output), STOP_FADE_S * 1000 + 16);
       } else this.closeOutput(output);
     }
     closeOutput(output) {
       if (output.closed) return;
-      output.closed = true; output.playing = false; output.buffer = null;
+      output.closed = true; output.playing = false;
       void output.handle.close().catch(() => {});
     }
     // A chosen piece plays from its start.
@@ -253,7 +224,7 @@
       this.hidden = hidden;
       const output = this.output;
       if (!output) return;
-      if (hidden) { output.serial++; output.playing = false; }
+      if (hidden) { output.serial++; output.playing = false; void output.handle.pause().catch(() => this.failed(output)); }
       else void this.startAt(now).catch(() => {});
     }
     dispose() {

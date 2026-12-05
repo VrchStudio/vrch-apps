@@ -50,7 +50,7 @@ const spread = (seen, key) => Math.round((Math.max(...seen.map(s => s[key])) - M
     await v.page.waitForTimeout(1200);
     seen = await sway(v.page, state, app);
     result.muted = {heard: await heard(v.page, 400), sway: Math.max(...['a', 'b', 'c', 'd'].map(k => spread(seen, k)))};
-    assert(result.muted.heard.left < 0.002 && result.muted.heard.right < 0.002, 'muted, nothing is heard: ' + JSON.stringify(result.muted));
+    assert(result.muted.heard.left < 0.002 && result.muted.heard.right < 0.002, 'muted, nothing is heard: ' + JSON.stringify({measurement:result.muted,state:await state(app)}));
     assert(result.muted.sway >= 0.02 && (await state(app)).muted && (await state(app)).source === 'music', 'and the figure still follows the music: ' + JSON.stringify(result.muted));
     assert.deepEqual([await speaker(app), await status(app)], [{on: 'false', label: 'Unmute'}, '']);
     await v.click(app, '#speaker');

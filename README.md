@@ -110,6 +110,10 @@ For the same sweep in iOS Safari, run **Actions → Mobile WebKit audio** with *
 
 The official audit checks the loaded version and package digest against the public catalog, runs one App at a time, and appends one JSON record per App. Supply slugs after `--official` for a targeted rerun. Both commands exit unsuccessfully if any selected audio App fails. Linux runners need a running audio server with an output sink.
 
+For packaged music, `VrchApp.audio.openPlayer()` opens an authorized host output. Transfer a compressed track with `load(arrayBuffer)`, then call `play({offset, level, fade})`. The offset and fade are in seconds. Read `position` to synchronize visuals, use `volume(level, fade)` for a ramp, subscribe with `onEnded` and `onError`, and close the player when finished. A loaded track can be paused and restarted at a new offset without another transfer or decode.
+
+For a gesture-driven additive instrument, `VrchApp.audio.openInstrument()` opens a monophonic host voice. Send `note(state)` when pitch, register, volume or timbre changes, and send frequency zero on release. PalmNotes Duo's `tone.mjs` shows the harmonic coefficients and envelope parameters. The host renders a held note continuously between events. Close the handle when the instrument stops. Both APIs use the host's selected output and volume and require a host SDK that implements them.
+
 Apps that synthesize through `output.createNode(context)` must create the context with `sampleRate: 48000` and `sinkId: {type: "none"}`. The VRCH host selects and plays the physical output. Switching an existing context with `setSinkId` can be blocked by the App sandbox in newer Chromium. Only explicit SDK authorization errors should direct users to allow audio in Menu.
 
 Run the Drum 808 regression with the Pages checkout alongside this repository (or set `VRCH_PAGES_ROOT`):

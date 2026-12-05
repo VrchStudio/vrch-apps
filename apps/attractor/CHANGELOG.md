@@ -2,7 +2,7 @@
 
 ## 0.9.1
 
-- Music plays more steadily on mobile WebKit while the figure responds to it.
+- Music keeps playing while the figure redraws, including on desktop WebKit.
 
 ## 0.9.0
 

@@ -40,3 +40,10 @@ test('counts a partial quantum and joins consecutive empty quanta into one gap',
   assert.equal(node.audioCheck.missing,216);assert.equal(node.audioCheck.gaps,2);
   assert.equal(node.audioCheck.longest,208);
 });
+
+test('a sustained synth note must produce samples and note-off can be silent',async()=>{
+  const {node,render}=await speaker();
+  node.mode='synth';node.voice={target:392,level:0.7,sustain:1,partials:[1]};
+  render(128,0.1);render(0);assert.equal(node.audioCheck.missing,128);
+  node.voice.target=0;render(0);assert.equal(node.audioCheck.missing,128);
+});
