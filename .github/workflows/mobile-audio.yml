@@ -1,19 +1,22 @@
-name: Mobile WebKit audio
+name: Desktop Safari audio diagnostic
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   listen:
     runs-on: macos-15
-    timeout-minutes: 36
+    timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --prefix tests/mobile-webkit
-      - run: bash tests/mobile-webkit/start-ios.sh
-        timeout-minutes: 10
+      - name: Start desktop SafariDriver
+        run: |
+          sudo safaridriver --enable
+          /usr/bin/safaridriver -p 4444 > /tmp/safari-driver.log 2>&1 &
+          for n in {1..15}; do curl -sf http://127.0.0.1:4444/status && break || sleep 1; done
       - name: Record the playback worklet output
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
@@ -21,7 +24,7 @@ jobs:
         run: |
           set -eu
           mkdir -p captures
-          for app in attractor; do
+          for app in attractor palmnotes-duo; do
             if [[ "$app" == attractor ]]; then old=0.9.0; expected=d77d642a6cac11f5a208f66318af539d6c047554ccb469fb13acd4a1f8a12b16; else old=0.3.0; expected=17d54f3f5605eb54141654a91e015cc7d1458c90116237fbd323ee96ee1b9fd2; fi
             mkdir -p "old/apps/$app/src" "old/dist/$app"
             gh release download "$app-v$old" -p '*.vrchapp' -D "old/dist/$app"
@@ -33,22 +36,22 @@ jobs:
           unset GH_TOKEN
           for variant in old fixed; do
             if [[ "$variant" == old ]]; then export APP_SOURCE_ROOT="$PWD/old"; else export APP_SOURCE_ROOT="$PWD"; fi
-            for app in attractor; do
-              export LISTEN_GALLERY="$PWD/gallery-$variant"
-              python3 tests/listen_gallery.py "$APP_SOURCE_ROOT" "$LISTEN_GALLERY"
-              for trial in 1 2 3; do
+            for app in attractor palmnotes-duo; do
+              export LISTEN_GALLERY="$PWD/gallery-$app-$variant"
+              python3 tests/listen_gallery.py "$APP_SOURCE_ROOT" "$LISTEN_GALLERY" "$app"
+              for trial in 1; do
                 export LISTEN_DIR="$PWD/captures/$app-$variant-$trial"
                 mkdir -p "$LISTEN_DIR"
                 export AUDIO_REPORT="$LISTEN_DIR/result.jsonl"
-                node tests/mobile_audio_release.cjs --official "$app" || true
+                node tests/listen_mac.cjs --official "$app" || true
                 if [[ -s "$LISTEN_DIR/state.json" ]]; then break; fi
               done
             done
           done
-          for variant in old fixed; do for app in attractor; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
+          for variant in old fixed; do for app in attractor palmnotes-duo; do compgen -G "captures/$app-$variant-*/state.json" >/dev/null; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-speaker-captures
+          name: desktop-safari-captures
           path: captures/
           retention-days: 3
