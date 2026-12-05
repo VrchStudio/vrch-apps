@@ -1620,7 +1620,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.3.0",
+      "latest": "0.3.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1773,6 +1773,25 @@
             "updateApi": 2
           },
           "notes": "- K1 starts camera play and K2 selects the next voice."
+        },
+        "0.3.1": {
+          "version": "0.3.1",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.3.1",
+          "sourceCommit": "a4c64bdbade39fdd4488a50fe5cd0662aaae0341",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.3.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.3.1/palmnotes-duo-0.3.1.vrchapp",
+          "size": 16737957,
+          "sha256": "07accf647790cecfe717f89d8d26faf3f5170bb8905d26eb786c369dfeaff428",
+          "packageDigest": "07accf647790cecfe717f89d8d26faf3f5170bb8905d26eb786c369dfeaff428",
+          "revision": "f3350adf008a5ea5280f17132cf86f4f74ba2ceaaa1673da32ad0ddf1959d652",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Held notes play continuously until the hand gesture changes or is released."
         }
       },
       "guide": {
