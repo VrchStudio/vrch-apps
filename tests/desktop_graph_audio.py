@@ -136,8 +136,14 @@ def verify(browser,slug):
         if slug=='visuals-player':
             frame(app)
             mute=until(lambda:visible('#mute'),'music control')
-            click(mute)
-            if js("return document.querySelector('#mute').getAttribute('aria-pressed')==='true'"):click(mute)
+            def play_music():
+                state=js('return window.__visualsPlayer?.state()?.music')
+                if state and state.get('audible') and not state.get('muted'):return True
+                if js("return document.querySelector('#mute')?.getAttribute('aria-label')!=='Mute'"):
+                    js("document.querySelector('#mute').click()")
+                time.sleep(.6)
+                return False
+            until(play_music,'unmuted catalog music',15)
             frame()
         else: click_key()
         def reading():
