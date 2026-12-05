@@ -13,26 +13,11 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci --prefix tests/mobile-webkit
       - run: bash tests/mobile-webkit/start-ios.sh
-      - name: Install simulator touch driver
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v2.2.0 --repo cameroncooke/AXe -p AXe-macOS-v2.2.0-universal.tar.gz
-          echo "456772eeec29cc3a4bcdf7f8fa46dfea39aa5e21350feea027e7e7c2f1c76922  AXe-macOS-v2.2.0-universal.tar.gz" | shasum -a 256 -c -
-          mkdir axes
-          tar -xzf AXe-macOS-v2.2.0-universal.tar.gz -C axes
-          bin=$(find "$PWD/axes" -type f -name axe | head -1)
-          "$bin" --version
-          echo "AXE=$bin" >> "$GITHUB_ENV"
-          python3 -m venv python-axes
-          python-axes/bin/pip install pillow
-      - run: node tests/diagnose_ios_hid.cjs
+      - run: node tests/diagnose_ios_retest.cjs
         env:
           NODE_PATH: ${{ github.workspace }}/tests/mobile-webkit/node_modules
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: audio-hid
-          path: |
-            hid.json
-            trial-*.png
+          name: element-tap
+          path: retest.json

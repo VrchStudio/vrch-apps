@@ -213,7 +213,7 @@ async function launchIOS(playground,packagePath){
       }else if(!options?.delay&&button)await activate(el);
       else await pointer(el,options?.delay);
     });
-    const control={first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
+    const control={nativeTap:()=>withElement(el=>command("/element/"+el[elementId]+"/click",{})),first:()=>control,filter:({hasText})=>locator(frame,css,hasText),tap:click,click,tapIfVisible:()=>tryElement(frame==='app'&&pattern?.test('Tap to start sound')?el=>pointer(el):activate),
       isVisible:()=>inFrame(frame,async()=>!!await find(),true),waitFor:()=>withElement(async()=>{}),
       getAttribute:name=>inFrame(frame,async()=>{const el=await find();return el?sync('return arguments[0].getAttribute(arguments[1])',[el,name]):null;}),
       innerText:()=>inFrame(frame,()=>sync('return document.body?.innerText||""')),

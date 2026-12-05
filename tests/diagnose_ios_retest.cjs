@@ -13,7 +13,7 @@ async function run(mode,count){
       const row={mode,trial,runtime:ctx.audioRuntime,stages:[]};records.push(row);save();
       try{
         const u=new URL(mode==='meter'?ctx.playgroundURL:origin);
-        u.searchParams.set('app','ferrofluid');if(mode==='meter')u.searchParams.set('view','2d');
+        u.searchParams.set('app','ferrofluid');if(mode==='meter'||trial!==2)u.searchParams.set('view','2d');
         await page.goto(u.href);
         await page.waitForFunction(()=>window.vrchSimulator?.state().official?.slug==='ferrofluid'&&window.vrchSimulator.state().shell?.active,null,{timeout:60000});
         await app.locator('#pressRow:not([hidden])').waitFor();
@@ -34,7 +34,7 @@ async function run(mode,count){
             return result;
           };
         });
-        const click=control=>control.click({delay:90});
+        const click=control=>control.nativeTap();
         const stage=async(name,wait=3500)=>{
           await page.waitForTimeout(wait);
           const host=await page.evaluate(()=>({t:performance.now(),...window.audioRetest,sessions:window.audioCheckSessions,
@@ -47,16 +47,14 @@ async function run(mode,count){
         await stage('open without interaction');
         if(row.stages.at(-1).host.onboarding){
           await click(page.locator('[data-first-run="close"]'));await stage('dismiss introduction');
-          if(row.stages.at(-1).host.onboarding)throw Error('Introduction still covering K1');
+          if(row.stages.at(-1).host.onboarding){
+            await page.locator('[data-first-run="close"]').tap();await stage('dismiss intro via accessibility');
+            if(row.stages.at(-1).host.onboarding)throw Error('Introduction still covering K1');
+          }
         }
-        const projected=await page.evaluate(()=>window.vrchSimulator.state().view==='3d'&&!!document.querySelector('#hardwareShell').k4e4Model);
-        if(projected){
-          await page.evaluate(()=>document.querySelector('#hardwareShell').scrollIntoView({block:'center'}));
-          await page.waitForTimeout(350);
-          const point=await page.evaluate(()=>document.querySelector('#hardwareShell').k4e4Model.locate('K1'));
-          if(!point)throw Error('Visible model K1 is missing');
-          row.k1Point=point;save();await ctx.tapViewport(point.x,point.y);
-        }else await click(ctx.hardware('K1'));
+        // For the 3D view tap the App's labelled onscreen play button.
+        row.control=trial===2&&mode==='public'?'App play button':'host K1';
+        await click(row.control==='host K1'?ctx.hardware('K1'):app.locator('#groove'));
         let audible=await stage('one K1 pointer press');
         if(!audible)audible=await stage('wait without touching again',6000);
         if(!audible){
@@ -75,4 +73,4 @@ async function run(mode,count){
     }
   }finally{await browser.close();}
 }
-(async()=>{await run('public',3);})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{await run('public',3);await run('meter',1);})().catch(e=>{console.error(e);process.exitCode=1;});
