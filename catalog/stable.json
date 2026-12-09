@@ -2484,7 +2484,7 @@
     },
     "a591c7e9-3faa-4207-a1c2-2a88153ed934": {
       "slug": "shader-editor",
-      "latest": "0.4.0",
+      "latest": "0.4.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2656,6 +2656,25 @@
             "updateApi": 2
           },
           "notes": "- Use the four keys to choose a visual, change editing mode, save, and retry tracking."
+        },
+        "0.4.1": {
+          "version": "0.4.1",
+          "name": "Shader Editor",
+          "tag": "shader-editor-v0.4.1",
+          "sourceCommit": "d9b6a77e2dca14d56e8e121d3ddafae66f3cb207",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/shader-editor-v0.4.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/shader-editor-v0.4.1/shader-editor-0.4.1.vrchapp",
+          "size": 33292133,
+          "sha256": "c1e2dde6a28d4be469c27e80bbcdf89ccd3e191473c7b1178ae24440269db80e",
+          "packageDigest": "c1e2dde6a28d4be469c27e80bbcdf89ccd3e191473c7b1178ae24440269db80e",
+          "revision": "4a8281f5a20ca3b06ab84ab38fb5010f9ffdbf4c816955512381270fc6201345",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Choosing a work from My Visuals right after opening the picker no longer stops saving; the chosen visual always shows.\n- A work from My Visuals with its own pictures shows them in Image A and B; a camera or channel replaces one, None brings it back.\n- Works made with Vibing Art audio respond to the audio input as they were made to, with the same beats on a second screen.\n- A work from My Visuals with its own colors, background or blending shows that look in the preview and on a second screen; saving keeps it.\n- Visuals you saved in this App also appear in My Visuals, where the Console and other Apps can open them; your saves here stay as they were."
         }
       },
       "guide": {
