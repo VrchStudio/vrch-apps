@@ -4184,7 +4184,7 @@
     },
     "b5ad6149-dc87-473a-87c0-c1a6cf3fdf6c": {
       "slug": "visuals-player",
-      "latest": "0.7.0",
+      "latest": "0.7.1",
       "versions": {
         "0.1.3": {
           "version": "0.1.3",
@@ -4679,6 +4679,25 @@
             "updateApi": 2
           },
           "notes": "- Press K1 to play music or toggle mute."
+        },
+        "0.7.1": {
+          "version": "0.7.1",
+          "name": "Visuals Player",
+          "tag": "visuals-player-v0.7.1",
+          "sourceCommit": "d9b6a77e2dca14d56e8e121d3ddafae66f3cb207",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/visuals-player-v0.7.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/visuals-player-v0.7.1/visuals-player-0.7.1.vrchapp",
+          "size": 41410281,
+          "sha256": "aeff88a347fe5fc84efb773d40988ed890bfaba02a0579c09b18573b83528b25",
+          "packageDigest": "aeff88a347fe5fc84efb773d40988ed890bfaba02a0579c09b18573b83528b25",
+          "revision": "0d6db49409a9204f9f8070a0d761434c5a43e90208e510ed8fa845ce0e827809",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- A work from My Visuals with its own pictures plays with them; the camera replaces them while it is on.\n- Works made with Vibing Art audio move with the built-in music or Mic / Line in as they were made to.\n- A second screen shows the same beats as Player, also when it opens partway through a track.\n- A work from My Visuals with its own colors, background or blending plays with that look, here and on a second screen."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPlZpc3VhbHMgUGxheWVyPC90aXRsZT4KICA8cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMjYiIGhlaWdodD0iMjIiIHJ4PSIyIiBzdHJva2U9IiNkZWRlZGUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik02IDIyYzMtNiA2LTYgOSAwczYgNiAxMCAwIiBzdHJva2U9IiM4NTg1ODUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNiAxN2MzLTYgNi02IDkgMHM2IDYgMTAgMCIgc3Ryb2tlPSIjZGVkZWRlIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTcgOC41djVsNC0yLjV6IiBmaWxsPSIjZmYxNDkzIi8+Cjwvc3ZnPgo=",
