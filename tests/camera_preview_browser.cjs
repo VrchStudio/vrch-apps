@@ -96,6 +96,29 @@ function build(app) {
         if (app === 'hardware-check') assert.match(text, /Launch on the device to test its camera/);
       }
       await page.screenshot({path: path.join(OUT, app + (capture ? '-camera' : '-preview') + '.png')});
+      if (app === 'body-vibes' && capture) {
+        const k1 = page.locator('[data-input="K1"]');
+        const output = await (await page.locator('#outputMount iframe').elementHandle()).contentFrame();
+        const stop = async () => {
+          await k1.click();
+          await frame.waitForFunction(() => BodyVibesDiagnostics.snapshot().phase === 'ready');
+          await page.waitForFunction(() => videoTracks.every(t => t.readyState === 'ended'));
+          await output.waitForFunction(() => {
+            const c = document.querySelector('canvas');
+            return c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[1] === 17;
+          });
+        };
+        await output.waitForFunction(() => bodyVibesOutput.drawn > 0);
+        await stop();
+        await page.screenshot({path: path.join(OUT, 'body-vibes-standby.png')});
+        const drawn = await output.evaluate(() => bodyVibesOutput.drawn);
+        const frames = await frame.evaluate(() => BodyVibesDiagnostics.snapshot().metrics.frames);
+        await k1.click();
+        await live();
+        await frame.waitForFunction(n => BodyVibesDiagnostics.snapshot().phase === 'live' && BodyVibesDiagnostics.snapshot().metrics.frames > n, frames);
+        await output.waitForFunction(n => bodyVibesOutput.drawn > n, drawn);
+        await stop();
+      }
       assert.deepEqual(errors, [], app + ' ' + JSON.stringify(errors));
       assert.deepEqual(routine.loud, [], app + ' routine tracking logs stay at debug level');
       if (capture) assert.ok(routine.quiet > 0, app + ' tracking logs are observed');

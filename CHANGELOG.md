@@ -10,6 +10,8 @@
 
 ### Changed
 
+- Press K1 to start or stop a Body Vibes performance.
+
 - Audio App releases flag inconclusive iPhone checks and block on repeatable playback faults.
 
 ### Added

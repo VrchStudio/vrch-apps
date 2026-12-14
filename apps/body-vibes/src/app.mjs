@@ -10,7 +10,7 @@ const POSE_POINTS=[0,11,12,13,14,15,16,23,24];
 const canvas=$('stage'),ctx=canvas.getContext('2d'),source=document.createElement('canvas'),sc=source.getContext('2d');
 const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
 let config,instrument,width=480,height=432,points=[],camera,output,ac,player,tracker,sink,phase='loading',closed=false,lastFrame=0,visualTime=0,previousTime=0;
-let calibrationKeyDown=false;
+let playKeyDown=false,calibrationKeyDown=false;
 let sensitivity=50,sensitivityVersion=0,sensitivityEdit=0,sensitivitySavedEdit=0,sensitivityReady=false,sensitivitySaving=false,sensitivitySaveIssue=false,sensitivitySaveTimer,sensitivityMonitorTimer;
 let calibrationFeedbackUntil=0;
 let cameraArea={top:36,bottom:320},cameraRect=null;
@@ -40,7 +40,8 @@ function result(data){
 }
 async function release(){
   const parts={player,tracker,camera,output,ac};player=tracker=camera=output=ac=sink=null;
-  parts.player?.port.postMessage({type:'stop'});parts.tracker?.close();
+  if(parts.player){parts.player.port.onmessage=null;parts.player.port.postMessage({type:'stop'});}
+  parts.tracker?.close();
   await Promise.allSettled([parts.camera?.close(),parts.output?.close(),parts.ac?.close()]);
 }
 // Opening links must not ask for the camera before the visitor acts: the App waits in 'ready' until K1.
@@ -50,7 +51,29 @@ function failureText(error){
   if(error?.code==='camera_unavailable'||error?.code==='camera_closed')return ['No camera picture.','Connect a camera, then press K1 to try again.'];
   return ['Let’s try again.','Check camera and sound in Menu, then press K1.'];
 }
-function fail(error){if(closed||phase==='error'||phase==='preview')return;if(error?.code!=='camera_closed'&&error?.code!=='permission_required')console.error('BODY VIBES',error);phase='error';audio={bass:0,synth:0,vocal:0};void release();prompt(...failureText(error));renderSensitivity();$('tracking').textContent='STOPPED';for(const key of ['bass','synth','vocal']){$(key).classList.remove('active');$(key+'-value').textContent='OFF';$(key+'-meter').style.width='0';}}
+function resetPerformance(){
+  lastFrame=lastResult=calibrationFeedbackUntil=0;points=[];cameraRect=null;
+  audio={bass:0,synth:0,vocal:0,frequency:0};instrument?.lose();
+  shareLive();renderCalibration(performance.now());
+  $('tone-value').textContent='WARM';$('tone-position').style.left='50%';
+  for(const key of ['bass','synth','vocal']){
+    $(key).classList.remove('active');$(key+'-value').textContent='OFF';$(key+'-meter').style.width='0';
+  }
+}
+function fail(error){
+  if(closed||['error','preview','stopping'].includes(phase))return;
+  if(error?.code!=='camera_closed'&&error?.code!=='permission_required')console.error('BODY VIBES',error);
+  phase='error';resetPerformance();void release();prompt(...failureText(error));renderSensitivity();$('tracking').textContent='STOPPED';
+}
+function standby(){
+  phase='ready';$('tracking').textContent='HALF BODY';$('vocal-value').textContent='READY';
+  prompt('Your body is the instrument.','Press K1 to begin.');renderSensitivity();prepare();
+}
+async function stopPerformance(){
+  phase='stopping';resetPerformance();prompt('','');$('tracking').textContent='STOPPED';renderSensitivity();
+  await release();
+  if(!closed)standby();
+}
 async function start(){
   try{
     await sdk.ready();resize();layoutCamera();const response=await fetch(new URL('instrument.json',import.meta.url));if(!response.ok)throw Error('Instrument unavailable');config=await response.json();instrument=new BodyInstrument(config.gestures);
@@ -58,7 +81,7 @@ async function start(){
     for(const key of ['bass','synth','vocal'])document.documentElement.style.setProperty('--'+key,config.colors[key]);
     // A browser Preview that hands this App its own camera plays like the device; without one it stays a preview.
     if(sdk.context.mode==='preview'&&!await sdk.camera.devices().then(()=>true,()=>false)){phase='preview';prompt('Your body is the instrument.','Launch on the device to play with your arms.');return;}
-    phase='ready';prompt('Your body is the instrument.','Press K1 to begin.');renderSensitivity();prepare();
+    standby();
   }catch(error){fail(error);}
 }
 // Music and tracking load while the App waits for K1: they need no permission, and loading them with the sound
@@ -117,7 +140,7 @@ function normalizeSensitivity(value){
 function renderSensitivity(){
   clearTimeout(sensitivityMonitorTimer);
   sensitivityMonitorTimer=setTimeout(()=>{
-    if(!closed&&config)void sdk.monitor.set({E1:{label:sensitivitySaveIssue?'Not saved':config.controls.toneSensitivity.label,value:sensitivity+'%'},K1:{label:phase==='ready'?'Start':phase==='error'?'Retry':''},K2:{label:phase==='live'?'Calibrate':''}}).catch(()=>{});
+    if(!closed&&config)void sdk.monitor.set({E1:{label:sensitivitySaveIssue?'Not saved':config.controls.toneSensitivity.label,value:sensitivity+'%'},K1:{label:phase==='ready'?'Play':phase==='live'?'Stop':phase==='error'?'Retry':''},K2:{label:phase==='live'?'Calibrate':''}}).catch(()=>{});
   },32);
 }
 async function loadSensitivity(){
@@ -159,12 +182,20 @@ function startCalibration(){
 if(!isOutput)$('calibrate-tone').addEventListener('click',startCalibration);
 if(!isOutput)sdk.controls.onEvent(event=>{
   if(event.type==='rotate'&&event.control==='E1'){adjustSensitivity(event.delta);return;}
-  if(event.control==='K1' && event.type==='down' && (phase==='ready'||phase==='error'))void begin();
+  if(event.control==='K1'){
+    if(event.type==='up'||event.type==='cancel')playKeyDown=false;
+    else if(event.type==='down'&&!playKeyDown){
+      playKeyDown=true;
+      if(phase==='live')void stopPerformance();
+      else void begin();
+    }
+    return;
+  }
   if(event.control!=='K2')return;
   if(event.type==='up'||event.type==='cancel')calibrationKeyDown=false;
   else if(event.type==='down'&&!calibrationKeyDown){calibrationKeyDown=true;startCalibration();}
 });
-addEventListener('blur',()=>{calibrationKeyDown=false;});
+addEventListener('blur',()=>{playKeyDown=calibrationKeyDown=false;});
 function renderIndicators(v){
   const bassPending=v.bassPending,synthPending=v.synthPending,vocalPending=['BOTH','VOCAL_READY','VOCAL_HOLD'].includes(v.mode);
   const bassOn=audio.bass>.015,synthOn=audio.synth>.015,vocalOn=audio.vocal>.02;
@@ -180,7 +211,7 @@ function renderIndicators(v){
 }
 function draw(now){
   requestAnimationFrame(draw);const delta=Math.min(.05,(now-previousTime)/1000||0);previousTime=now;
-  renderCalibration(now);shareLive();if(phase==='error')return;
+  renderCalibration(now);shareLive();
   const v=instrument?(phase==='live'?instrument.tick(now):instrument.snapshot()):null;
   if(phase==='live'){if(v.mode!==lastAppliedMode&&['FRAME','RESET'].includes(v.mode))apply(v,now);renderIndicators(v);}
   ctx.fillStyle='#111';ctx.fillRect(0,0,width,height);
@@ -235,7 +266,7 @@ async function startOutput(){
   relay?.onMessage(({kind,data}={})=>{
     if(!data||typeof data!=='object')return;
     if(kind==='state'){live=data.live===true;stats.followed++;if(!live){pose=[];pictures.clear();sound={levels:[0,0,0],bass:0,synth:0,vocal:0};}return;}
-    if(pictures.take(data))return;
+    if(!live||pictures.take(data))return;
     if(data.t==='pose'&&Array.isArray(data.p)){
       pose=[];POSE_POINTS.forEach((index,i)=>{const q=data.p[i];if(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite))pose[index]=[q[0],q[1],0,q[2]];});
       poseAt=performance.now();tone=Number.isFinite(data.b)?Math.max(0,Math.min(1,data.b)):.5;stats.poses++;stats.visible=pose.filter(q=>visiblePoint(q)).length;
@@ -260,5 +291,5 @@ async function startOutput(){
 }
 globalThis.BodyVibesDiagnostics={snapshot:()=>({phase,gesture:instrument?.snapshot(),audio:{...audio},viewport:{width,height},cameraRect:cameraRect?{...cameraRect}:null,audioState:ac?.state,metrics:structuredClone(metrics)})};
 addEventListener('pagehide',()=>{closed=true;clearTimeout(sensitivitySaveTimer);clearTimeout(sensitivityMonitorTimer);void release();},{once:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){calibrationKeyDown=false;instrument?.lose();player?.port.postMessage({type:'stop'});}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){playKeyDown=calibrationKeyDown=false;instrument?.lose();player?.port.postMessage({type:'stop'});}});
 if(isOutput)void startOutput();else{requestAnimationFrame(draw);void start();}

@@ -5,7 +5,7 @@
   "data_schema_version": 1,
   "id": "95d295da-7cf2-40ec-934a-07818d892b68",
   "name": "BODY VIBES",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "roles": [
     "output"
   ],
@@ -56,8 +56,8 @@
             "action": "Hold both hands clearly above the top of your head to switch to vocals. Once playing, vocals continue if your hands leave through the top of the picture while your head and shoulders stay visible. Bring either hand back below your head to stop vocals."
           },
           {
-            "control": "K1 · Press",
-            "action": "Start tracking, or retry after a camera or sound error."
+            "control": "K1 · Play / Stop",
+            "action": "Press to play. Press again to stop the music, turn off the camera and return to standby. After a camera or sound error, press to retry."
           },
           {
             "control": "K2 · Press / CALIBRATE",
