@@ -18,17 +18,37 @@ const assert=require('node:assert/strict'),path=require('node:path'),{spawn}=req
    window.peak=0;window.meters=[];const N=AudioWorkletNode;window.AudioWorkletNode=class extends N{constructor(c,n,o){super(c,n,o);if(o?.processorOptions?.mode==='playback'){const m=c.createAnalyser();this.connect(m);meters.push(m);}}};function sample(){for(const m of meters){const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);for(const v of a)peak=Math.max(peak,Math.abs(v));}requestAnimationFrame(sample);}requestAnimationFrame(sample);
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(config.url);
+  const k1=()=>page.evaluate(()=>{emit(64,127);emit(64,0);});
+  const label=(key,text)=>page.waitForFunction(([key,text])=>document.querySelector('[data-monitor-control='+key+'] .live-console-vibectrl-monitor__label')?.textContent===text,[key,text],{timeout:5000});
   async function launch(){await page.getByRole('button',{name:'Launch',exact:true}).click();await page.waitForSelector('#mount iframe');const frame=page.frames().find(f=>f.url().includes('/r/'));await frame.waitForFunction(()=>!!globalThis.BodyVibesDiagnostics);const start=page.getByRole('dialog').getByRole('button',{name:'Start',exact:true});if(await start.count())await start.click();
    // Opening must not ask for the camera: the App waits for K1 (CC 64) before it opens camera and sound.
    await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='ready',null,{timeout:30000});await page.waitForTimeout(2000);
    assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().phase),'ready');assert.match(await frame.evaluate(()=>document.body.innerText),/Press K1 to begin/);
-   await page.evaluate(()=>{emit(64,127);emit(64,0);});return frame;}
+   await label('K1','Play');await k1();return frame;}
   let frame=await launch();
   if(process.env.EXPECT_BASELINE_FAILURE){await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='error',null,{timeout:60000});assert.ok(await frame.evaluate(()=>sinkSwitches>0));console.log('PASS original BODY VIBES reproduces SDK sink-switch refusal');return;}
   await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='live'&&BodyVibesDiagnostics.snapshot().metrics.frames>2,null,{timeout:60000});assert.equal(await frame.evaluate(()=>sinkSwitches),0);
   await frame.evaluate(()=>{window.stimulated=true;window.voiceTimer=setInterval(()=>sendVoice({type:'voices',bass:1,synth:1,vocal:0,brightness:.5,leaseMs:250}),40);});await page.waitForFunction(()=>peak>.003);await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().audio.playing);const peak=await page.evaluate(()=>peak);
   await frame.evaluate(()=>{clearInterval(voiceTimer);window.stimulated=false;sendVoice({type:'stop'});});await frame.waitForFunction(()=>!BodyVibesDiagnostics.snapshot().audio.playing);const position=await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().audio.position);await page.waitForTimeout(250);assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().audio.position),position);
   await page.evaluate(()=>emit(20,1));let saved;for(let i=0;i<60;i++){saved=await frame.evaluate(()=>VrchApp.data.get('tone-sensitivity'));if(saved.value===55)break;await page.waitForTimeout(50);}assert.equal(saved.value,55);
-  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='live',null,{timeout:60000});assert.equal((await frame.evaluate(()=>VrchApp.data.get('tone-sensitivity'))).value,55);assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().gesture.toneSensitivity),.55);assert.deepEqual(errors,[]);console.log('PASS BODY VIBES real camera/model/stems/SDK PCM, fade-stop position, sensitivity save and reopen; peak='+peak);
+  await label('K1','Stop');await label('K2','Calibrate');
+  await frame.evaluate(()=>{window.stimulated=true;window.voiceTimer=setInterval(()=>sendVoice({type:'voices',bass:1,synth:1,vocal:0,brightness:.5,leaseMs:250}),40);});
+  await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().audio.bass>.1);
+  await k1();
+  await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='ready');
+  await frame.evaluate(()=>{clearInterval(voiceTimer);window.stimulated=false;});
+  await label('K1','Play');await label('K2','');
+  assert.deepEqual(await frame.evaluate(()=>[stemNode.context.state,BodyVibesDiagnostics.snapshot().cameraRect,document.querySelector('#calibrate-tone').disabled,document.querySelectorAll('.voice.active').length]),['closed',null,true,0]);
+  const paused=await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().metrics.frames);
+  await page.waitForTimeout(300);
+  assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().metrics.frames),paused);
+  await k1();await frame.waitForFunction(n=>BodyVibesDiagnostics.snapshot().phase==='live'&&BodyVibesDiagnostics.snapshot().metrics.frames>n,paused,{timeout:60000});
+  await label('K1','Stop');
+  assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().gesture.toneSensitivity),.55);
+  await page.evaluate(()=>{peak=0;});
+  await frame.evaluate(()=>{window.stimulated=true;window.voiceTimer=setInterval(()=>sendVoice({type:'voices',bass:1,synth:1,vocal:0,brightness:.5,leaseMs:250}),40);});
+  await page.waitForFunction(()=>peak>.003);
+  await frame.evaluate(()=>{clearInterval(voiceTimer);window.stimulated=false;});
+  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));await page.getByRole('dialog').getByRole('button',{name:/^Exit(?: App)?$/}).click();await page.waitForSelector('#library:not([hidden])');frame=await launch();await frame.waitForFunction(()=>BodyVibesDiagnostics.snapshot().phase==='live',null,{timeout:60000});assert.equal((await frame.evaluate(()=>VrchApp.data.get('tone-sensitivity'))).value,55);assert.equal(await frame.evaluate(()=>BodyVibesDiagnostics.snapshot().gesture.toneSensitivity),.55);assert.deepEqual(errors,[]);console.log('PASS BODY VIBES real camera/model/stems/SDK PCM, fade-stop position, K1 stop and replay, sensitivity save and reopen; peak='+peak);
  }finally{await browser.close();driver.stdin.end();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.7.1
+
+- Press K1 again to stop the performance and turn off the camera without leaving Body Vibes.
+
 ## 0.7.0
 
 - K1 starts or retries tracking and K2 calibrates the midpoint when live.
