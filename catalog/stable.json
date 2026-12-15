@@ -1853,7 +1853,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.7.0",
+      "latest": "0.7.1",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2044,6 +2044,25 @@
             "updateApi": 2
           },
           "notes": "- K1 starts or retries tracking and K2 calibrates the midpoint when live."
+        },
+        "0.7.1": {
+          "version": "0.7.1",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.1",
+          "sourceCommit": "4c2144cdc5bdf47b8ec59a2828e8108388f3fc8d",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.1/body-vibes-0.7.1.vrchapp",
+          "size": 43696272,
+          "sha256": "9811944f01fc1f455a0eb8e14c65eb71f4e74946bcdf6390dc372b231dc92e3a",
+          "packageDigest": "9811944f01fc1f455a0eb8e14c65eb71f4e74946bcdf6390dc372b231dc92e3a",
+          "revision": "adb23a6676d482b26820f67d7c6969b66c9d53abcea77425de29d14437590735",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 again to stop the performance and turn off the camera without leaving Body Vibes."
         }
       },
       "guide": {
@@ -2086,8 +2105,8 @@
                 "action": "Hold both hands clearly above the top of your head to switch to vocals. Once playing, vocals continue if your hands leave through the top of the picture while your head and shoulders stay visible. Bring either hand back below your head to stop vocals."
               },
               {
-                "control": "K1 · Press",
-                "action": "Start tracking, or retry after a camera or sound error."
+                "control": "K1 · Play / Stop",
+                "action": "Press to play. Press again to stop the music, turn off the camera and return to standby. After a camera or sound error, press to retry."
               },
               {
                 "control": "K2 · Press / CALIBRATE",
