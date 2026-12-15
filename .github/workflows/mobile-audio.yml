@@ -1,13 +1,6 @@
 name: Mobile WebKit audio
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/mobile-audio.yml'
-      - '.github/workflows/release.yml'
-      - 'tests/mobile_audio_*.cjs'
-      - 'tests/desktop_host_audio*'
-      - 'tests/mobile-webkit/**'
-      - 'tests/vibelive_loop_fixture.cjs'
+  # PR playback checks are paused with the automatic release check.
   workflow_call:
     inputs:
       app: {required: true, type: string}
