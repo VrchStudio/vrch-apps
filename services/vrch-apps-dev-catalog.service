@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh the dev-3090 Playground catalog from checked Apps dev pushes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B %h/.local/lib/vrch-apps-dev-catalog/sync_dev_catalog.py
+Environment=GIT_TERMINAL_PROMPT=0
+NoNewPrivileges=yes
+TimeoutStartSec=5min

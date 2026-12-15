@@ -357,11 +357,11 @@ def update_catalog(catalog, release):
     return result
 
 
-def catalog_metadata(catalog):
+def catalog_metadata(catalog, root=None):
     """Generate presentation metadata only from the exact published source."""
     result=json.loads(json.dumps(catalog))
     for identifier,app in result['apps'].items():
-        manifest,records,revision=source(app['slug'],root=ROOT)
+        manifest,records,revision=source(app['slug'],root=root or ROOT)
         latest=app['versions'][app['latest']]
         if manifest['id']!=identifier or manifest['version']!=app['latest'] or revision!=latest['revision']:
             continue
@@ -502,25 +502,25 @@ def publish(app,version):
     print(json.dumps({'release':release['releaseUrl'],'catalog':'published','sha256':release['sha256']}))
 
 
-def build_candidates():
+def build_candidates(root=ROOT):
     """Build an immutable dev snapshot, retaining all stable revisions for upgrades."""
-    if command('git', 'branch', '--show-current') != 'dev' or command('git', 'status', '--porcelain'):
+    if command('git', 'branch', '--show-current', cwd=root) != 'dev' or command('git', 'status', '--porcelain', cwd=root):
         raise ValueError('Build candidates from committed source on dev.')
-    commit = command('git', 'rev-parse', 'HEAD')
-    parent = ROOT / 'dist/candidates'
+    commit = command('git', 'rev-parse', 'HEAD', cwd=root)
+    parent = root / 'dist/candidates'
     parent.mkdir(parents=True, exist_ok=True)
     target = parent / commit
     base = CANDIDATES + commit + '/'
-    catalog = read_json(ROOT / 'catalog/stable.json')
+    catalog = read_json(root / 'catalog/stable.json')
     with tempfile.TemporaryDirectory(dir=parent) as staging:
         out = Path(staging)
         migrated = []
-        for manifest_path in sorted((ROOT / 'apps').glob('*/src/app.json')):
+        for manifest_path in sorted((root / 'apps').glob('*/src/app.json')):
             slug = manifest_path.parents[1].name
             manifest = read_json(manifest_path)
             if manifest.get('requires_app_keys') != 4:
                 continue
-            package, release = build(slug, output=out / 'packages' / slug, source_commit=commit)
+            package, release = build(slug, root=root, output=out / 'packages' / slug, source_commit=commit)
             release.update(assetUrl=base + 'packages/' + slug + '/' + package.name,
                            releaseUrl=f'https://github.com/{REPOSITORY}/commit/{commit}')
             save_json(package.parent / 'release.json', release)
@@ -534,10 +534,10 @@ def build_candidates():
             migrated.append(slug)
         if not migrated:
             raise ValueError('No four-key Apps in this snapshot.')
-        catalog = catalog_metadata(catalog)
+        catalog = catalog_metadata(catalog, root=root)
         catalog['sourceCommit'] = commit
         write_catalog_index(catalog, root=out, asset_base=base + 'catalog/assets/')
-        playground = write_playground_catalog(catalog, output_root=out, candidate_base=base)
+        playground = write_playground_catalog(catalog, root=root, output_root=out, candidate_base=base)
         playground['sourceCommit'] = commit
         save_json(out / 'catalog/playground.json', playground)
         if target.exists():
@@ -546,7 +546,7 @@ def build_candidates():
                     raise ValueError('Existing snapshot differs at ' + str(path.relative_to(out)))
         else:
             out.rename(target)
-    print(target)
+    return target
 
 
 def main():
@@ -556,7 +556,7 @@ def main():
     parser.add_argument('--version')
     args=parser.parse_args()
     if args.action == 'candidates':
-        build_candidates()
+        print(build_candidates())
         return
     if args.action=='index':
         catalog=read_json(ROOT/'catalog/stable.json')

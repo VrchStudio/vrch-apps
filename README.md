@@ -67,6 +67,22 @@ Edit the App in `apps/<app>/src/`. Its `app.json` is the source of truth for its
 
 Hardware Check 1.6.1 builds to SHA256 `e5cf9d6b4ca9a2908afb65774e743badaa4276d6c1c9e839d4ff990658a7802f` and content revision `8ab39b62a645194f314ba560eebee0bef0bd590b9b4fdea109e1e20e31913fa5`.
 
+## Development Playground
+
+On dev-3090 the user timer checks the latest **Check Apps** push run on `dev` every two minutes. A successful run builds the exact branch head in a temporary clone with the installed candidate builder. The service checks package digests and both catalogs before switching `current.json`. Pending checks and failed builds leave the previous snapshot available. Unchanged packages share disk space. This only affects the development Playground and clients using the candidate channel.
+
+Install or refresh the service on dev-3090 from the reviewed Apps checkout after changes to the builder or these units. Normal App pushes need no manual deployment.
+
+```sh
+install -Dm644 -t ~/.local/lib/vrch-apps-dev-catalog tools/apps.py tools/sync_dev_catalog.py
+install -Dm644 -t ~/.config/systemd/user services/vrch-apps-dev-catalog.{service,timer}
+systemctl --user daemon-reload
+systemctl --user enable --now vrch-apps-dev-catalog.timer
+systemctl --user start vrch-apps-dev-catalog.service
+```
+
+The user account needs `gh` read access to the public workflow runs. The service uses `~/data/vrch-apps` as a Git object cache and publishes under `~/data/vrch-web-viewer-pages/static/apps-catalog/candidates`. Check the last run with `journalctl --user -u vrch-apps-dev-catalog.service -n 20`. To pause refreshes, run `systemctl --user disable --now vrch-apps-dev-catalog.timer`.
+
 ## Publish
 
 After testing and pushing the intended source commit to `main`, choose **Actions → Release App → Run workflow**, supply the App directory, its version and the full source commit SHA. Or use authenticated GitHub CLI through this single command:

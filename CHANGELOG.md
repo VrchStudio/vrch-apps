@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- The development Playground picks up new App builds after checks pass.
+
 - New four-key Apps appear in the development Playground catalog.
 
 ### Changed
