@@ -33,6 +33,9 @@
     "midi-monitor": {
       "category": "tools"
     },
+    "lightbend": {
+      "category": "visuals"
+    },
     "visuals-player": {
       "category": "visuals",
       "featured": 1,

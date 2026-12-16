@@ -20,6 +20,8 @@
 
 ### Added
 
+- Draw and bend a strand of light with LightBend in the Playground.
+
 - Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
 - The iPhone audio check can start playback through an App’s onscreen controls.
 
