@@ -26,13 +26,46 @@ async function run() {
   });
   await context.addInitScript(() => {
     if (window === top) localStorage.setItem('vrch-playground-output-format', JSON.stringify({ratio:'16:9',size:720}));
+    if (window === top) {
+      // Substitute only the microphone. Analysis runs on the host worklet's SDK blocks.
+      window.captures = 0;
+      navigator.mediaDevices.getUserMedia = async () => {
+        if (++window.captures === 1) throw new DOMException('Declined','NotAllowedError');
+        const ctx = new AudioContext({sampleRate:48000});
+        const dest = ctx.createMediaStreamDestination();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        gain.gain.value = 0;
+        osc.frequency.value = 90;
+        osc.connect(gain).connect(dest);osc.start();
+        await ctx.resume();
+        window.tone = (amplitude, hits=0) => {
+          const start = ctx.currentTime + .02;
+          gain.gain.cancelScheduledValues(0);
+          gain.gain.setValueAtTime(amplitude, start);
+          for (let i=0;i<hits;i++) {
+            gain.gain.setValueAtTime(amplitude, start + i*.4);
+            gain.gain.setValueAtTime(0, start + i*.4 + .09);
+          }
+        };
+        window.track = dest.stream.getAudioTracks()[0];
+        return dest.stream;
+      };
+    }
+    window.flashes = [];
     const send = MessagePort.prototype.postMessage;
     MessagePort.prototype.postMessage = function (msg, ...args) {
-      if (msg?.type === 'sdk_output') {
+      if (msg?.type === 'sdk_output' && msg.kind === 'event') {
+        if (msg.data.beat && msg.data.beat !== flashes.at(-1)) flashes.push(msg.data.beat);
+        window.light = msg.data;
+      }
+      if (msg?.type === 'sdk_output' && msg.kind === 'state') {
         window.sent = structuredClone(msg.data);
         window.biggest = Math.max(window.biggest || 0, JSON.stringify(msg.data).length);
       }
-      if (msg?.type === 'sdk_event' && msg.event === 'output') window.received = msg.data.data;
+      if (msg?.type === 'sdk_event' && msg.event === 'output') {
+        if (msg.data.kind === 'state') window.received = msg.data.data;
+        else window.remoteLight = msg.data.data;
+      }
       // Playground switches have no pressure channel. Feed calibrated device values
       // into the same MessagePort used by the preceding virtual encoder event.
       if (msg?.type === 'sdk_event' && msg.event === 'controls') {
@@ -230,6 +263,50 @@ async function run() {
     await draw();
     assert.deepEqual((await state()).knobs,[3,-2,0,0]);
     await turn(3,15);
+    assert.equal(await p.evaluate(()=>captures),0,'Visual only at launch');
+    const e2 = p.locator('[data-hardware=encoders] button').nth(1);
+    const startAudio = p.locator('#modal').getByRole('button',{name:'Start',exact:true});
+    const press = async () => {
+      await e2.click({delay:70});await pause(350);
+      if (await startAudio.isVisible()) await startAudio.click();
+    };
+    await press();
+    const label = text => p.waitForFunction(text=>document.querySelector('#previewFrame').innerText.toLowerCase().includes(text),text);
+    await label('blocked');
+    // A host audio-start refusal can precede the microphone request.
+    if (!await p.evaluate(()=>captures)) { await press();await label('blocked'); }
+    assert.equal(await p.evaluate(()=>captures),1);
+    await press();await label('listen');
+    await pause(350);
+    const silent = await pixels(screen);
+    assert.equal(await app.evaluate(()=>flashes.length),0);
+    await p.evaluate(()=>tone(.28,5));
+    await pause(2160);
+    const beats = await app.evaluate(()=>flashes.slice());
+    console.log('150 BPM attacks', beats.map(t=>Math.round(t-beats[0])));
+    assert.equal(beats.length,5);
+    await p.evaluate(()=>tone(.24));await pause(950);
+    const sustained = await pixels(screen);
+    console.log('Sustained glow',silent,sustained);
+    assert(sustained[1] > silent[1]*1.08);
+    assert.equal(await app.evaluate(()=>flashes.length),6);
+    assert((await p.evaluate(()=>remoteLight.energy))>.8);
+    assert.deepEqual((await state()).levels.map(v=>v[1]),[0,0,0,0]);
+    assert.equal((await state()).knobs[3],15);
+    await save('listen');await shot('listen-dual');
+    await p.evaluate(()=>tone(0));await pause(1080);
+    assert.equal(await app.evaluate(()=>light.energy),0);
+    await press();await label('motion');
+    await p.waitForFunction(()=>track.readyState==='ended');
+    assert.equal(await p.evaluate(()=>remoteLight.energy),0);
+    await press();await label('listen');
+    await p.evaluate(()=>tone(.24));await pause(340);
+    await press();await label('motion');
+    await p.waitForFunction(()=>track.readyState==='ended' && remoteLight.energy===0);
+    assert.equal(await p.evaluate(()=>captures),3);
+    await e2.hover();await p.mouse.down();await pause(1150);await p.mouse.up();await pause(300);
+    assert.equal((await state()).knobs[1],8);
+    assert.equal(await p.evaluate(()=>captures),3);
     await p.locator('#outputFormat').click();
     await p.getByText('9:16',{exact:true}).first().click();
     await screen.waitForFunction(()=>innerHeight>innerWidth);

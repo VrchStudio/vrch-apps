@@ -20,7 +20,7 @@
 
 ### Added
 
-- Draw and bend a strand of light with LightBend in the Playground.
+- Draw and bend light in LightBend, and press E2 to follow live sound.
 
 - Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
 - The iPhone audio check can start playback through an App’s onscreen controls.

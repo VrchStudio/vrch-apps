@@ -1,4 +1,5 @@
 import {createPainter, resample} from './light.mjs';
+import {detector} from './listen.mjs';
 
 const sdk = VrchApp, output = sdk.context.role === 'output';
 const canvas = document.querySelector('canvas');
@@ -25,11 +26,52 @@ function level([from, to, start], now, release = 125) {
 }
 
 let dirty = true, labels = true, lastFrame = -1, lastSend = -Infinity;
+// Only the player opens the selected input. Output needs just the light
+// level and the attack time, never microphone data or a repeated stroke.
+let listening = null, inputLabel = '', sound = {energy: 0, beat: 0, at: 0};
+let soundDirty = false, lastSound = -Infinity;
+function stopListening(message = '') {
+  const port = listening?.port;
+  listening = null;
+  if (port) void port.close().catch(() => {});
+  inputLabel = message;
+  sound = {energy: 0, beat: 0, at: 0};
+  labels = soundDirty = true;
+}
+async function toggleListening() {
+  if (listening) return stopListening();
+  const session = {};
+  listening = session;
+  inputLabel = 'Opening';
+  labels = true;
+  try {
+    const port = await sdk.audio.openInput({channels: 1, echoCancellation: false});
+    if (listening !== session) return void port.close().catch(() => {});
+    session.port = port;
+    const hear = detector();
+    port.onData(samples => {
+      if (session !== listening) return;
+      const {hit, energy} = hear(samples), at = clock();
+      if (!hit && energy === sound.energy && (!energy || at - sound.at < 100)) return;
+      sound = {energy, beat: hit ? at : sound.beat, at};
+      soundDirty = true;
+    });
+    port.onError(() => { if (listening === session) stopListening('Retry'); });
+    inputLabel = 'Listen';
+    labels = true;
+  } catch (error) {
+    if (listening !== session) return;
+    stopListening(error.code === 'interaction_required' ? 'Start audio' :
+      ['permission_required', 'permission_denied', 'io_not_authorized'].includes(error.code) ? 'Blocked' : 'Retry');
+  }
+}
 function monitor() {
   const [h, m, w, c] = state.knobs;
   const values = [h * 5 + '°', (m / 8).toFixed(2) + '×', Math.round(w * 100 / 32) + '%', (c / 10).toFixed(1)];
   const fields = {};
   dials.forEach((label, i) => fields['E' + (i + 1)] = {label, value: values[i]});
+  if (inputLabel) fields.E2 = {label: inputLabel, value: values[1], pressed: !!listening?.port};
+  else fields.E2.pressed = false;
   keys.forEach((label, i) => {
     const amount = state.levels[i][1];
     fields['K' + (i + 1)] = {label, pressed: amount > 0, value: amount ? Math.round(amount * 100) + '%' : i === 0 ? 'Tap' : 'Hold'};
@@ -44,6 +86,7 @@ function key(i, value, now) {
   state.levels[i] = [level(old, now, i === 3 ? 210 : 125), value, now];
   labels = dirty = true;
 }
+let motionPress = null;
 function control({control, type, value, delta}) {
   const i = Number(control[1]) - 1, now = clock();
   if (control[0] === 'K') {
@@ -52,6 +95,14 @@ function control({control, type, value, delta}) {
     if (type === 'down' && !state.levels[i][1]) key(i, 1, now);
     if (type === 'up' || type === 'cancel') key(i, 0, now);
     return;
+  }
+  if (i === 1 && type !== 'rotate') {
+    if (type === 'down') { motionPress = now; return; }
+    const start = motionPress;
+    motionPress = null;
+    if (type !== 'up' || start === null) return;
+    if (now - start < 600) { void toggleListening(); return; }
+    type = 'down'; // Hold E2 to reset the speed without changing Listen.
   }
   if (type !== 'rotate' && type !== 'down') return;
   const next = type === 'down' ? initial[i] : state.knobs[i] + delta;
@@ -97,6 +148,7 @@ function cancel() {
   drag = null;
 }
 function releaseAll() {
+  motionPress = null;
   cancel();
   keys.forEach((_, i) => key(i, 0, clock()));
 }
@@ -124,6 +176,11 @@ function frame(stamp) {
   const now = clock();
   if (!output) {
     if (labels) { monitor(); labels = false; }
+    if (soundDirty && now - lastSound >= 38) {
+      sdk.output.send(sound);
+      lastSound = now;
+      soundDirty = false;
+    }
     if (dirty && now - lastSend >= 30) {
       sdk.output.publish(state);
       lastSend = now;
@@ -134,14 +191,23 @@ function frame(stamp) {
   const age = (now - state.pulse) / 1000;
   // Even a short K1 tap launches one complete travelling crest.
   if (age < .86) levels[0] = Math.max(levels[0], Math.min(1, (.86 - age) * 10));
-  paint(state.line, state.aspect, state.knobs, phaseAt(now), level(state.bend, now, 38), levels, age % .86 / .86);
+  const energy = sound.energy * Math.exp(-Math.max(0, now - sound.at - 150) / 115);
+  const beat = (now - sound.beat) / 430;
+  paint(state.line, state.aspect, state.knobs, phaseAt(now), level(state.bend, now, 38), levels, age % .86 / .86, energy, beat);
 }
 if (output) {
-  sdk.output.onMessage(({kind, data}) => { if (kind === 'state') state = data; });
+  sdk.output.onMessage(({kind, data}) => {
+    if (kind === 'state') state = data;
+    else if (kind === 'event') sound = data;
+  });
 } else {
   touch();
+  addEventListener('pagehide', () => stopListening(), {once: true});
   sdk.controls.onEvent(control);
 }
 await sdk.ready();
-if (!output) void sdk.monitor.toast(false);
+if (!output) {
+  void sdk.monitor.toast(false);
+  void sdk.monitor.hold({E2: 600});
+}
 requestAnimationFrame(frame);

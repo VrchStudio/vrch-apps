@@ -4,24 +4,32 @@
   "data_schema_version": 1,
   "id": "3b26726a-3bd9-412a-8ace-d59ccd1b1cfd",
   "name": "LightBend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entry": "index.html",
   "icon": "icon.svg",
   "roles": ["output"],
   "requires_app_keys": 4,
-  "capabilities": {"controls": true},
+  "capabilities": {"controls": true, "audio_input": true},
   "guide": {
-    "description": "Play a single strand of light. Draw across the glass, then turn E4 to wind the tip into a spiral. Hold K3 to make it glow wider.",
+    "description": "Draw a strand of light and play it by hand or to the beat of live sound.",
     "sections": [
       {
-        "title": "Draw",
-        "text": "Try the opening strand or drag to replace it. Lift to keep your stroke. A new stroke resets Wave and Curl. A tap leaves the line alone. Press a knob to reset just that dial."
+        "title": "Quick start",
+        "controls": [
+          {"control": "Draw", "action": "Drag across the glass and lift to keep the line. Drawing again replaces it and resets Wave and Curl."},
+          {"control": "E4 + K3", "action": "Turn E4 to coil the tip into a spiral. Press K3 deeper to widen it."},
+          {"control": "Press E2 · Listen", "action": "Switch on live sound. Each attack sends a flash along your line. Sustained notes brighten the glow. Press again for visuals alone."}
+        ]
+      },
+      {
+        "title": "Audio input",
+        "text": "Listen starts off. Select a mic or Line-in in Device audio settings. Allow input when prompted. If blocked, allow microphone access and press E2 to retry. LightBend never records or plays back the input."
       },
       {
         "title": "Shape the line",
         "controls": [
-          {"control": "E1 · Hue", "action": "Shift the colours along the strand."},
-          {"control": "E2 · Motion", "action": "Set the flow speed. Turn through zero to reverse."},
+          {"control": "E1 · Hue", "action": "Shift the colours along the strand. Press E1, E3 or E4 to reset that dial."},
+          {"control": "E2 · Motion", "action": "Turn through zero to reverse the flow. Hold and release to reset speed."},
           {"control": "E3 · Wave", "action": "Add a travelling ripple."},
           {"control": "E4 · Curl", "action": "Wind in either direction. Return to zero to recover your stroke."}
         ]

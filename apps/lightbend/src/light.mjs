@@ -77,7 +77,19 @@ export function createPainter(canvas) {
     }
   }
 
-  return function paint(line, aspect, [hue, , wave], time, curl, [pulse, echo, width, warp], crest) {
+  function spark(position, r, alpha) {
+    const i = Math.round(position * N);
+    if (i < 0 || i > N) return;
+    const spot = ctx.createRadialGradient(x[i], y[i], 0, x[i], y[i], r);
+    spot.addColorStop(0, '#ffffff');
+    spot.addColorStop(.23, ink[i]);
+    spot.addColorStop(1, 'transparent');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = spot;
+    ctx.fillRect(x[i] - r, y[i] - r, 2 * r, 2 * r);
+  }
+
+  return function paint(line, aspect, [hue, , wave], time, curl, [pulse, echo, width, warp], crest, energy, beat) {
     if (last !== line || count !== line.length) {
       last = line;
       points = smooth(line);
@@ -133,22 +145,24 @@ export function createPainter(canvas) {
       }
     }
     path(0, 1);
+    const attack = beat >= 0 && beat < 1 ? Math.min(1, (1 - beat) * 5) : 0;
     for (let i = 0; i <= N; i++) {
       const t = i / N;
       const hot = exp(-(((t - (crest * 1.28 - .14)) / .085) ** 2)) * pulse;
-      light[i] = 1 + hot * 1.9;
+      const flash = attack ? attack * exp(-(((t - beat) / .102) ** 2)) : 0;
+      light[i] = 1 + hot * 1.9 + flash * 1.5;
       const tint = t * (1.42 + .73 * coil) + .084 * sin(12 * t + travel) - time * .17 + hue / 72;
       ink[i] = palette[Math.floor(tint * 512) & 511];
     }
     glow.globalCompositeOperation = 'source-over';
-    coloured(glow, thickness + side * .025, 4, 1);
+    coloured(glow, thickness + side * (.025 + .065 * energy), 4, 1);
     glow.restore();
     // Spread the light at a fixed low resolution. Keep the glassy core at
     // presentation resolution, independent of the projector's aspect ratio.
     blur.clearRect(0, 0, blur.canvas.width, blur.canvas.height);
     blur.filter = 'blur(6px)';
     blur.drawImage(glow.canvas, 0, 0);
-    ctx.globalAlpha = .66;
+    ctx.globalAlpha = .66 + .34 * energy;
     ctx.drawImage(blur.canvas, 0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
     coloured(ctx, thickness, 1, 1);
@@ -164,19 +178,8 @@ export function createPainter(canvas) {
     ctx.lineWidth = Math.max(1, thickness * (.63 - .23 * width));
     ctx.globalAlpha = .85 - .52 * width;
     trace(ctx, 1);
-    if (pulse > .01) {
-      const i = Math.round((crest * 1.28 - .14) * N);
-      if (i >= 0 && i <= N) {
-        const r = thickness * 1.3 + side * .07;
-        const spark = ctx.createRadialGradient(x[i], y[i], 0, x[i], y[i], r);
-        spark.addColorStop(0, '#ffffff');
-        spark.addColorStop(.23, ink[i]);
-        spark.addColorStop(1, 'transparent');
-        ctx.globalAlpha = pulse;
-        ctx.fillStyle = spark;
-        ctx.fillRect(x[i] - r, y[i] - r, 2 * r, 2 * r);
-      }
-    }
+    if (attack) spark(beat, side * .115 + thickness, attack * .88);
+    if (pulse > .01) spark(crest * 1.28 - .14, thickness * 1.3 + side * .07, pulse);
     // Small moving knots with a soft diffraction streak.
     for (let j = 0; j < 3; j++) {
       const f = ((.21 * time + j / 3) % 1 + 1) % 1, i = Math.round(f * N);
