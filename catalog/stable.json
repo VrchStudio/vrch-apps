@@ -6804,6 +6804,104 @@
           }
         ]
       }
+    },
+    "3b26726a-3bd9-412a-8ace-d59ccd1b1cfd": {
+      "slug": "lightbend",
+      "latest": "0.2.0",
+      "versions": {
+        "0.2.0": {
+          "version": "0.2.0",
+          "name": "LightBend",
+          "tag": "lightbend-v0.2.0",
+          "sourceCommit": "eae060d993bb84938614c81e0c1af9fa04104394",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/lightbend-v0.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/lightbend-v0.2.0/lightbend-0.2.0.vrchapp",
+          "size": 21496,
+          "sha256": "6815c7849e5f44887e6f04fecc0ab749e3a8ad7c3ebd93cbb03086c758f9e769",
+          "packageDigest": "6815c7849e5f44887e6f04fecc0ab749e3a8ad7c3ebd93cbb03086c758f9e769",
+          "revision": "27acc615fcb2ebb87884cd85aa1facb46fa72b06734929398abe1de03b3deaa1",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press E2 to let live beats travel along your line and sustained sound brighten its glow."
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICA8cGF0aCBzdHJva2U9IiNlZWVlZjIiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTkgNDNjMCAyNSAyMCA0MyA0MiA0MSAyNC0yIDM4LTIyIDMzLTQzLTQtMTgtMjItMzItNDItMjdDMjUgMTggMTggMzUgMjQgNTAiLz4KICA8cGF0aCBzdHJva2U9IiNmZjE0OTMiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTI0IDUwYzUgMTQgMjMgMTkgMzQgMTAgMTAtOCA3LTIzLTQtMjYtOC0yLTE0IDMtMTQgMTAiLz4KICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjQ1IiByPSI2IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=",
+      "guide": {
+        "description": "Draw a strand of light and play it by hand or to the beat of live sound.",
+        "sections": [
+          {
+            "title": "Quick start",
+            "controls": [
+              {
+                "control": "Draw",
+                "action": "Drag across the glass and lift to keep the line. Drawing again replaces it and resets Wave and Curl."
+              },
+              {
+                "control": "E4 + K3",
+                "action": "Turn E4 to coil the tip into a spiral. Press K3 deeper to widen it."
+              },
+              {
+                "control": "Press E2 · Listen",
+                "action": "Switch on live sound. Each attack sends a flash along your line. Sustained notes brighten the glow. Press again for visuals alone."
+              }
+            ]
+          },
+          {
+            "title": "Audio input",
+            "text": "Listen starts off. Select a mic or Line-in in Device audio settings. Allow input when prompted. If blocked, allow microphone access and press E2 to retry. LightBend never records or plays back the input."
+          },
+          {
+            "title": "Shape the line",
+            "controls": [
+              {
+                "control": "E1 · Hue",
+                "action": "Shift the colours along the strand. Press E1, E3 or E4 to reset that dial."
+              },
+              {
+                "control": "E2 · Motion",
+                "action": "Turn through zero to reverse the flow. Hold and release to reset speed."
+              },
+              {
+                "control": "E3 · Wave",
+                "action": "Add a travelling ripple."
+              },
+              {
+                "control": "E4 · Curl",
+                "action": "Wind in either direction. Return to zero to recover your stroke."
+              }
+            ]
+          },
+          {
+            "title": "Play the keys",
+            "controls": [
+              {
+                "control": "K1 · Pulse",
+                "action": "Tap to send a flash from the start of the stroke."
+              },
+              {
+                "control": "K2 · Echo",
+                "action": "Fan out trails behind the moving line."
+              },
+              {
+                "control": "K3 · Width",
+                "action": "Press deeper to widen and brighten the line. On switch keys, hold for full width."
+              },
+              {
+                "control": "K4 · Warp",
+                "action": "Twist the space around the strand. Stack with Echo and Width on a spiral to fill the screen."
+              }
+            ]
+          },
+          {
+            "title": "Output",
+            "text": "The second screen shows just the light. Release the keys to fade back to your line. Each session starts fresh."
+          }
+        ]
+      }
     }
   }
 }
