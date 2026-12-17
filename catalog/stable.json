@@ -1853,7 +1853,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.7.1",
+      "latest": "0.7.2",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2063,6 +2063,25 @@
             "updateApi": 2
           },
           "notes": "- Press K1 again to stop the performance and turn off the camera without leaving Body Vibes."
+        },
+        "0.7.2": {
+          "version": "0.7.2",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.2",
+          "sourceCommit": "b192896e7df37ab10a8a87b5080f13d6f8d68e10",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.2/body-vibes-0.7.2.vrchapp",
+          "size": 43696675,
+          "sha256": "324f23c7bd2e6162e0c258c6e4273ddfe8606e58b8f0236ed90bfa8acb17d059",
+          "packageDigest": "324f23c7bd2e6162e0c258c6e4273ddfe8606e58b8f0236ed90bfa8acb17d059",
+          "revision": "7864b0149564d004033e78b313c123b729db61ee05d4339dcc58298ed56fa4f0",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Start sound in newer Chrome, which no longer lets an App choose its own audio output."
         }
       },
       "guide": {
