@@ -74,6 +74,9 @@ async function stopPerformance(){
   await release();
   if(!closed)standby();
 }
+// The host plays the sound, so the context asks for no device of its own. A browser that refuses sink selection in
+// the App frame gets a context on its default device; the SDK bridge still routes the sound through the host.
+function silentContext(){const options={sampleRate:48000,latencyHint:'interactive'};try{return new AudioContext({...options,sinkId:{type:'none'}});}catch(error){if(error?.name!=='NotAllowedError')throw error;return new AudioContext(options);}}
 async function start(){
   try{
     await sdk.ready();resize();layoutCamera();const response=await fetch(new URL('instrument.json',import.meta.url));if(!response.ok)throw Error('Instrument unavailable');config=await response.json();instrument=new BodyInstrument(config.gestures);
@@ -112,7 +115,7 @@ async function begin(){
     // Sound first, while the K1 press still counts as the visitor's action; the camera can take seconds to open.
     output=await sdk.audio.openOutput({channels:2});if(closed||phase==='error'){await release();return;}output.onError(fail);
     camera=await sdk.camera.open({width:640,height:480,frameRate:24});if(closed||phase==='error'){await release();return;}camera.onError(fail);
-    ac=new AudioContext({sampleRate:48000,latencyHint:'interactive',sinkId:{type:'none'}});await ac.audioWorklet.addModule(new URL('player-worklet.js',import.meta.url));
+    ac=silentContext();await ac.audioWorklet.addModule(new URL('player-worklet.js',import.meta.url));
     if(closed||phase==='error'){await release();return;}
     player=new AudioWorkletNode(ac,'body-stems',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{sound:config.sound,startSeconds:config.track.startSeconds}});
     let loadedResolve,loadedReject;const loaded=new Promise((resolve,reject)=>{loadedResolve=resolve;loadedReject=reject;});loaded.catch(()=>{});
