@@ -2780,7 +2780,7 @@
     },
     "e90b992f-10ca-4b5f-a583-5758179d7f10": {
       "slug": "beatbox-coach",
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2857,6 +2857,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio in all three modes."
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "name": "Beatbox Coach",
+          "tag": "beatbox-coach-v1.1.1",
+          "sourceCommit": "70db775e4a9b0749c9d989e362fc3d70dbd8dc52",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/beatbox-coach-v1.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/beatbox-coach-v1.1.1/beatbox-coach-1.1.1.vrchapp",
+          "size": 54008,
+          "sha256": "73eb44aec99ed2a2c93463e2ae154c09b344cc6610cb9cb1b5db6e2ccb5a1427",
+          "packageDigest": "73eb44aec99ed2a2c93463e2ae154c09b344cc6610cb9cb1b5db6e2ccb5a1427",
+          "revision": "4b1bdcdb7271cedd74bfde7d91e36f25913573bdb87ad51e788be2bfd431516c",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart audio without leaving the App."
         }
       },
       "guide": {
@@ -2884,7 +2903,7 @@
             "controls": [
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop audio. Press again to retry after an error."
               },
               {
                 "control": "K2 · Press",
