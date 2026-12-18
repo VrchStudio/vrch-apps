@@ -1072,7 +1072,7 @@
     },
     "47178724-d446-4b53-b30b-77e9f7e7624a": {
       "slug": "flux-fx",
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1130,6 +1130,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. K2 switches between effects and dry audio."
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "name": "Flux FX",
+          "tag": "flux-fx-v1.1.1",
+          "sourceCommit": "a11e41598b1dd3e83a98fc27a369aae5b8ac9591",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/flux-fx-v1.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/flux-fx-v1.1.1/flux-fx-1.1.1.vrchapp",
+          "size": 1567817,
+          "sha256": "fe4e3a434ec0fdb440d1a201595b9c148395caf64a52af715dd3ad03fd252076",
+          "packageDigest": "fe4e3a434ec0fdb440d1a201595b9c148395caf64a52af715dd3ad03fd252076",
+          "revision": "d6b877453f1c177ea7321fbf1f48b31caae58dc34ade3e3bbcec8784da5961c7",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart live audio or the preview demo."
         }
       },
       "guide": {
@@ -1185,7 +1204,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop live audio or the preview demo. Press again to retry after an error."
               }
             ]
           },
@@ -1212,7 +1231,7 @@
           },
           {
             "title": "Beat and audio",
-            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
+            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you press K1 or choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
           },
           {
             "title": "Saved settings",
