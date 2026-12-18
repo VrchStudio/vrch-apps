@@ -1872,7 +1872,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.7.2",
+      "latest": "0.7.3",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2101,6 +2101,25 @@
             "updateApi": 2
           },
           "notes": "- Start sound in newer Chrome, which no longer lets an App choose its own audio output."
+        },
+        "0.7.3": {
+          "version": "0.7.3",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.3",
+          "sourceCommit": "df279efba3d5410293d69818365645e98126c4d7",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.3",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.3/body-vibes-0.7.3.vrchapp",
+          "size": 43697021,
+          "sha256": "c7d887a7a3bad3a3fa4b23b668aa4ff9cd4516d3f0eee467df543a19f3296c85",
+          "packageDigest": "c7d887a7a3bad3a3fa4b23b668aa4ff9cd4516d3f0eee467df543a19f3296c85",
+          "revision": "3039d9ff893d60f1dcd7b8580ad6bce7501e186e5282cbcc7b86738b5da9a1cb",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- On the Playground, Use my camera starts and stops playing, as K1 does."
         }
       },
       "guide": {
