@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.7.3
+
+- On the Playground, Use my camera starts and stops playing, as K1 does.
+
 ## 0.7.2
 
 - Start sound in newer Chrome, which no longer lets an App choose its own audio output.

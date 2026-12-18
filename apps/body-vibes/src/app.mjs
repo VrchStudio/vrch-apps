@@ -84,7 +84,7 @@ async function start(){
     for(const key of ['bass','synth','vocal'])document.documentElement.style.setProperty('--'+key,config.colors[key]);
     // A browser Preview that hands this App its own camera plays like the device; without one it stays a preview.
     if(sdk.context.mode==='preview'&&!await sdk.camera.devices().then(()=>true,()=>false)){phase='preview';prompt('Your body is the instrument.','Launch on the device to play with your arms.');return;}
-    standby();
+    standby();sdk.inputs?.offer?.({camera:true});
   }catch(error){fail(error);}
 }
 // Music and tracking load while the App waits for K1: they need no permission, and loading them with the sound
@@ -183,6 +183,8 @@ function startCalibration(){
   calibrationFeedbackUntil=now+1200;apply(instrument.snapshot(),now,lastResult);renderCalibration(now);
 }
 if(!isOutput)$('calibrate-tone').addEventListener('click',startCalibration);
+// A host's Use my camera switch (the Playground): on starts playing as K1 does, off stops as K1 does.
+if(!isOutput&&sdk.inputs?.onRequest)sdk.inputs.onRequest(({kind,on}={})=>{if(kind!=='camera')return;if(!on){if(phase==='live')void stopPerformance();}else if(phase==='ready'||phase==='error')void begin();});
 if(!isOutput)sdk.controls.onEvent(event=>{
   if(event.type==='rotate'&&event.control==='E1'){adjustSensitivity(event.delta);return;}
   if(event.control==='K1'){

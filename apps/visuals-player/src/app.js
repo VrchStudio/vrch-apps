@@ -892,6 +892,18 @@
       });
       // A host that holds sound until a first tap anywhere on its page says when it can play.
       if (!isOutput) VrchApp.audio.onAvailable?.(() => music.wake(true));
+      // A host with input switches (the Playground's Use my mic / Use my camera): the mic plays Mic / Line in and back to
+      // Music, the camera turns on and off as in Player.
+      if (!isOutput && VrchApp.inputs?.offer) {
+        VrchApp.inputs.onRequest(({kind, on} = {}) => {
+          if (kind === 'camera' && camera) { if (on) void startCamera(); else if (camera.on || cameraWanted) stopCamera(); }
+          if (kind === 'mic') {
+            const next = on ? 'input' : 'music'; if (music.source === next) return;
+            interact('panel'); void music.setSource(next).then(renderPlayer); if (on) void refreshInputs(); remember(); renderPlayer();
+          }
+        });
+        VrchApp.inputs.offer({mic: true, camera: !!camera});
+      }
       await catalogLoad;
       catalog = loading;
     } catch (_) { fatal('The visuals could not load.'); return; }
