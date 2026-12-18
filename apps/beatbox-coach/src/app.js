@@ -187,6 +187,18 @@
     await release(e);
   }
 
+  function toggleAudio() {
+    if (phase !== 'live') { void start(); return; }
+    stopRhythm();
+    muted = false;
+    lab.waiting = false;
+    setStatus(defaultStatus());
+    meter.inp = 0;
+    void stop();
+    renderGate();
+    render();
+  }
+
   function fail(message) {
     const e = engine;
     engine = null;
@@ -417,7 +429,7 @@
         else if (m === 'rhythm') setBpm(PATTERNS[state.pattern].bpm);
       } else if (e.control === 'E3') { state.sens = DEFAULTS.sens; pushParams(); }
       else if (e.control === 'E4') { state.vol = DEFAULTS.vol; pushParams(); }
-      else if (e.control === 'K1') { void start(); return; }
+      else if (e.control === 'K1') { toggleAudio(); return; }
       else if (e.control === 'K2') k2Down = true;
       else if (e.control === 'K3') {
         if (!engine) return;
@@ -567,7 +579,7 @@
       const v = {
         E3: { label: 'Sensitivity', value: Math.round(state.sens * 100) + '%' },
         E4: { label: 'Volume', value: Math.round(state.vol * 100) + '%' },
-        K1: { label: phase === 'error' ? 'Retry' : 'Start' },
+        K1: { label: phase === 'live' ? 'Stop' : phase === 'error' ? 'Retry' : 'Start' },
         K2: { label: 'Mode', value: MODES[state.mode].name }
       };
       if (m === 'transform') {

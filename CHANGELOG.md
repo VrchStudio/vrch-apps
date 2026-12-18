@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- K1 stops and restarts audio in Beatbox Coach, Pitch Shift and Vocal Chain.
+
 - K1 stops and restarts Flux FX audio and the preview demo.
 
 - The development Playground picks up new App builds after checks pass.

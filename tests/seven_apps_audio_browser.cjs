@@ -91,6 +91,37 @@ const slugs=process.argv.slice(2);if(!slugs.length)slugs.push('beatbox-coach','d
    }
    if(slug==='wake-gate'&&!process.env.ENGLISH_UI){await frame.evaluate(()=>window.failNextGain=true);await control('K4');await frame.waitForFunction(()=>contexts.length>0&&contexts.every(c=>c.state==='closed'));}
    await play();const peak=await page.evaluate(()=>peak);
+   if(['beatbox-coach','pitch-shift','vocal-chain'].includes(slug)){
+    const label=text=>page.locator('[data-monitor-control="K1"]').getByText(text,{exact:true}).waitFor({timeout:5000});
+    const stopAndRestart=async()=>{
+     await label('Stop');
+     const count=await frame.evaluate(()=>contexts.length);
+     await control('K1');
+     await frame.waitForFunction(()=>contexts.every(c=>c.state==='closed')&&!document.querySelector('#gate').hidden);
+     await label('Start');
+     assert.equal(await frame.locator('#gate-btn').textContent(),'Start');
+     await control('K1');
+     await label('Stop');
+     assert.equal(await frame.evaluate(()=>contexts.length),count+1);
+     assert.equal(await frame.locator('#gate').isHidden(),true);
+    };
+    await stopAndRestart();
+    await play();
+    if(slug==='beatbox-coach'){
+     await control('K2');await control('K3'); // Sound Lab demo
+     await stopAndRestart();
+     await control('K2');await control('K4'); // Rhythm practice
+     await frame.locator('#practice-btn.on').waitFor();
+     await stopAndRestart();
+     assert.equal(await frame.locator('#practice-btn.on').count(),0);
+     await control('K2');
+    }
+    await frame.evaluate(()=>contexts.at(-1).suspend());
+    await label('Retry');
+    await control('K1');
+    await label('Stop');
+    await play();
+   }
    // Exercise retry after an interrupted graph on the Apps that expose it.
    if(['beatbox-coach','petal-fm','pitch-shift','vocal-chain'].includes(slug)){
     const count=await frame.evaluate(()=>contexts.length);await frame.evaluate(()=>contexts.at(-1).suspend());

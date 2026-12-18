@@ -147,6 +147,16 @@
     await release(e);
   }
 
+  function toggleAudio() {
+    if (phase !== 'live') { void start(); return; }
+    compare = false;
+    keyInfo = null;
+    meter.inp = 0;
+    void stop();
+    renderGate();
+    render();
+  }
+
   function fail(message) {
     const e = engine;
     engine = null;
@@ -254,7 +264,7 @@
       return;
     }
     if (e.type === 'down') {
-      if (e.control === 'K1') { void start(); return; }
+      if (e.control === 'K1') { toggleAudio(); return; }
       if (e.control === 'E1') { setPitch(0); setStatus('Pitch reset to original.'); }
       else if (e.control === 'E2') { setMix(1); setStatus('Mix reset to 100%.'); }
       else if (e.control === 'E3') { setFine(0); setStatus('Fine tuning reset to 0 cents.'); }
@@ -378,7 +388,7 @@
           E2: { label: 'Mix', value: Math.round(state.mix * 100) + '%' },
           E3: { label: 'Fine', value: signedCents(state.fine) },
           E4: { label: 'Volume', value: Math.round(state.vol * 100) + '%' },
-          K1: { label: phase === 'error' ? 'Retry' : 'Start' },
+          K1: { label: phase === 'live' ? 'Stop' : phase === 'error' ? 'Retry' : 'Start' },
           K2: { label: 'Bypass', pressed: state.bypass },
           K3: { label: 'Preset' },
           K4: { label: 'Compare', pressed: compare }
