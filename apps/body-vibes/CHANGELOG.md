@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.7.3
+
+- On the Playground, Use my camera starts and stops playing, as K1 does.
+
 ## 0.7.1
 
 - Press K1 again to stop the performance and turn off the camera without leaving Body Vibes.

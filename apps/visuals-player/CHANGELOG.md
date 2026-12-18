@@ -1,5 +1,9 @@
 # Visuals Player
 
+## 0.7.2
+
+- On the Playground, Use my mic plays from your microphone and Use my camera turns the camera on, without opening Player.
+
 ## 0.7.1
 
 - A work from My Visuals with its own pictures plays with them; the camera replaces them while it is on.
