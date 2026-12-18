@@ -3553,7 +3553,7 @@
     },
     "57e105f1-1e03-4283-8124-11020e5601d2": {
       "slug": "pitch-shift",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.1.3": {
           "version": "1.1.3",
@@ -3668,6 +3668,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. The other keys keep their performance controls."
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "name": "Pitch Shift",
+          "tag": "pitch-shift-v1.2.1",
+          "sourceCommit": "70db775e4a9b0749c9d989e362fc3d70dbd8dc52",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/pitch-shift-v1.2.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/pitch-shift-v1.2.1/pitch-shift-1.2.1.vrchapp",
+          "size": 49189,
+          "sha256": "829cb7130bc1e9b9a3eda5373af7c7ba4b824a14a455c923fbd60f11961569e0",
+          "packageDigest": "829cb7130bc1e9b9a3eda5373af7c7ba4b824a14a455c923fbd60f11961569e0",
+          "revision": "ab9d4c8bd78b2ff912f73eb43588f2eac4c06f2cbb991e9a5a8667d54b685365",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart audio without leaving the App."
         }
       },
       "guide": {
@@ -3727,7 +3746,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop audio. Press again to retry after an error."
               },
               {
                 "control": "K2 · Press",
