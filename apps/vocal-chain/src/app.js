@@ -196,6 +196,15 @@
     await release(e);
   }
 
+  function toggleAudio() {
+    if (phase !== 'live') { void start(); return; }
+    tune.voiced = false;
+    meter.inp = 0;
+    void stop();
+    renderGate();
+    render();
+  }
+
   function fail(message) {
     const e = engine;
     engine = null;
@@ -310,7 +319,7 @@
       return;
     }
     if (e.type === 'down') {
-      if (e.control === 'K1') { void start(); return; }
+      if (e.control === 'K1') { toggleAudio(); return; }
       if (i !== undefined) { resetKnob(i); return; }
       if (e.control === 'K2') nextPage();
       else if (e.control === 'K3') nextKey();
@@ -422,7 +431,7 @@
           E2: { label: knobs[1].label, value: knobs[1].fmt(state[knobs[1].key]) },
           E3: { label: knobs[2].label, value: knobs[2].fmt(state[knobs[2].key]) },
           E4: { label: knobs[3].label, value: knobs[3].fmt(state[knobs[3].key]) },
-          K1: { label: phase === 'error' ? 'Retry' : 'Start' },
+          K1: { label: phase === 'live' ? 'Stop' : phase === 'error' ? 'Retry' : 'Start' },
           K2: { label: 'Page', value: page().name },
           K3: { label: 'Key', value: keyName(state.key) },
           K4: { label: page().toggleName, pressed: state[page().toggle] }

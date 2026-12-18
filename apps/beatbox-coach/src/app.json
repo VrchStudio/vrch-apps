@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "e90b992f-10ca-4b5f-a583-5758179d7f10",
   "name": "Beatbox Coach",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "entry": "index.html",
   "sdk_version": 1,
   "requires_app_keys": 4,
@@ -38,7 +38,7 @@
         "controls": [
           {
             "control": "K1 · Press",
-            "action": "Start audio or retry after an error."
+            "action": "Start or stop audio. Press again to retry after an error."
           },
           {
             "control": "K2 · Press",

@@ -1,5 +1,9 @@
 # Vocal Chain
 
+## 1.3.1
+
+- Press K1 to stop and restart audio without leaving the App.
+
 ## 1.3.0
 
 - The guide and audio instructions now use the same Menu name as the controls.
