@@ -15,8 +15,13 @@ async function check(entry,official){
     : await webkit.launch({headless:process.env.WEBKIT_HEADED!=='1'});
   const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});
   let expired=false;
-  const watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},90000);
-  let page, app;
+  let watchdog;
+  function armWatchdog(ms){
+    clearTimeout(watchdog);
+    watchdog=setTimeout(()=>{expired=true;void browser.close().catch(()=>{});},ms);
+  }
+  armWatchdog(90000);
+  let page, app, phase='open Playground';
   const runtime=context.audioRuntime||{platform:process.platform,profile:'iPhone 13',browser:'Playwright WebKit',browserVersion:browser.version()};
   const messages=[];
   try{
@@ -37,18 +42,38 @@ async function check(entry,official){
         return current?.slug===expected.slug&&current.version===expected.version&&current.packageDigest===expected.packageDigest;
       },entry,{timeout:60000});
     }else{
-      const id=await page.evaluate(async bytes=>{
-        const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
-        const store=await openLocalProjects();
-        try{
-          const data=bytes?Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('/__audio/candidate')).arrayBuffer());
-          return (await store.importPackage(data)).projectId;
+      phase='import candidate';
+      // The iPhone driver times out a single script before large packages finish importing.
+      await page.evaluate(bytes=>{
+        async function importCandidate(){
+          const {openLocalProjects}=await import('/scripts/vrch_apps_local_projects.mjs');
+          const store=await openLocalProjects();
+          try{
+            const data=bytes?Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))
+              :new Uint8Array(await (await fetch('/__audio/candidate')).arrayBuffer());
+            return (await store.importPackage(data)).projectId;
+          }finally{store.close();}
         }
-        finally{store.close();}
+        void importCandidate().then(id=>{globalThis.audioCheckImported={id};},
+          error=>{globalThis.audioCheckImported={error:String(error)};});
       },context.playgroundURL?null:fs.readFileSync(packagePath).toString('base64'));
-      url.searchParams.set('workspace',id);await page.goto(url.href,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>!!globalThis.audioCheckImported,null,{timeout:60000});
+      const imported=await page.evaluate(()=>globalThis.audioCheckImported);
+      if(imported.error)throw Error(imported.error);
+      phase='open candidate Preview';
+      url.searchParams.set('workspace',imported.id);await page.goto(url.href,{waitUntil:'domcontentloaded'});
       const close=page.locator('#makeClose');if(await close.isVisible())await close.click();
+      if(entry.visualLibrary){
+        phase='answer Preview library prompt';
+        // This run plays the bundled track. Leave the test browser's visual library private.
+        await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active ||
+          (document.querySelector('#modal:not([hidden]) #modalTitle')?.textContent.trim()==='My Visuals access'),
+          null,{timeout:60000});
+        const decline=page.locator('#modal:not([hidden]) #modalActions button').filter({hasText:/^Don[’']t allow$/i});
+        if(await decline.isVisible())await decline.click();
+      }
     }
+    phase='wait for App';
     await page.waitForFunction(()=>globalThis.vrchSimulator?.state().shell?.active,null,{timeout:60000});
     const iframe=page.locator('#previewMount iframe');
     app=context.appFrame||await (await iframe.elementHandle()).contentFrame();
@@ -62,10 +87,8 @@ async function check(entry,official){
         },true);
       });
     }
+    phase='start sound';
     const t={page,app,hardware:context.hardware||(id=>page.locator('[data-input="'+id+'"]').first())};
-    // Unlock media with a real input gesture that does not toggle the App's transport.
-    if(context.unlockHost)await context.unlockHost();
-    else await page.locator('h1.app-title').tap();
     const confirm=page.locator('#modal:not([hidden]) button.is-confirm').filter({hasText:/^(Start|Allow|Enable)$/i});
     const unlock=app.getByRole('button',{name:'Tap to start sound',exact:true});
     const appStart=app.locator('#gate-btn:visible,#audio-gate:visible').first();
@@ -85,7 +108,14 @@ async function check(entry,official){
       const error=await task;if(error)throw error;
     }
     await allowSound();
+    // Preview can ask for audio as soon as it starts. Dismiss its sound prompt
+    // before tapping the page behind it to unlock media.
+    if(context.unlockHost)await context.unlockHost();
+    else await page.locator('h1.app-title').tap();
     if(scenario.start)await perform(scenario.start);
+    phase='measure playback';
+    // Import and first-run dialogs have their own time budget. Observe the whole sound window.
+    armWatchdog(60000);
     const deadline=Date.now()+35000;let again=0,snapshot,wakeCount=0,nextWake=Date.now()+1400;
     while(Date.now()<deadline){
       if(!snapshot?.some(s=>s.frames)){
@@ -116,7 +146,7 @@ async function check(entry,official){
     const appGestures=await app?.evaluate(()=>window.audioCheckGestures).catch(()=>undefined);
     const diagnostic=await app?.locator('body').innerText({timeout:1500}).catch(()=>'');
     const dialog=await page?.locator('#modal:visible').allTextContents().catch(()=>[]);
-    return {runtime,status:'unverified',error:expired?'Browser or App timed out after 90 seconds':String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,appGestures,messages:[...new Set(messages)].slice(-8)};
+    return {runtime,status:'unverified',phase,error:expired?'Browser or App timed out during '+phase:String(error.message).slice(0,600),diagnostic:diagnostic?.slice(0,600),dialog,host,state,appGestures,messages:[...new Set(messages)].slice(-8)};
   }finally{clearTimeout(watchdog);await context.unrouteAll({behavior:'ignoreErrors'}).catch(()=>{});await browser.close();}
 }
 
@@ -140,7 +170,7 @@ async function check(entry,official){
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Invalid App slug');
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'apps',slug,'src/app.json')));
     if(!manifest.capabilities.audio_output){console.log(slug+' does not output audio');return;}
-    entries=[{slug,version:manifest.version}];
+    entries=[{slug,version:manifest.version,visualLibrary:manifest.capabilities.visual_library}];
   }
   for(const entry of entries){
     console.error('Testing '+entry.slug+' '+entry.version);
