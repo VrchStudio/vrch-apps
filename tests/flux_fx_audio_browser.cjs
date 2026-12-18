@@ -8,7 +8,9 @@ const {chromium} = require('playwright');
 (async () => {
   const pages = process.env.VRCH_PAGES_ROOT || path.resolve(__dirname, '../../vrch-web-viewer-pages');
   const source = process.env.APP_SOURCE || path.resolve(__dirname, '../apps/flux-fx/src');
-  const driver = spawn('python3', [path.join(pages, 'tests/vrch_apps_player_browser_driver.py'), '--audio-only', '--app-source=' + source]);
+  // The Player fixture uses --camera to omit the competing Console controls owner.
+  // Flux FX only opens audio and never requests a camera stream.
+  const driver = spawn('python3', [path.join(pages, 'tests/vrch_apps_player_browser_driver.py'), '--audio-only', '--controls', '--camera', '--app-source=' + source]);
   driver.stderr.on('data', d => process.stderr.write(d));
   const lines = readline.createInterface({input: driver.stdout});
   const config = await new Promise((resolve, reject) => {
@@ -28,6 +30,17 @@ const {chromium} = require('playwright');
         throw new DOMException('Permissions-Policy disallows speaker selection.', 'NotAllowedError');
       };
       if (window === top) {
+        const listeners = new Set();
+        const input = {id:'flux-keys', name:'Vrch VibeCtrl K4E4 v0.2.1a1', state:'connected', type:'input',
+          addEventListener(_, fn){listeners.add(fn);}, removeEventListener(_, fn){listeners.delete(fn);}};
+        Object.defineProperty(navigator, 'requestMIDIAccess', {value:async () => ({
+          inputs:new Map([[input.id, input]]), outputs:new Map(), addEventListener(){}, removeEventListener(){}
+        })});
+        const query = navigator.permissions.query.bind(navigator.permissions);
+        navigator.permissions.query = d => d.name === 'midi' ? Promise.resolve({state:'granted'}) : query(d);
+        window.pressK1 = () => {
+          for (const value of [127, 0]) for (const fn of listeners) fn({data:new Uint8Array([0xb0, 64, value])});
+        };
         const Native = AudioWorkletNode;
         window.outputMeters = [];
         window.AudioWorkletNode = class extends Native {
@@ -60,6 +73,18 @@ const {chromium} = require('playwright');
     assert.equal(await frame.evaluate(()=>FluxFX.state.phase),'live');assert.equal(await frame.evaluate(()=>appContexts.at(-1).sinkId.type),'none');assert.equal(await frame.evaluate(()=>sinkSwitches),0);
     await frame.waitForFunction(()=>FluxFX.levels.inputPeak>.001&&FluxFX.levels.outputPeak>.001);
     await page.waitForFunction(()=>outputMeters.some(m=>{const a=new Float32Array(m.fftSize);m.getFloatTimeDomainData(a);return a.some(v=>Math.abs(v)>.001);}));
+    const k1 = () => page.evaluate(() => pressK1());
+    const label = text => page.locator('[data-monitor-control="K1"]').getByText(text, {exact:true}).waitFor({timeout:4000});
+    await label('Stop');
+    const before = await frame.evaluate(() => FluxFX.state);
+    await k1();
+    await frame.waitForFunction(() => FluxFX.state.phase === 'idle' && appContexts.at(-1).state === 'closed', null, {timeout:4000});
+    await label('Start');
+    assert.equal(await frame.evaluate(() => FluxFX.levels.outputPeak), 0);
+    await k1();
+    await frame.waitForFunction(() => FluxFX.state.phase === 'live' && FluxFX.levels.outputPeak > .001);
+    await label('Stop');
+    assert.deepEqual(await frame.evaluate(() => FluxFX.state), before);
     const initial=await frame.evaluate(()=>FluxFX.state.enabled);
     await frame.locator('#fx').click();await frame.waitForFunction(initial=>FluxFX.state.enabled!==initial,initial);
     await frame.locator('#fx').click();await frame.waitForFunction(initial=>FluxFX.state.enabled===initial,initial);
@@ -67,7 +92,10 @@ const {chromium} = require('playwright');
     try{await frame.waitForFunction(()=>FluxFX.state.manualPads.includes('echo'));}finally{await page.mouse.up();}
     await frame.waitForFunction(()=>FluxFX.state.manualPads.length===0);
     await frame.evaluate(()=>appContexts.at(-1).suspend());await frame.waitForFunction(()=>FluxFX.state.phase==='error');
-    await frame.locator('#audio').click();await frame.waitForFunction(()=>FluxFX.state.phase==='live');await frame.waitForFunction(()=>FluxFX.levels.inputPeak>.001&&FluxFX.levels.outputPeak>.001);
+    await label('Retry');
+    await k1();
+    await frame.waitForFunction(() => FluxFX.state.phase === 'live' && FluxFX.levels.inputPeak > .001 && FluxFX.levels.outputPeak > .001);
+    await label('Stop');
     await frame.getByRole('slider',{name:'ENERGY',exact:true}).press('ArrowUp');
     const energy=await frame.evaluate(()=>FluxFX.state.energy);let saved;
     for(let i=0;i<50;i++){saved=await frame.evaluate(()=>VrchApp.data.get('dj-deck'));if(saved.value?.energy===energy)break;await page.waitForTimeout(100);}
@@ -76,6 +104,6 @@ const {chromium} = require('playwright');
     frame=await launch();assert.equal(await frame.evaluate(()=>FluxFX.state.energy),energy);
     assert.equal(await frame.evaluate(async()=>JSON.stringify((await VrchApp.data.get('dj-deck')).value)),retained);
     await frame.waitForFunction(()=>FluxFX.levels.inputPeak>.001&&FluxFX.levels.outputPeak>.001);
-    assert.deepEqual(errors,[]);console.log('PASS Flux FX real SDK input/output PCM, bypass, pad release, suspended-context retry and saved settings after reopening; microphone is a browser fixture.');
+    assert.deepEqual(errors,[]);console.log('PASS Flux FX real SDK input/output PCM, K1 stop/restart/retry via simulated MIDI, bypass, pad release, suspended-context retry and saved settings after reopening; microphone is a browser fixture.');
   }finally{await browser.close();const done=new Promise(r=>driver.once('exit',r));driver.stdin.end();await done;lines.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

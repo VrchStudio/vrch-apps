@@ -4,6 +4,10 @@
 
 - PitchPlay can stop and restart live audio or the demo with K1.
 
+### Fixed
+
+- K1 stops and restarts Flux FX audio and the preview demo.
+
 ### Changed
 
 - App updates can ship while macOS audio checks are queued.

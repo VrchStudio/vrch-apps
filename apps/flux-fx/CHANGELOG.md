@@ -1,5 +1,9 @@
 # Flux FX
 
+## 1.1.1
+
+- Press K1 to stop and restart live audio or the preview demo.
+
 ## 1.1.0
 
 - The guide and audio instructions now use the same Menu name as the controls.
