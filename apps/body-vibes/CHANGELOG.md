@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.8.0
+
+- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera finds you.
+
 ## 0.7.3
 
 - On the Playground, Use my camera starts and stops playing, as K1 does.

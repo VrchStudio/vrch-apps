@@ -1,5 +1,10 @@
 # PalmNotes Duo
 
+## 0.4.0
+
+- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera sees your hands.
+- On the Playground, Use my camera starts and stops playing, as K1 does.
+
 ## 0.3.1
 
 - Held notes play continuously until the hand gesture changes or is released.

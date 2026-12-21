@@ -1,10 +1,12 @@
 import {BodyInstrument,visiblePoint} from './motion.mjs';
 import {createTracker} from './tracker.mjs';
 import {createPictureSender,createPictureReceiver} from './picture-relay.mjs';
+import {readCue,drawGuide} from './waiting.mjs';
 const sdk=globalThis.VrchApp,$=id=>document.getElementById(id);
 // Output role: a picture-only instance (Playground's output, a second screen) draws the camera picture, the body and
 // the sound rings from the controlling instance (VrchApp.output). It plays no sound, opens no camera, reads no
-// controls, saves nothing and shows no text.
+// controls and saves nothing. Its only text is the guide shown before the visitor starts and until the camera first
+// finds them (waiting.mjs), with the prompt the device shows.
 const isOutput=sdk.context?.role==='output',relay=sdk.output||null;document.documentElement.dataset.role=isOutput?'output':'control';
 const POSE_POINTS=[0,11,12,13,14,15,16,23,24];
 const canvas=$('stage'),ctx=canvas.getContext('2d'),source=document.createElement('canvas'),sc=source.getContext('2d');
@@ -12,11 +14,11 @@ const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
 let config,instrument,width=480,height=432,points=[],camera,output,ac,player,tracker,sink,phase='loading',closed=false,lastFrame=0,visualTime=0,previousTime=0;
 let playKeyDown=false,calibrationKeyDown=false;
 let sensitivity=50,sensitivityVersion=0,sensitivityEdit=0,sensitivitySavedEdit=0,sensitivityReady=false,sensitivitySaving=false,sensitivitySaveIssue=false,sensitivitySaveTimer,sensitivityMonitorTimer;
-let calibrationFeedbackUntil=0;
+let calibrationFeedbackUntil=0,promptText=['',''],found=false;
 let cameraArea={top:36,bottom:320},cameraRect=null;
 let audio={bass:0,synth:0,vocal:0,frequency:0},lastMode='',lastResult=0,lastAppliedMode='';
 const metrics={frames:0,latency:[],inference:[],intervals:[],changes:[]};
-function prompt(title,subtitle){$('prompt').hidden=!title;$('headline').textContent=title;$('hint').textContent=subtitle;}
+function prompt(title,subtitle){$('prompt').hidden=!title;$('headline').textContent=title;$('hint').textContent=subtitle;promptText=[title||'',subtitle||''];shareLive();}
 function resize(){const viewport=sdk.context.viewport;width=viewport.width||innerWidth;height=viewport.height||innerHeight;const dpr=Math.min(devicePixelRatio,2);canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
 function layoutCamera(){
   cameraArea={top:document.querySelector('header').getBoundingClientRect().bottom+6,bottom:document.querySelector('footer').getBoundingClientRect().top-8};
@@ -107,7 +109,7 @@ async function loadStems(){
 }
 async function begin(){
   if(closed||!config||!['ready','error'].includes(phase))return;
-  phase='starting';lastFrame=0;lastResult=0;points=[];audio={bass:0,synth:0,vocal:0,frequency:0};instrument.lose?.();renderSensitivity();
+  phase='starting';found=false;lastFrame=0;lastResult=0;points=[];audio={bass:0,synth:0,vocal:0,frequency:0};instrument.lose?.();renderSensitivity();
   $('tracking').textContent='HALF BODY';
   try{
     prepare();const trackingReady=tracker.ready,music=stems;
@@ -208,6 +210,7 @@ function renderIndicators(v){
   $('synth-value').textContent=synthOn?Math.round(audio.synth*100)+'%':synthPending?'HOLD':'OFF';
   $('vocal-value').textContent=vocalOn?'ON':v.mode==='RESET'?'RESET':vocalPending?'HOLD':'READY';
   for(const [key,on,level]of [['bass',bassOn,audio.levels?.[0]||0],['synth',synthOn,audio.levels?.[1]||0],['vocal',vocalOn,audio.levels?.[2]||0]]){$(key).classList.toggle('active',on);$(key+'-meter').style.width=Math.min(100,Math.max(0,level*100))+'%';}
+  if(!['FRAME','HANDS'].includes(v.mode))found=true;
   const tone=v.brightness??.5;$('tone-value').textContent=tone<.35?'DARK':tone>.65?'BRIGHT':'WARM';$('tone-position').style.left=(tone*100)+'%';
   $('tracking').textContent=['FRAME','HANDS'].includes(v.mode)?'HALF BODY · FINDING':'HALF BODY · LIVE';
   if(v.mode==='FRAME')prompt('Show your playing arm.','Keep its shoulder and hand in the picture.');
@@ -250,10 +253,16 @@ function paint(g,rect,picture,pts,tone,sound,k,cx,delta){
 // ---- Output role ------------------------------------------------------------------------------------------------
 const round=value=>Math.round((Number(value)||0)*1e4)/1e4;
 const offerPicture=isOutput?()=>{}:createPictureSender(relay);
-let sharedLive=null,sentPose=0;
+let sharedState='',sentPose=0;
+// The output's guide follows the device prompt until the visitor starts and the camera first finds them.
+function cueState(){
+  const stage=['ready','preview'].includes(phase)?'ready':phase==='starting'?'starting':phase==='error'?'error':phase==='live'&&!found?'finding':null;
+  return stage&&promptText[0]?{stage,title:promptText[0],detail:promptText[1]}:null;
+}
 function shareLive(){
-  const live=phase==='live';if(isOutput||!relay||live===sharedLive)return;sharedLive=live;
-  try{relay.publish({live});}catch(_){}
+  if(isOutput||!relay)return;
+  const state={live:phase==='live',cue:cueState()},key=JSON.stringify(state);if(key===sharedState)return;sharedState=key;
+  try{relay.publish(state);}catch(_){}
 }
 function sharePose(v,now){
   shareLive();if(isOutput||!relay||document.hidden||now-sentPose<33)return;sentPose=now;
@@ -264,13 +273,14 @@ async function startOutput(){
   const stats=globalThis.bodyVibesOutput={followed:0,poses:0,pictures:0,drawn:0};
   const backdrop=document.createElement('canvas');backdrop.width=32;backdrop.height=24;
   const pictures=createPictureReceiver(picture=>{stats.pictures++;stats.pictureSize=[picture.width,picture.height];backdrop.getContext('2d').drawImage(picture,0,0,backdrop.width,backdrop.height);});
-  let live=false,pose=[],poseAt=0,tone=.5,sound={levels:[0,0,0],bass:0,synth:0,vocal:0},previous=0,shown=0;
+  let live=false,pose=[],poseAt=0,tone=.5,sound={levels:[0,0,0],bass:0,synth:0,vocal:0},previous=0,shown=0,cue=null,lastCue=null,cueShown=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fit=()=>{const w=innerWidth||1,h=innerHeight||1,dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(1920*1080/(w*h)));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);width=w;height=h;};
   fit();addEventListener('resize',fit);
   try{const response=await fetch(new URL('instrument.json',import.meta.url));if(!response.ok)throw Error('Instrument unavailable');config=await response.json();await sdk.ready();}catch(_){return;}
   relay?.onMessage(({kind,data}={})=>{
     if(!data||typeof data!=='object')return;
-    if(kind==='state'){live=data.live===true;stats.followed++;if(!live){pose=[];pictures.clear();sound={levels:[0,0,0],bass:0,synth:0,vocal:0};}return;}
+    if(kind==='state'){live=data.live===true;cue=readCue(data.cue);if(cue)lastCue=cue;stats.followed++;stats.cue=cue?.stage||null;if(!live){pose=[];pictures.clear();sound={levels:[0,0,0],bass:0,synth:0,vocal:0};}return;}
     if(!live||pictures.take(data))return;
     if(data.t==='pose'&&Array.isArray(data.p)){
       pose=[];POSE_POINTS.forEach((index,i)=>{const q=data.p[i];if(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite))pose[index]=[q[0],q[1],0,q[2]];});
@@ -285,7 +295,15 @@ async function startOutput(){
     // The picture fades in when it arrives and out when the device stops sending it.
     const fresh=live&&pictures.at&&now-pictures.at<1500;shown+=((fresh?1:0)-shown)*Math.min(1,delta*6);
     if(now-poseAt>600){pose=[];sound={...sound,levels:sound.levels.map(v=>v*.9)};}
-    if(!pictures.at||shown<.01)return;
+    cueShown+=((cue?1:0)-cueShown)*Math.min(1,delta*5);
+    if(pictures.at&&shown>=.01)drawPicture(delta,shown);
+    if(cueShown>.005&&lastCue){
+      // Over the camera picture the guide sits on a dimmed copy, so the visitor still sees themselves.
+      if(pictures.at&&shown>=.01){ctx.save();ctx.globalAlpha=.6*cueShown;ctx.fillStyle='#111';ctx.fillRect(0,0,width,height);ctx.restore();}
+      drawGuide(ctx,{width,height},now,lastCue,cueShown,reduced.matches,config.colors);
+    }
+  };
+  const drawPicture=(delta,shown)=>{
     const pw=pictures.canvas.width,ph=pictures.canvas.height,scale=Math.min(width/pw,height/ph),sw=pw*scale,sh=ph*scale;
     const rect={x:(width-sw)/2,y:(height-sh)/2,width:sw,height:sh};
     ctx.save();ctx.globalAlpha=.35*shown;ctx.imageSmoothingQuality='high';
