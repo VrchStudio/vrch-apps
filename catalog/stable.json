@@ -1872,7 +1872,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.7.3",
+      "latest": "0.8.0",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2120,6 +2120,25 @@
             "updateApi": 2
           },
           "notes": "- On the Playground, Use my camera starts and stops playing, as K1 does."
+        },
+        "0.8.0": {
+          "version": "0.8.0",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.8.0",
+          "sourceCommit": "f02098e89f23c537af9cbe12f8d46736e97c6020",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.8.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.8.0/body-vibes-0.8.0.vrchapp",
+          "size": 43728958,
+          "sha256": "9c45a1ee1a6ff1a216c7e55f2c3ee82c95f311ef4bd93ab7281b2696ac50f3a4",
+          "packageDigest": "9c45a1ee1a6ff1a216c7e55f2c3ee82c95f311ef4bd93ab7281b2696ac50f3a4",
+          "revision": "54fd2a8dd6f0b563602d9f63d6a420ee02627f5829321580e9acc8b6f95505a9",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera finds you."
         }
       },
       "guide": {
