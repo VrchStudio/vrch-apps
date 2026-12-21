@@ -363,8 +363,8 @@ export function drawGuide(g, {width, height}, now, cue, alpha, reduced, {notes, 
   const p = layout(g, width, height, cue), {s} = p, cx = width / 2, w = p.line / s;
   const error = cue.stage === 'error', still = reduced || error || cue.stage === 'starting';
   const t = still ? STILL : (now / 1000) % LOOP, breath = TAU * t / LOOP, ink = alpha * (error ? .42 : 1);
-  // The live picture shows the left hand on the right of the screen, thumbs towards the middle. Rows keep reading order.
-  const side = cue.hand === 'right' ? -1 : 1;
+  // The live picture is a mirror: the left hand is on the left of the screen, thumbs towards the middle. Rows keep reading order.
+  const side = cue.hand === 'right' ? 1 : -1;
 
   let beat = 0;
   while (t >= BEATS[beat + 1]) beat++;

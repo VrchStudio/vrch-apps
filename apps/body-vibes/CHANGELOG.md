@@ -1,5 +1,9 @@
 # BODY VIBES
 
+## 0.8.1
+
+- You see yourself as in a mirror: your left arm is on the left, on the device, the big screen and in the how-to-play drawing.
+
 ## 0.8.0
 
 - The big screen shows how to play with a moving line drawing before you start, and guides you until the camera finds you.

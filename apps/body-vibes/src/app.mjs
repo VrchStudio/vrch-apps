@@ -233,6 +233,8 @@ function draw(now){
 // Draws the camera picture, sound rings, hand links and body into rect; k scales strokes for a larger picture.
 function paint(g,rect,picture,pts,tone,sound,k,cx,delta){
   const {x,y,width:sw,height:sh}=rect,xy=p=>[x+p[0]*sw,y+(1-p[1])*sh],colors=config.colors;
+  // The visitor sees themselves as in a mirror; tracking and the relay keep the camera's own picture.
+  g.save();g.translate(2*x+sw,0);g.scale(-1,1);
   if(picture){g.save();g.globalAlpha=.8;g.drawImage(picture,x,y,sw,sh);g.restore();}
   const energy=Math.max(...(sound.levels||[0,0,0]));visualTime+=delta*(.15+energy);
   if(energy>.015){g.globalAlpha=(.18+energy*.28)*(.6+.4*tone);g.lineWidth=1.5*k;
@@ -249,6 +251,7 @@ function paint(g,rect,picture,pts,tone,sound,k,cx,delta){
   g.lineWidth=2.5*k;g.lineCap='round';
   for(const [a,b]of edges){if(!visiblePoint(pts[a])||!visiblePoint(pts[b]))continue;g.strokeStyle=sound.vocal>.02?colors.vocal:[13,15].includes(b)?colors.bass:[14,16].includes(b)?colors.synth:colors.idle;g.beginPath();g.moveTo(...xy(pts[a]));g.lineTo(...xy(pts[b]));g.stroke();}
   for(const i of [0,11,12,13,14,15,16,23,24]){if(!visiblePoint(pts[i]))continue;g.fillStyle=i===15?colors.bass:i===16?colors.synth:'#eee8df';g.beginPath();g.arc(...xy(pts[i]),(i===0?5:i>=15?4:2.5)*k,0,Math.PI*2);g.fill();}
+  g.restore();
 }
 // ---- Output role ------------------------------------------------------------------------------------------------
 const round=value=>Math.round((Number(value)||0)*1e4)/1e4;
@@ -306,7 +309,7 @@ async function startOutput(){
   const drawPicture=(delta,shown)=>{
     const pw=pictures.canvas.width,ph=pictures.canvas.height,scale=Math.min(width/pw,height/ph),sw=pw*scale,sh=ph*scale;
     const rect={x:(width-sw)/2,y:(height-sh)/2,width:sw,height:sh};
-    ctx.save();ctx.globalAlpha=.35*shown;ctx.imageSmoothingQuality='high';
+    ctx.save();ctx.translate(width,0);ctx.scale(-1,1);ctx.globalAlpha=.35*shown;ctx.imageSmoothingQuality='high';
     const cover=Math.max(width/pw,height/ph);ctx.drawImage(backdrop,(width-pw*cover)/2,(height-ph*cover)/2,pw*cover,ph*cover);ctx.restore();
     ctx.save();ctx.globalAlpha=shown;paint(ctx,rect,pictures.canvas,pose,tone,sound,Math.max(1,sh/300),width/2,delta);ctx.restore();stats.drawn++;
   };

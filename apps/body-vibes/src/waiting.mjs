@@ -27,9 +27,10 @@ export function readCue(value) {
 // ---- The loop -------------------------------------------------------------------------------------------------------
 // Each arm follows one number, its lift: 0 is poised by the waist, 1 holds the hand just above the shoulder, 2 beside
 // the crown, 3 overhead. Keys are [starts at (s), lasts (s), value]; a loop starts from its last value. The figure
-// stands as the camera shows the visitor: the arm on the right of the picture plays BASS, the one on the left MUSIC.
+// stands as the visitor sees themselves in the mirrored picture: the arm on the left plays BASS, the one on the right MUSIC.
 //   BASS plays and grows, MUSIC joins, the two trade places, both go overhead for VOICE, then with both parts playing
 //   the body leans towards the camera (bright) and away from it (dark) for TONE.
+const BASS_SIDE = -1, MUSIC_SIDE = 1;
 const BASS_ARM = [.15, 1.3, 2, 3.5, 1.1, 1.05, 5.4, 1, 3, 8.1, 1, 1.15];
 const MUSIC_ARM = [2, 1, 1.05, 3.5, 1.1, 2, 5.4, 1, 3, 8.1, 1, 1.15, 10.95, 1, 0];
 const LEAN = [8.95, .9, 1, 10.05, .95, -1, 11.15, .8, 0];
@@ -220,17 +221,17 @@ function fadeAtHips(g, from, to) {
 }
 function drawTrunk(g, bass, music, look, alpha) {
   g.globalAlpha = alpha; g.fillStyle = fadeAtHips(g, BODY, BODY + '00'); g.beginPath();
-  view.side = 1; moveTo(g, .19, .8); lineTo(g, .19, 1.18); lineTo(g, bass.sx, bass.sy); traceFlank(g, bass, true, false);
-  view.side = -1; traceFlank(g, music, true, true); lineTo(g, music.sx, music.sy); lineTo(g, .19, 1.18); lineTo(g, .19, .8); g.fill();
+  view.side = BASS_SIDE; moveTo(g, .19, .8); lineTo(g, .19, 1.18); lineTo(g, bass.sx, bass.sy); traceFlank(g, bass, true, false);
+  view.side = MUSIC_SIDE; traceFlank(g, music, true, true); lineTo(g, music.sx, music.sy); lineTo(g, .19, 1.18); lineTo(g, .19, .8); g.fill();
   g.strokeStyle = fadeAtHips(g, look.trunk, look.trunk.replace(/[\d.]+\)$/, '0)'));
-  for (const [side, a] of [[-1, music], [1, bass]]) {
+  for (const [side, a] of [[MUSIC_SIDE, music], [BASS_SIDE, bass]]) {
     view.side = side; g.beginPath(); traceFlank(g, a, false, false); g.globalAlpha = alpha * look.outline; g.lineWidth = look.line; g.stroke();
   }
 }
 // The tracked trunk: shoulder to shoulder and down to the hips, ending just short of the shoulders' joints.
 function drawTrunkBones(g, bass, music, look, alpha) {
-  g.beginPath(); view.side = -1; moveTo(g, music.sx - .07, music.sy); view.side = 1; lineTo(g, bass.sx - .07, bass.sy);
-  moveTo(g, bass.sx - .012, bass.sy + .07); lineTo(g, .5, HIPS); view.side = -1; moveTo(g, music.sx - .012, music.sy + .07); lineTo(g, .5, HIPS);
+  g.beginPath(); view.side = MUSIC_SIDE; moveTo(g, music.sx - .07, music.sy); view.side = BASS_SIDE; lineTo(g, bass.sx - .07, bass.sy);
+  moveTo(g, bass.sx - .012, bass.sy + .07); lineTo(g, .5, HIPS); view.side = MUSIC_SIDE; moveTo(g, music.sx - .012, music.sy + .07); lineTo(g, .5, HIPS);
   g.strokeStyle = fadeAtHips(g, look.trunk, look.trunk.replace(/[\d.]+\)$/, '0)')); g.globalAlpha = alpha * look.outline * .45; g.lineWidth = look.fine; g.stroke();
 }
 // The head tilts about the neck; its features drop as the face comes towards the camera and rise as it backs away.
@@ -367,18 +368,18 @@ export function drawGuide(g, {width, height}, now, cue, alpha, reduced = false, 
   const bassColor = colors.bass || '#91d9cd', musicColor = colors.synth || PINK, voiceColor = colors.vocal || '#f1c66d';
 
   // The body turns slightly to the arm held higher, and the head with it.
-  const turn = smooth(bass.lift / 3) - smooth(music.lift / 3), sway = 2.2 * RAD * turn, tilt = -4 * RAD * turn;
+  const turn = BASS_SIDE * (smooth(bass.lift / 3) - smooth(music.lift / 3)), sway = 2.2 * RAD * turn, tilt = -4 * RAD * turn;
   Object.assign(view, {cx: width / 2, crown: p.crown, head: p.head, swaySin: Math.sin(sway), swayCos: Math.cos(sway), leanSin: Math.sin(lean * LEAN_ANGLE), leanCos: Math.cos(lean * LEAN_ANGLE)});
   Object.assign(face, {sin: Math.sin(tilt), cos: Math.cos(tilt), nod: lean * .06});
   // Leaning in brightens the tone and the drawing with it; leaning away darkens both.
   const ink = error ? MUTED : INK;
   Object.assign(look, {line: p.line, fine: p.line * .75, joint: Math.max(1.9, p.head * .036), ink, trunk: tint(ink, voiceColor, voice), outline: clamp(.86 + (lean > 0 ? .14 : .4) * lean, .4, 1), sound: clamp(.9 + (lean > 0 ? .1 : .45) * lean, .4, 1)});
   drawVoice(g, voiceColor, voice, t, p, look, alpha);
-  drawSound(g, -1, music, musicColor, musicOn, t, p, look, alpha, 4, .75);
-  drawSound(g, 1, bass, bassColor, bassOn, t, p, look, alpha, 3, .5);
+  drawSound(g, MUSIC_SIDE, music, musicColor, musicOn, t, p, look, alpha, 4, .75);
+  drawSound(g, BASS_SIDE, bass, bassColor, bassOn, t, p, look, alpha, 3, .5);
   drawTrunk(g, bass, music, look, alpha);
-  drawArm(g, -1, music, voice > musicOn ? voiceColor : musicColor, Math.max(voice, musicOn), look, alpha);
-  drawArm(g, 1, bass, voice > bassOn ? voiceColor : bassColor, Math.max(voice, bassOn), look, alpha);
+  drawArm(g, MUSIC_SIDE, music, voice > musicOn ? voiceColor : musicColor, Math.max(voice, musicOn), look, alpha);
+  drawArm(g, BASS_SIDE, bass, voice > bassOn ? voiceColor : bassColor, Math.max(voice, bassOn), look, alpha);
   drawTrunkBones(g, bass, music, look, alpha);
   drawHead(g, look, alpha);
   const toneLit = smooth((Math.abs(lean) - .12) / .4) * playing;

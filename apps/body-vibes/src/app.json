@@ -5,7 +5,7 @@
   "data_schema_version": 1,
   "id": "95d295da-7cf2-40ec-934a-07818d892b68",
   "name": "BODY VIBES",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "roles": [
     "output"
   ],
@@ -49,7 +49,7 @@
           },
           {
             "control": "Half Body",
-            "action": "Sit or stand facing the camera. Each arm can play independently when its own shoulder and hand are visible. The picture follows the camera rotation and Mirror setting in Menu \u2192 Device."
+            "action": "Sit or stand facing the camera. Each arm can play independently when its own shoulder and hand are visible. The picture shows you as in a mirror. Set the camera rotation in Menu \u2192 Device and leave Mirror off there."
           },
           {
             "control": "Both hands \u00b7 Overhead",

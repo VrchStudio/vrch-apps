@@ -162,7 +162,8 @@ function draw(frame, value) {
   if (source.width !== width || source.height !== height) {source.width=width;source.height=height;$('camera').width=width;$('camera').height=height;}
   sourceCtx.drawImage(frame,0,0);
   if (outputVisible) offerPicture(source);
-  ctx.save();
+  // The visitor sees themselves as in a mirror; recognition and the relay keep the camera's own picture.
+  ctx.save(); ctx.translate(width, 0); ctx.scale(-1, 1);
   ctx.drawImage(source, 0, 0);
   if (performance.now() - lastResult <= config.tracking.staleMs) for (const hand of landmarks) {
     const melody=hands[settings.melodyHand]?.landmarks===hand;
@@ -351,6 +352,8 @@ async function startOutput() {
   const drawPicture = (now, shown) => {
     const pw = pictures.canvas.width, ph = pictures.canvas.height, scale = Math.min(width / pw, height / ph), sw = pw * scale, sh = ph * scale, x = (width - sw) / 2, y = (height - sh) / 2;
     const cover = Math.max(width / pw, height / ph), point = q => [x + q[0] * sw, y + (1 - q[1]) * sh];
+    // Mirrored like the device's own picture; everything drawn here is symmetric or follows the hands.
+    g.save(); g.translate(width, 0); g.scale(-1, 1);
     g.save(); g.globalAlpha = .3 * shown; g.drawImage(backdrop, (width - pw * cover) / 2, (height - ph * cover) / 2, pw * cover, ph * cover); g.restore();
     g.save(); g.globalAlpha = shown; g.drawImage(pictures.canvas, x, y, sw, sh);
     const melody = outputHands.find(hand => hand.m);
@@ -374,7 +377,7 @@ async function startOutput() {
       g.beginPath(); for (const [a, b] of config.connections) { g.moveTo(...point(hand.p[a])); g.lineTo(...point(hand.p[b])); } g.stroke();
       for (const i of [4, 8, 12, 16, 20]) { g.beginPath(); g.arc(...point(hand.p[i]), sw / 100, 0, Math.PI * 2); g.fill(); }
     }
-    g.restore(); stats.drawn++;
+    g.restore(); g.restore(); stats.drawn++;
   };
   requestAnimationFrame(frame);
 }
