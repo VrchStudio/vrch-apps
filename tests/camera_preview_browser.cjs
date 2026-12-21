@@ -103,9 +103,10 @@ function build(app) {
           await k1.click();
           await frame.waitForFunction(() => BodyVibesDiagnostics.snapshot().phase === 'ready');
           await page.waitForFunction(() => videoTracks.every(t => t.readyState === 'ended'));
+          // The how-to-play drawing returns; the edge of the screen, which it leaves clear, shows the camera picture is gone.
           await output.waitForFunction(() => {
             const c = document.querySelector('canvas');
-            return c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[1] === 17;
+            return bodyVibesOutput.cue === 'ready' && c.getContext('2d').getImageData(2, c.height / 2, 1, 1).data[1] === 17;
           });
         };
         await output.waitForFunction(() => bodyVibesOutput.drawn > 0);
