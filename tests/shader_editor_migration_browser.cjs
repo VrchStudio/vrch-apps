@@ -86,6 +86,7 @@ async function main() {
     // The workspace as the App leaves it (the App itself saves its draft and picker state there while open).
     let lastWorkspace = null;
     async function leave() {
+      await (await app()).locator('#saveState').filter({hasText: 'Draft saved'}).waitFor();
       lastWorkspace = await workspace();
       await page.keyboard.press('Escape');
       await page.getByRole('button', {name: 'Exit App', exact: true}).click();

@@ -2,23 +2,33 @@ import {recognize, NoteGate} from './gesture.mjs';
 import {createTracker} from './tracker.mjs';
 import {voiceParameters} from './tone.mjs';
 import {createPictureSender, createPictureReceiver} from './picture-relay.mjs';
+import {readCue, drawGuide} from './waiting.mjs';
 
 const sdk = globalThis.VrchApp, $ = id => document.getElementById(id);
 // Output role: a picture-only instance (Playground's output, a second screen) shows the camera picture, both hands and
 // the sounding note's colour from the controlling instance (VrchApp.output). It plays no sound, opens no camera, reads
-// no controls, saves nothing and shows no text.
+// no controls and saves nothing. Its only text is the guide shown before the visitor starts and until the camera first
+// sees a hand play (waiting.mjs), with the prompt the device shows.
 const isOutput = sdk.context?.role === 'output', relay = sdk.output || null;
 document.documentElement.dataset.role = isOutput ? 'output' : 'control';
 let outputVisible = typeof relay?.onPresence !== 'function';
 if (!isOutput) relay?.onPresence?.(({active}) => { outputVisible = active; });
 const offerPicture = isOutput ? () => {} : createPictureSender(relay);
-let sharedLive = null, sentHands = 0;
+let sharedState = '', sentHands = 0, found = false;
 const round3 = v => Math.round((Number(v) || 0) * 1000) / 1000;
+// The output's guide follows the device prompt until the visitor starts and the camera first sees a hand play.
+function cueState() {
+  if (preview || !config) return null;
+  const [title, detail] = phase === 'live' ? (found ? ['', ''] : ['Show both hands.', config.handRoles.find(r => r.id === settings.melodyHand).hint]) : prompt();
+  const stage = ({idle: 'ready', starting: 'starting', error: 'error', live: 'finding'})[phase];
+  return stage && title ? {stage, title, detail, hand: settings.melodyHand} : null;
+}
 function shareLive() {
-  const live = phase === 'live' && !preview;
-  if (isOutput || !relay || live === sharedLive) return;
-  sharedLive = live;
-  try { relay.publish({live}); } catch (_) {}
+  if (isOutput || !relay) return;
+  const state = {live: phase === 'live' && !preview, cue: cueState()}, key = JSON.stringify(state);
+  if (key === sharedState) return;
+  sharedState = key;
+  try { relay.publish(state); } catch (_) {}
 }
 function shareHands(force = false) {
   const now = performance.now();
@@ -60,15 +70,21 @@ function renderNote(value) {
   });
 }
 
+// The device prompt for the current phase: [title, detail], empty while playing.
+function prompt() {
+  const role = config.handRoles.find(r => r.id === settings.melodyHand);
+  if (phase === 'error') return ['Let’s try again.', errorText];
+  if (phase === 'starting') return ['Getting ready…', 'Preparing hand tracking'];
+  if (phase === 'idle') return [preview ? 'Hear the seven notes.' : 'Play with your hands.', preview ? 'Choose Listen, then tap a note below.' : role.hint + ' Press K1 to begin.'];
+  return ['', ''];
+}
+
 function render() {
   shareLive();
   $('status').textContent = preview ? 'NOTE PREVIEW' : ({idle: 'READY', starting: 'LOADING', live: 'LIVE', error: 'STOPPED'})[phase];
   const voice = config.voices.find(v => v.id === settings.voice);
   const role=config.handRoles.find(r=>r.id===settings.melodyHand);
-  if (phase === 'error') message('Let’s try again.', errorText);
-  else if (phase === 'starting') message('Getting ready…', 'Preparing hand tracking');
-  else if (phase === 'idle') message(preview ? 'Hear the seven notes.' : 'Play with your hands.', preview ? 'Choose Listen, then tap a note below.' : role.hint + ' Press K1 to begin.');
-  else message();
+  message(...prompt());
   $('tracking').textContent = preview ? 'SOUND PREVIEW' : phase === 'live' ? 'SHOW BOTH HANDS' : '';
   void sdk.monitor.set({K2: {label: 'Voice', value: voice.name}, K1: {label: preview ? '' : phase === 'live' ? 'Stop' : 'Start'}, E1: {label: 'Volume', value: settings.volume + '%'}, E2: {label: 'Tone', value: voice.name}, K3: {label: 'Note hand', value: role.monitor}}).catch(() => {});
 }
@@ -130,6 +146,7 @@ function receive(value, result) {
   landmarks = Object.values(hands).map(hand => hand.landmarks);
   staleObservation = null;
   lastResult = result.capturedAtMs;
+  if (raw !== null && !found) { found = true; shareLive(); }
   const valueCount = gate.update(raw, result.capturedAtMs);
   tone(valueCount);
   shareHands();
@@ -163,7 +180,7 @@ async function start() {
   if (closed || phase === 'starting' || phase === 'live') return;
   const token = ++epoch, value = {released: new Set(), frequency: 0, octave: 0};
   const check = () => { if (closed || token !== epoch) throw Object.assign(Error('Cancelled'), {cancelled: true}); };
-  current = value; phase = 'starting'; render();
+  current = value; phase = 'starting'; found = false; render();
   let step = 'Sound unavailable. Check output in Menu, then Retry.';
   try {
     value.output = await sdk.audio.openInstrument(); check();
@@ -275,6 +292,15 @@ async function initialize() {
     }
   }, 50);
   renderNote(null); await sdk.ready(); render();
+  // A host's Use my camera switch (the Playground): on starts playing as K1 does, off stops as K1 does.
+  if (!preview && sdk.inputs?.onRequest) {
+    sdk.inputs.onRequest(({kind, on} = {}) => {
+      if (kind !== 'camera') return;
+      if (on) { if (phase === 'idle' || phase === 'error') void start(); }
+      else if (phase === 'live' || phase === 'starting') void stop();
+    });
+    sdk.inputs.offer?.({camera: true});
+  }
 }
 
 addEventListener('blur', () => { pressed.clear(); });
@@ -287,14 +313,15 @@ async function startOutput() {
   view.className = 'output-view'; backdrop.width = 32; backdrop.height = 24; document.body.replaceChildren(view);
   const pictures = createPictureReceiver(picture => { stats.pictures++; stats.pictureSize = [picture.width, picture.height]; backdrop.getContext('2d').drawImage(picture, 0, 0, backdrop.width, backdrop.height); });
   let width = 1, height = 1, live = false, shown = 0, glow = 0, color = '#ededed', octaveShift = 0, handsAt = 0, previous = 0, lastNote = null;
-  let outputHands = [], ripples = [];
+  let outputHands = [], ripples = [], cue = null, lastCue = null, cueShown = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fit = () => { width = innerWidth || 1; height = innerHeight || 1; const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1920 * 1080 / (width * height))); view.width = Math.round(width * dpr); view.height = Math.round(height * dpr); g.setTransform(view.width / width, 0, 0, view.height / height, 0, 0); };
   fit(); addEventListener('resize', fit);
   try { config = await (await fetch(new URL('instrument.json', import.meta.url))).json(); await sdk.ready(); } catch (_) { return; }
   const centre = hand => { let x = 0, y = 0; for (const q of hand.p) { x += q[0]; y += q[1]; } return [x / hand.p.length, y / hand.p.length]; };
   relay?.onMessage(({kind, data} = {}) => {
     if (!data || typeof data !== 'object') return;
-    if (kind === 'state') { live = data.live === true; stats.followed++; if (!live) { outputHands = []; pictures.clear(); } return; }
+    if (kind === 'state') { live = data.live === true; cue = readCue(data.cue); if (cue) lastCue = cue; stats.followed++; stats.cue = cue?.stage || null; if (!live) { outputHands = []; pictures.clear(); } return; }
     if (pictures.take(data)) return;
     if (data.t !== 'hands' || !Array.isArray(data.h)) return;
     outputHands = data.h.filter(hand => Array.isArray(hand?.p) && hand.p.length === 21 && hand.p.every(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]))).slice(0, 2);
@@ -313,14 +340,15 @@ async function startOutput() {
     shown += ((fresh ? 1 : 0) - shown) * Math.min(1, delta * 6);
     if (now - handsAt > 400) outputHands = [];
     glow += ((lastNote !== null && outputHands.length ? 1 : 0) - glow) * Math.min(1, delta * (lastNote !== null ? 12 : 4));
-    if (shown < .99) {
-      // Waiting for the camera: the seven note colours breathe in a row.
-      const unit = Math.min(width, height), gap = unit * .085, y = height / 2;
-      g.save(); g.globalAlpha = 1 - shown;
-      config.notes.forEach((note, i) => { const wave = Math.sin(now / 900 + i * .7), r = unit * .014 * (1 + .25 * wave); g.fillStyle = note.color; g.globalAlpha = (1 - shown) * (.7 + .25 * wave); g.beginPath(); g.arc(width / 2 + (i - 3) * gap, y, r, 0, Math.PI * 2); g.fill(); });
-      g.restore();
+    cueShown += ((cue ? 1 : 0) - cueShown) * Math.min(1, delta * 5);
+    if (pictures.at && shown >= .01) drawPicture(now, shown);
+    if (cueShown > .005 && lastCue) {
+      // Over the camera picture the guide sits on a dimmed copy, so the visitor still sees their hands.
+      if (pictures.at && shown >= .01) { g.save(); g.globalAlpha = .6 * cueShown; g.fillStyle = '#101010'; g.fillRect(0, 0, width, height); g.restore(); }
+      drawGuide(g, {width, height}, now, lastCue, cueShown, reduced.matches, config);
     }
-    if (!pictures.at || shown < .01) return;
+  };
+  const drawPicture = (now, shown) => {
     const pw = pictures.canvas.width, ph = pictures.canvas.height, scale = Math.min(width / pw, height / ph), sw = pw * scale, sh = ph * scale, x = (width - sw) / 2, y = (height - sh) / 2;
     const cover = Math.max(width / pw, height / ph), point = q => [x + q[0] * sw, y + (1 - q[1]) * sh];
     g.save(); g.globalAlpha = .3 * shown; g.drawImage(backdrop, (width - pw * cover) / 2, (height - ph * cover) / 2, pw * cover, ph * cover); g.restore();

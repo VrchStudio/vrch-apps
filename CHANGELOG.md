@@ -24,7 +24,12 @@
 
 ### Added
 
+- Body Vibes and PalmNotes Duo show how to play on the big screen before you start.
+- PalmNotes Duo starts and stops with Use my camera on the Playground.
+
 - Draw and bend light in LightBend, and press E2 to follow live sound.
+
+- Play LightBend in Playground’s Visuals section and press E2 to follow live sound.
 
 - Sound-producing Apps are checked for interrupted playback on mobile WebKit before release.
 - The iPhone audio check can start playback through an App’s onscreen controls.

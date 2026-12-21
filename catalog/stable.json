@@ -1072,7 +1072,7 @@
     },
     "47178724-d446-4b53-b30b-77e9f7e7624a": {
       "slug": "flux-fx",
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1130,6 +1130,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. K2 switches between effects and dry audio."
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "name": "Flux FX",
+          "tag": "flux-fx-v1.1.1",
+          "sourceCommit": "a11e41598b1dd3e83a98fc27a369aae5b8ac9591",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/flux-fx-v1.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/flux-fx-v1.1.1/flux-fx-1.1.1.vrchapp",
+          "size": 1567817,
+          "sha256": "fe4e3a434ec0fdb440d1a201595b9c148395caf64a52af715dd3ad03fd252076",
+          "packageDigest": "fe4e3a434ec0fdb440d1a201595b9c148395caf64a52af715dd3ad03fd252076",
+          "revision": "d6b877453f1c177ea7321fbf1f48b31caae58dc34ade3e3bbcec8784da5961c7",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart live audio or the preview demo."
         }
       },
       "guide": {
@@ -1185,7 +1204,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop live audio or the preview demo. Press again to retry after an error."
               }
             ]
           },
@@ -1212,7 +1231,7 @@
           },
           {
             "title": "Beat and audio",
-            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
+            "text": "Auto follows the BPM you set or tap; it does not detect the song's beat automatically. All timing runs on the device audio clock. Clean steps keep the original music clear; there is no Drive boost. Device Launch processes the selected IN to OUT. Choose device audio ports and levels in Menu → Audio. Preview is silent until you press K1 or choose the bundled 120 BPM Demo and enable host Listen; no microphone capture or device audio mirror."
           },
           {
             "title": "Saved settings",
@@ -1620,7 +1639,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.3.0",
+      "latest": "0.3.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1773,6 +1792,25 @@
             "updateApi": 2
           },
           "notes": "- K1 starts camera play and K2 selects the next voice."
+        },
+        "0.3.1": {
+          "version": "0.3.1",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.3.1",
+          "sourceCommit": "a4c64bdbade39fdd4488a50fe5cd0662aaae0341",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.3.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.3.1/palmnotes-duo-0.3.1.vrchapp",
+          "size": 16737957,
+          "sha256": "07accf647790cecfe717f89d8d26faf3f5170bb8905d26eb786c369dfeaff428",
+          "packageDigest": "07accf647790cecfe717f89d8d26faf3f5170bb8905d26eb786c369dfeaff428",
+          "revision": "f3350adf008a5ea5280f17132cf86f4f74ba2ceaaa1673da32ad0ddf1959d652",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Held notes play continuously until the hand gesture changes or is released."
         }
       },
       "guide": {
@@ -1834,7 +1872,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.7.0",
+      "latest": "0.7.3",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2025,6 +2063,63 @@
             "updateApi": 2
           },
           "notes": "- K1 starts or retries tracking and K2 calibrates the midpoint when live."
+        },
+        "0.7.1": {
+          "version": "0.7.1",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.1",
+          "sourceCommit": "4c2144cdc5bdf47b8ec59a2828e8108388f3fc8d",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.1/body-vibes-0.7.1.vrchapp",
+          "size": 43696272,
+          "sha256": "9811944f01fc1f455a0eb8e14c65eb71f4e74946bcdf6390dc372b231dc92e3a",
+          "packageDigest": "9811944f01fc1f455a0eb8e14c65eb71f4e74946bcdf6390dc372b231dc92e3a",
+          "revision": "adb23a6676d482b26820f67d7c6969b66c9d53abcea77425de29d14437590735",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 again to stop the performance and turn off the camera without leaving Body Vibes."
+        },
+        "0.7.2": {
+          "version": "0.7.2",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.2",
+          "sourceCommit": "b192896e7df37ab10a8a87b5080f13d6f8d68e10",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.2/body-vibes-0.7.2.vrchapp",
+          "size": 43696675,
+          "sha256": "324f23c7bd2e6162e0c258c6e4273ddfe8606e58b8f0236ed90bfa8acb17d059",
+          "packageDigest": "324f23c7bd2e6162e0c258c6e4273ddfe8606e58b8f0236ed90bfa8acb17d059",
+          "revision": "7864b0149564d004033e78b313c123b729db61ee05d4339dcc58298ed56fa4f0",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Start sound in newer Chrome, which no longer lets an App choose its own audio output."
+        },
+        "0.7.3": {
+          "version": "0.7.3",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.7.3",
+          "sourceCommit": "df279efba3d5410293d69818365645e98126c4d7",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.7.3",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.7.3/body-vibes-0.7.3.vrchapp",
+          "size": 43697021,
+          "sha256": "c7d887a7a3bad3a3fa4b23b668aa4ff9cd4516d3f0eee467df543a19f3296c85",
+          "packageDigest": "c7d887a7a3bad3a3fa4b23b668aa4ff9cd4516d3f0eee467df543a19f3296c85",
+          "revision": "3039d9ff893d60f1dcd7b8580ad6bce7501e186e5282cbcc7b86738b5da9a1cb",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- On the Playground, Use my camera starts and stops playing, as K1 does."
         }
       },
       "guide": {
@@ -2067,8 +2162,8 @@
                 "action": "Hold both hands clearly above the top of your head to switch to vocals. Once playing, vocals continue if your hands leave through the top of the picture while your head and shoulders stay visible. Bring either hand back below your head to stop vocals."
               },
               {
-                "control": "K1 · Press",
-                "action": "Start tracking, or retry after a camera or sound error."
+                "control": "K1 · Play / Stop",
+                "action": "Press to play. Press again to stop the music, turn off the camera and return to standby. After a camera or sound error, press to retry."
               },
               {
                 "control": "K2 · Press / CALIBRATE",
@@ -2465,7 +2560,7 @@
     },
     "a591c7e9-3faa-4207-a1c2-2a88153ed934": {
       "slug": "shader-editor",
-      "latest": "0.4.0",
+      "latest": "0.4.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2637,6 +2732,25 @@
             "updateApi": 2
           },
           "notes": "- Use the four keys to choose a visual, change editing mode, save, and retry tracking."
+        },
+        "0.4.1": {
+          "version": "0.4.1",
+          "name": "Shader Editor",
+          "tag": "shader-editor-v0.4.1",
+          "sourceCommit": "d9b6a77e2dca14d56e8e121d3ddafae66f3cb207",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/shader-editor-v0.4.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/shader-editor-v0.4.1/shader-editor-0.4.1.vrchapp",
+          "size": 33292133,
+          "sha256": "c1e2dde6a28d4be469c27e80bbcdf89ccd3e191473c7b1178ae24440269db80e",
+          "packageDigest": "c1e2dde6a28d4be469c27e80bbcdf89ccd3e191473c7b1178ae24440269db80e",
+          "revision": "4a8281f5a20ca3b06ab84ab38fb5010f9ffdbf4c816955512381270fc6201345",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Choosing a work from My Visuals right after opening the picker no longer stops saving; the chosen visual always shows.\n- A work from My Visuals with its own pictures shows them in Image A and B; a camera or channel replaces one, None brings it back.\n- Works made with Vibing Art audio respond to the audio input as they were made to, with the same beats on a second screen.\n- A work from My Visuals with its own colors, background or blending shows that look in the preview and on a second screen; saving keeps it.\n- Visuals you saved in this App also appear in My Visuals, where the Console and other Apps can open them; your saves here stay as they were."
         }
       },
       "guide": {
@@ -2685,7 +2799,7 @@
     },
     "e90b992f-10ca-4b5f-a583-5758179d7f10": {
       "slug": "beatbox-coach",
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2762,6 +2876,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio in all three modes."
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "name": "Beatbox Coach",
+          "tag": "beatbox-coach-v1.1.1",
+          "sourceCommit": "70db775e4a9b0749c9d989e362fc3d70dbd8dc52",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/beatbox-coach-v1.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/beatbox-coach-v1.1.1/beatbox-coach-1.1.1.vrchapp",
+          "size": 54008,
+          "sha256": "73eb44aec99ed2a2c93463e2ae154c09b344cc6610cb9cb1b5db6e2ccb5a1427",
+          "packageDigest": "73eb44aec99ed2a2c93463e2ae154c09b344cc6610cb9cb1b5db6e2ccb5a1427",
+          "revision": "4b1bdcdb7271cedd74bfde7d91e36f25913573bdb87ad51e788be2bfd431516c",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart audio without leaving the App."
         }
       },
       "guide": {
@@ -2789,7 +2922,7 @@
             "controls": [
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop audio. Press again to retry after an error."
               },
               {
                 "control": "K2 · Press",
@@ -3439,7 +3572,7 @@
     },
     "57e105f1-1e03-4283-8124-11020e5601d2": {
       "slug": "pitch-shift",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.1.3": {
           "version": "1.1.3",
@@ -3554,6 +3687,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. The other keys keep their performance controls."
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "name": "Pitch Shift",
+          "tag": "pitch-shift-v1.2.1",
+          "sourceCommit": "70db775e4a9b0749c9d989e362fc3d70dbd8dc52",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/pitch-shift-v1.2.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/pitch-shift-v1.2.1/pitch-shift-1.2.1.vrchapp",
+          "size": 49189,
+          "sha256": "829cb7130bc1e9b9a3eda5373af7c7ba4b824a14a455c923fbd60f11961569e0",
+          "packageDigest": "829cb7130bc1e9b9a3eda5373af7c7ba4b824a14a455c923fbd60f11961569e0",
+          "revision": "ab9d4c8bd78b2ff912f73eb43588f2eac4c06f2cbb991e9a5a8667d54b685365",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart audio without leaving the App."
         }
       },
       "guide": {
@@ -3613,7 +3765,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop audio. Press again to retry after an error."
               },
               {
                 "control": "K2 · Press",
@@ -3659,7 +3811,7 @@
     },
     "d0d6f747-e3a9-4ab5-884e-4edb5ece58a4": {
       "slug": "vocal-chain",
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.2.0": {
           "version": "1.2.0",
@@ -3774,6 +3926,25 @@
             "updateApi": 2
           },
           "notes": "- The guide and audio instructions now use the same Menu name as the controls.\n- K1 starts or retries audio. The other keys keep their performance controls."
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "name": "Vocal Chain",
+          "tag": "vocal-chain-v1.3.1",
+          "sourceCommit": "70db775e4a9b0749c9d989e362fc3d70dbd8dc52",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/vocal-chain-v1.3.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/vocal-chain-v1.3.1/vocal-chain-1.3.1.vrchapp",
+          "size": 49423,
+          "sha256": "74e7cb0cd4bf71f1c2d34b91fccf7daeeaaacb9902dc701a039ba0370a3d5cfe",
+          "packageDigest": "74e7cb0cd4bf71f1c2d34b91fccf7daeeaaacb9902dc701a039ba0370a3d5cfe",
+          "revision": "8561f2acd4f5cbb4911e6a276c6e081703b2e241251526c4587cda1db8285de6",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press K1 to stop and restart audio without leaving the App."
         }
       },
       "guide": {
@@ -3809,7 +3980,7 @@
               },
               {
                 "control": "K1 · Press",
-                "action": "Start audio or retry after an error."
+                "action": "Start or stop audio. Press again to retry after an error."
               },
               {
                 "control": "K2 · Press",
@@ -4146,7 +4317,7 @@
     },
     "b5ad6149-dc87-473a-87c0-c1a6cf3fdf6c": {
       "slug": "visuals-player",
-      "latest": "0.7.0",
+      "latest": "0.7.2",
       "versions": {
         "0.1.3": {
           "version": "0.1.3",
@@ -4641,6 +4812,44 @@
             "updateApi": 2
           },
           "notes": "- Press K1 to play music or toggle mute."
+        },
+        "0.7.1": {
+          "version": "0.7.1",
+          "name": "Visuals Player",
+          "tag": "visuals-player-v0.7.1",
+          "sourceCommit": "d9b6a77e2dca14d56e8e121d3ddafae66f3cb207",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/visuals-player-v0.7.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/visuals-player-v0.7.1/visuals-player-0.7.1.vrchapp",
+          "size": 41410281,
+          "sha256": "aeff88a347fe5fc84efb773d40988ed890bfaba02a0579c09b18573b83528b25",
+          "packageDigest": "aeff88a347fe5fc84efb773d40988ed890bfaba02a0579c09b18573b83528b25",
+          "revision": "0d6db49409a9204f9f8070a0d761434c5a43e90208e510ed8fa845ce0e827809",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- A work from My Visuals with its own pictures plays with them; the camera replaces them while it is on.\n- Works made with Vibing Art audio move with the built-in music or Mic / Line in as they were made to.\n- A second screen shows the same beats as Player, also when it opens partway through a track.\n- A work from My Visuals with its own colors, background or blending plays with that look, here and on a second screen."
+        },
+        "0.7.2": {
+          "version": "0.7.2",
+          "name": "Visuals Player",
+          "tag": "visuals-player-v0.7.2",
+          "sourceCommit": "df279efba3d5410293d69818365645e98126c4d7",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/visuals-player-v0.7.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/visuals-player-v0.7.2/visuals-player-0.7.2.vrchapp",
+          "size": 41411036,
+          "sha256": "db44d356adfdc9c8a5129a8bd53812fe901ff249edde83236226add12c6dafec",
+          "packageDigest": "db44d356adfdc9c8a5129a8bd53812fe901ff249edde83236226add12c6dafec",
+          "revision": "83dec90d15c7bc02fac73a86120b070758f886281f47d48081b1034daff7b5b0",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- On the Playground, Use my mic plays from your microphone and Use my camera turns the camera on, without opening Player."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPlZpc3VhbHMgUGxheWVyPC90aXRsZT4KICA8cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMjYiIGhlaWdodD0iMjIiIHJ4PSIyIiBzdHJva2U9IiNkZWRlZGUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik02IDIyYzMtNiA2LTYgOSAwczYgNiAxMCAwIiBzdHJva2U9IiM4NTg1ODUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNiAxN2MzLTYgNi02IDkgMHM2IDYgMTAgMCIgc3Ryb2tlPSIjZGVkZWRlIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTcgOC41djVsNC0yLjV6IiBmaWxsPSIjZmYxNDkzIi8+Cjwvc3ZnPgo=",
@@ -5510,7 +5719,7 @@
     },
     "7456c5e9-8856-4134-90a5-c036a8d8b199": {
       "slug": "attractor",
-      "latest": "0.9.0",
+      "latest": "0.9.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -5758,6 +5967,25 @@
             "updateApi": 2
           },
           "notes": "- K1 operates the speaker button to play, mute or unmute music."
+        },
+        "0.9.1": {
+          "version": "0.9.1",
+          "name": "Attractor",
+          "tag": "attractor-v0.9.1",
+          "sourceCommit": "a4c64bdbade39fdd4488a50fe5cd0662aaae0341",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/attractor-v0.9.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/attractor-v0.9.1/attractor-0.9.1.vrchapp",
+          "size": 6312566,
+          "sha256": "2ec4c5b56bb378f56555f063d1195bdfa0e24a585698f925505897683903eeb4",
+          "packageDigest": "2ec4c5b56bb378f56555f063d1195bdfa0e24a585698f925505897683903eeb4",
+          "revision": "55531b7fe6b660887255dfc7be2e39c7fabe133829884230c72f075f8695f912",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Music keeps playing while the figure redraws, including on desktop WebKit."
         }
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8dGl0bGU+RmlndXJlIHRyYWNlZCBieSBhIGZvcm11bGE8L3RpdGxlPgogIDxwYXRoIGQ9Ik0zMyA4QzE3IDggNyAyMSA4IDM2YzEgMTIgMTEgMjAgMjEgMTYgOC0zIDYtMTIgMy0yMCIgc3Ryb2tlPSIjZThlOGUzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMyA4YzEzIDAgMjMgMTAgMjMgMjQgMCA5LTMgMTctOCAyNC0zLTktOC0xNy0xNi0yNCIgc3Ryb2tlPSIjYWFhOWE1IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0zMiAzMmMtNC02LTExLTctMTQtM3MwIDExIDYgMTEgOS01IDgtOCIgc3Ryb2tlPSIjZmYxNDkzIiBzdHJva2Utd2lkdGg9IjMuNSIvPgo8L3N2Zz4K",
@@ -6566,6 +6794,244 @@
                 "action": "Send the modulation value on the selected output and channel."
               }
             ]
+          }
+        ]
+      }
+    },
+    "68d650e9-c866-4681-8c60-56653744c880": {
+      "slug": "ferrofluid",
+      "latest": "0.1.2",
+      "versions": {
+        "0.1.0": {
+          "version": "0.1.0",
+          "name": "Ferrofluid",
+          "tag": "ferrofluid-v0.1.0",
+          "sourceCommit": "9efcedc4b5003b7cf7ea84752bb0c625121aba86",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/ferrofluid-v0.1.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/ferrofluid-v0.1.0/ferrofluid-0.1.0.vrchapp",
+          "size": 1847959,
+          "sha256": "85c2647b3dcb2c1c03097f3414f753e6933b4e909530b18ee6de33599050b0b6",
+          "packageDigest": "85c2647b3dcb2c1c03097f3414f753e6933b4e909530b18ee6de33599050b0b6",
+          "revision": "ad641630b0624656b61a15bdfd94fd6c9459c574bf84952bbb7f7f0e0e28e3c9",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Watch a pool of magnetic liquid spike to beats, split on sustained notes and flow downhill as you tilt the device.\n- Switch to Zero G to shake a floating drop, or reset the liquid to its resting shape.\n- See the wet, grainy surface fold and send out fine strands even in silence.\n- Play the original funk track with K1, or hold E1 to choose an available Mic, Line-in or USB audio input."
+        },
+        "0.1.1": {
+          "version": "0.1.1",
+          "name": "Ferrofluid",
+          "tag": "ferrofluid-v0.1.1",
+          "sourceCommit": "6c3fbbddd38f7340fcb57c192f606fb9fdd53ce6",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/ferrofluid-v0.1.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/ferrofluid-v0.1.1/ferrofluid-0.1.1.vrchapp",
+          "size": 1849688,
+          "sha256": "e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5",
+          "packageDigest": "e263c630589d24b6f039b1e3c82dc58e5ade53e6846f8a31125ba4353d2451a5",
+          "revision": "03be1c2211e0e2d462ff6919de1e92dfda1410ee52ddce0910c02b784bf85017",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Music fades in on Play and fades out on Stop. Press Play during the fade to pick up the same groove."
+        },
+        "0.1.2": {
+          "version": "0.1.2",
+          "name": "Ferrofluid",
+          "tag": "ferrofluid-v0.1.2",
+          "sourceCommit": "fcbd4c7c4a738a6e1b83cc832a64055437b72392",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/ferrofluid-v0.1.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/ferrofluid-v0.1.2/ferrofluid-0.1.2.vrchapp",
+          "size": 1855098,
+          "sha256": "6e90aaed7ef69567d24690a75611f970a2b9ce6b2bdafb2807b93a242b59a1d6",
+          "packageDigest": "6e90aaed7ef69567d24690a75611f970a2b9ce6b2bdafb2807b93a242b59a1d6",
+          "revision": "2c1f7f9c68111eede7987a3c504a601fd1a45684f8e189a29691593c51c9e103",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The built-in groove plays smoothly while the liquid moves on mobile WebKit browsers."
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PGNpcmNsZSBjeD0iNDgiIGN5PSI0OCIgcj0iNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JkYmRiZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZmlsbD0iI2VjZWNlYyIgZD0iTTE0IDU4cTkgNSAxNC0ybDUtMjAgNCAxNHEzIDUgNi0xbDctMjUgNSAyNXExIDYgNSAybDgtMTMtMSAxNnExIDkgMTUgNWEzNiAzNiAwIDAgMS02OC0xWiIvPjxwYXRoIGZpbGw9IiNmZjE0OTMiIGQ9Ik00NyA1NnE0LTUgNi0xM2wyIDlxMCA3LTggOVoiLz48L3N2Zz4K",
+      "guide": {
+        "description": "A living pool of black magnetic liquid. In silence, the pool creeps up the glass, stretches a tip and draws it back. Listen to a beat, hold a note, or tilt the instrument.",
+        "sections": [
+          {
+            "title": "Quick start",
+            "controls": [
+              {
+                "control": "K1 · Play / Stop",
+                "action": "Play Slip Current, an original electronic funk groove at 104 BPM. Press again for silence."
+              },
+              {
+                "control": "E1 · Audio In",
+                "action": "Press to start or stop listening. Hold E1 or tap Source to choose an input. Turn E1 to browse, press to confirm, or press K4 to go back. The device lists Mic, Line-in and available USB audio inputs."
+              },
+              {
+                "control": "Tilt",
+                "action": "Tip the device on its side or upside down. In Playground, drag across the glass toward the new low edge."
+              },
+              {
+                "control": "Gravity / Zero G · Tap or K2",
+                "action": "Switch between a gravity-fed pool and a floating drop. Shake or turn the hardware to set it drifting. In Playground, flick the drop."
+              },
+              {
+                "control": "Reset fluid · Tap or K4",
+                "action": "Gather the liquid at the low edge in Gravity, or at the centre in Zero G. Music, settings and the selected mode stay on."
+              }
+            ]
+          },
+          {
+            "title": "Shape the liquid",
+            "controls": [
+              {
+                "control": "E1 · Audio gain",
+                "action": "Turn to change how strongly the liquid follows Audio In or the built-in groove."
+              },
+              {
+                "control": "E2 · Viscosity",
+                "action": "Turn for fine adjustments. Press to cycle through runny, balanced and thick."
+              },
+              {
+                "control": "E3 · Spikes",
+                "action": "Turn to change spike height. Press to strike the surface once."
+              },
+              {
+                "control": "E4 · Pole angle",
+                "action": "Turn to aim the pole. Press to lock or release the pull. A light on the glass marks the target."
+              }
+            ]
+          },
+          {
+            "title": "Perform",
+            "controls": [
+              {
+                "control": "Tap the glass",
+                "action": "Strike the surface once, just like pressing E3."
+              },
+              {
+                "control": "K2 · Zero G",
+                "action": "Toggle free drift. Its indicator stays lit in Zero G."
+              },
+              {
+                "control": "K3 · Magnet",
+                "action": "Hold to draw the pool toward the lit magnet. Release to let it fall. Hold the glass and slide your finger to steer the pull."
+              },
+              {
+                "control": "K4 · Reset fluid",
+                "action": "Reset the liquid in the current mode. The sound and knob values stay set. A reset also releases a locked magnet."
+              }
+            ]
+          },
+          {
+            "title": "The cell",
+            "text": "In silence the mass slowly contracts, sending out thin strands. Light picks out pits and veins in its wet skin. Drum attacks compress the body and send a ripple through its tips. A sustained note stretches the liquid between magnetic poles. The same parcels fall and rejoin when the sound fades. On hardware, acceleration sets the downhill direction. The large output follows the instrument. Live input is never played back or saved. In Zero G the resting gravity vector is removed from acceleration. Hand motion pushes the leading liquid ahead of the trailing liquid. It stretches, spreads on the glass and gathers again under surface tension."
+          }
+        ]
+      }
+    },
+    "3b26726a-3bd9-412a-8ace-d59ccd1b1cfd": {
+      "slug": "lightbend",
+      "latest": "0.2.0",
+      "versions": {
+        "0.2.0": {
+          "version": "0.2.0",
+          "name": "LightBend",
+          "tag": "lightbend-v0.2.0",
+          "sourceCommit": "eae060d993bb84938614c81e0c1af9fa04104394",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/lightbend-v0.2.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/lightbend-v0.2.0/lightbend-0.2.0.vrchapp",
+          "size": 21496,
+          "sha256": "6815c7849e5f44887e6f04fecc0ab749e3a8ad7c3ebd93cbb03086c758f9e769",
+          "packageDigest": "6815c7849e5f44887e6f04fecc0ab749e3a8ad7c3ebd93cbb03086c758f9e769",
+          "revision": "27acc615fcb2ebb87884cd85aa1facb46fa72b06734929398abe1de03b3deaa1",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Press E2 to let live beats travel along your line and sustained sound brighten its glow."
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICA8cGF0aCBzdHJva2U9IiNlZWVlZjIiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTkgNDNjMCAyNSAyMCA0MyA0MiA0MSAyNC0yIDM4LTIyIDMzLTQzLTQtMTgtMjItMzItNDItMjdDMjUgMTggMTggMzUgMjQgNTAiLz4KICA8cGF0aCBzdHJva2U9IiNmZjE0OTMiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTI0IDUwYzUgMTQgMjMgMTkgMzQgMTAgMTAtOCA3LTIzLTQtMjYtOC0yLTE0IDMtMTQgMTAiLz4KICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjQ1IiByPSI2IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=",
+      "guide": {
+        "description": "Draw a strand of light and play it by hand or to the beat of live sound.",
+        "sections": [
+          {
+            "title": "Quick start",
+            "controls": [
+              {
+                "control": "Draw",
+                "action": "Drag across the glass and lift to keep the line. Drawing again replaces it and resets Wave and Curl."
+              },
+              {
+                "control": "E4 + K3",
+                "action": "Turn E4 to coil the tip into a spiral. Press K3 deeper to widen it."
+              },
+              {
+                "control": "Press E2 · Listen",
+                "action": "Switch on live sound. Each attack sends a flash along your line. Sustained notes brighten the glow. Press again for visuals alone."
+              }
+            ]
+          },
+          {
+            "title": "Audio input",
+            "text": "Listen starts off. Select a mic or Line-in in Device audio settings. Allow input when prompted. If blocked, allow microphone access and press E2 to retry. LightBend never records or plays back the input."
+          },
+          {
+            "title": "Shape the line",
+            "controls": [
+              {
+                "control": "E1 · Hue",
+                "action": "Shift the colours along the strand. Press E1, E3 or E4 to reset that dial."
+              },
+              {
+                "control": "E2 · Motion",
+                "action": "Turn through zero to reverse the flow. Hold and release to reset speed."
+              },
+              {
+                "control": "E3 · Wave",
+                "action": "Add a travelling ripple."
+              },
+              {
+                "control": "E4 · Curl",
+                "action": "Wind in either direction. Return to zero to recover your stroke."
+              }
+            ]
+          },
+          {
+            "title": "Play the keys",
+            "controls": [
+              {
+                "control": "K1 · Pulse",
+                "action": "Tap to send a flash from the start of the stroke."
+              },
+              {
+                "control": "K2 · Echo",
+                "action": "Fan out trails behind the moving line."
+              },
+              {
+                "control": "K3 · Width",
+                "action": "Press deeper to widen and brighten the line. On switch keys, hold for full width."
+              },
+              {
+                "control": "K4 · Warp",
+                "action": "Twist the space around the strand. Stack with Echo and Width on a spiral to fill the screen."
+              }
+            ]
+          },
+          {
+            "title": "Output",
+            "text": "The second screen shows just the light. Release the keys to fade back to your line. Each session starts fresh."
           }
         ]
       }
