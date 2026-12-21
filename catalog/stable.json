@@ -1639,7 +1639,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.3.1",
+      "latest": "0.4.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1811,6 +1811,25 @@
             "updateApi": 2
           },
           "notes": "- Held notes play continuously until the hand gesture changes or is released."
+        },
+        "0.4.0": {
+          "version": "0.4.0",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.4.0",
+          "sourceCommit": "8b5ad451798dcdaf6f177461e7863b9700e707c7",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.4.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.4.0/palmnotes-duo-0.4.0.vrchapp",
+          "size": 16766455,
+          "sha256": "6fd6298243746064de73f2eb214ad9dbd58aeb1b1665acd6231754ec87de4e71",
+          "packageDigest": "6fd6298243746064de73f2eb214ad9dbd58aeb1b1665acd6231754ec87de4e71",
+          "revision": "92f68aad0b76398d5b851075b6c5dbccdb7ee6b19a02622577e304110fd382cb",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera sees your hands.\n- On the Playground, Use my camera starts and stops playing, as K1 does."
         }
       },
       "guide": {
