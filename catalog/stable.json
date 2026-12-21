@@ -1639,7 +1639,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.4.0",
+      "latest": "0.4.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1830,6 +1830,25 @@
             "updateApi": 2
           },
           "notes": "- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera sees your hands.\n- On the Playground, Use my camera starts and stops playing, as K1 does."
+        },
+        "0.4.1": {
+          "version": "0.4.1",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.4.1",
+          "sourceCommit": "3580b81fe9300d1b2277edb7d7ac54eccec86665",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.4.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.4.1/palmnotes-duo-0.4.1.vrchapp",
+          "size": 16766792,
+          "sha256": "f2b4ca1ccdf7c2a2326b371c3f19a18c80c02846cd1d8568c7395e329391cbed",
+          "packageDigest": "f2b4ca1ccdf7c2a2326b371c3f19a18c80c02846cd1d8568c7395e329391cbed",
+          "revision": "ded3169072b3b8867b4cbf5828c5e2e20e554a64384b7489a45dce597b373086",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- You see your hands as in a mirror: your left hand is on the left, on the device, the big screen and in the how-to-play drawing."
         }
       },
       "guide": {
