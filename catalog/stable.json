@@ -1891,7 +1891,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.8.0",
+      "latest": "0.8.1",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2158,6 +2158,25 @@
             "updateApi": 2
           },
           "notes": "- The big screen shows how to play with a moving line drawing before you start, and guides you until the camera finds you."
+        },
+        "0.8.1": {
+          "version": "0.8.1",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.8.1",
+          "sourceCommit": "9c0c2cf6a01dd2fe7fdea798634a05065b887ca0",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.8.1",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.8.1/body-vibes-0.8.1.vrchapp",
+          "size": 43729341,
+          "sha256": "09672acccc1a1c59b3e97eed3da5564927ecd1205952b30a5335c00e5e708d31",
+          "packageDigest": "09672acccc1a1c59b3e97eed3da5564927ecd1205952b30a5335c00e5e708d31",
+          "revision": "832b3e0b6d347c4728aa24637fae10306544f62f06d23417bbf6f280625de7c1",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- You see yourself as in a mirror: your left arm is on the left, on the device, the big screen and in the how-to-play drawing."
         }
       },
       "guide": {
@@ -2193,7 +2212,7 @@
               },
               {
                 "control": "Half Body",
-                "action": "Sit or stand facing the camera. Each arm can play independently when its own shoulder and hand are visible. The picture follows the camera rotation and Mirror setting in Menu → Device."
+                "action": "Sit or stand facing the camera. Each arm can play independently when its own shoulder and hand are visible. The picture shows you as in a mirror. Set the camera rotation in Menu → Device and leave Mirror off there."
               },
               {
                 "control": "Both hands · Overhead",
