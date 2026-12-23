@@ -1639,7 +1639,7 @@
     },
     "f221d9b4-84fb-46f9-a490-6ddd7e8e2b31": {
       "slug": "palmnotes-duo",
-      "latest": "0.4.1",
+      "latest": "0.4.2",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -1849,6 +1849,25 @@
             "updateApi": 2
           },
           "notes": "- You see your hands as in a mirror: your left hand is on the left, on the device, the big screen and in the how-to-play drawing."
+        },
+        "0.4.2": {
+          "version": "0.4.2",
+          "name": "PalmNotes Duo",
+          "tag": "palmnotes-duo-v0.4.2",
+          "sourceCommit": "fe9806994f93783bcb28e06a04142d2cad99010e",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/palmnotes-duo-v0.4.2",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/palmnotes-duo-v0.4.2/palmnotes-duo-0.4.2.vrchapp",
+          "size": 16767372,
+          "sha256": "b981fc465a8e077dfa2318a8f85ed88d9daa5a04324cf2c87e715ff2271ce60d",
+          "packageDigest": "b981fc465a8e077dfa2318a8f85ed88d9daa5a04324cf2c87e715ff2271ce60d",
+          "revision": "59d05c2c9eaab746a53f262f4b8c86de871d0ffb6a1c8abc9d181302e8bdb095",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Opens much sooner on the Playground; hand tracking finishes loading in the background.\n- A slow connection no longer stops hand tracking from starting."
         }
       },
       "guide": {
