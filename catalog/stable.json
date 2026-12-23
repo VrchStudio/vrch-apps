@@ -1910,7 +1910,7 @@
     },
     "95d295da-7cf2-40ec-934a-07818d892b68": {
       "slug": "body-vibes",
-      "latest": "0.8.1",
+      "latest": "0.9.0",
       "versions": {
         "0.5.1": {
           "version": "0.5.1",
@@ -2196,6 +2196,25 @@
             "updateApi": 2
           },
           "notes": "- You see yourself as in a mirror: your left arm is on the left, on the device, the big screen and in the how-to-play drawing."
+        },
+        "0.9.0": {
+          "version": "0.9.0",
+          "name": "BODY VIBES",
+          "tag": "body-vibes-v0.9.0",
+          "sourceCommit": "fe9806994f93783bcb28e06a04142d2cad99010e",
+          "releaseUrl": "https://github.com/VrchStudio/vrch-apps/releases/tag/body-vibes-v0.9.0",
+          "assetUrl": "https://github.com/VrchStudio/vrch-apps/releases/download/body-vibes-v0.9.0/body-vibes-0.9.0.vrchapp",
+          "size": 24209069,
+          "sha256": "c0ef0ccbc67424f33ab8d4c35366be2577943c9a282325ac6e2be26823f8c7bc",
+          "packageDigest": "c0ef0ccbc67424f33ab8d4c35366be2577943c9a282325ac6e2be26823f8c7bc",
+          "revision": "429103154099bf0d1864bca758c810231089e74bb33b711c0b286d759b946502",
+          "requires": {
+            "schema": 1,
+            "sdk": 1,
+            "dataSchema": 1,
+            "updateApi": 2
+          },
+          "notes": "- Opens and starts much sooner on the Playground: the music download is about a quarter of its earlier size, stored as high-quality MP3.\n- A slow connection no longer stops body tracking from starting."
         }
       },
       "guide": {
@@ -2281,7 +2300,7 @@
             "controls": [
               {
                 "control": "Updated ADE music",
-                "action": "Bass, music and vocals use the three supplied WAV stems from ade_music.zip, preserved as aligned lossless audio."
+                "action": "Bass, music and vocals use the three supplied ADE stems, aligned to one another and stored as high-quality MP3."
               },
               {
                 "control": "Full loop",
