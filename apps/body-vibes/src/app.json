@@ -5,7 +5,7 @@
   "data_schema_version": 1,
   "id": "95d295da-7cf2-40ec-934a-07818d892b68",
   "name": "BODY VIBES",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "roles": [
     "output"
   ],
@@ -99,7 +99,7 @@
         "controls": [
           {
             "control": "Updated ADE music",
-            "action": "Bass, music and vocals use the three supplied WAV stems from ade_music.zip, preserved as aligned lossless audio."
+            "action": "Bass, music and vocals use the three supplied ADE stems, aligned to one another and stored as high-quality MP3."
           },
           {
             "control": "Full loop",

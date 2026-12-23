@@ -53,18 +53,20 @@
     "title": "ADE",
     "artist": "",
     "startSeconds": 0,
+    "frames": 3870720,
+    "sampleRate": 44100,
     "sources": [
       {
         "key": "bass",
-        "path": "assets/stems/bass.flac"
+        "path": "assets/stems/bass.mp3"
       },
       {
         "key": "synth",
-        "path": "assets/stems/other.flac"
+        "path": "assets/stems/other.mp3"
       },
       {
         "key": "vocal",
-        "path": "assets/stems/vocals.flac"
+        "path": "assets/stems/vocals.mp3"
       }
     ],
     "durationSeconds": 87.77142857142857

@@ -92,6 +92,7 @@ async function start(){
 // Music and tracking load while the App waits for K1: they need no permission, and loading them with the sound
 // already open can keep a small device so busy that its audio port closes.
 let stems=null;
+const MP3_DELAY=1105;// LAME's 576 samples and the decoder's 529, at the file's own rate
 function prepare(){
   if(closed)return;
   if(!tracker){tracker=createTracker(result,fail);tracker.ready.catch(()=>{});}
@@ -103,7 +104,11 @@ async function loadStems(){
     const asset=await fetch(new URL(source.path,import.meta.url));if(!asset.ok)throw Error('Stem unavailable');
     const decoded=await decoder.decodeAudioData(await asset.arrayBuffer());
     if(decoded.numberOfChannels!==2)throw Error('Stereo stem required');
-    list.push({channels:[decoded.getChannelData(0).slice(),decoded.getChannelData(1).slice()],sampleRate:decoded.sampleRate});
+    // The parts loop on their exact length. A browser that keeps the MP3 encoder's padding gets it cut off here.
+    const rate=decoded.sampleRate,length=Math.floor(config.track.frames/config.track.sampleRate*rate);
+    const from=decoded.length>length+rate*.01?Math.round(MP3_DELAY/config.track.sampleRate*rate):0;
+    if(decoded.length<from+length)throw Error('Stem incomplete');
+    list.push({channels:[0,1].map(i=>decoded.getChannelData(i).slice(from,from+length)),sampleRate:rate});
   }
   return list;
 }

@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- Body Vibes and PalmNotes Duo no longer give up on tracking over a slow connection.
+
 - K1 stops and restarts audio in Beatbox Coach, Pitch Shift and Vocal Chain.
 
 - K1 stops and restarts Flux FX audio and the preview demo.
@@ -15,6 +17,8 @@
 - New four-key Apps appear in the development Playground catalog.
 
 ### Changed
+
+- Body Vibes, PalmNotes Duo and Visuals Player open sooner on the Playground.
 
 - Body Vibes and PalmNotes Duo show you as in a mirror: your left hand is on the left.
 

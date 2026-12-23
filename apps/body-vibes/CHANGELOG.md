@@ -1,5 +1,10 @@
 # BODY VIBES
 
+## 0.9.0
+
+- Opens and starts much sooner on the Playground: the music download is about a quarter of its earlier size, stored as high-quality MP3.
+- A slow connection no longer stops body tracking from starting.
+
 ## 0.8.1
 
 - You see yourself as in a mirror: your left arm is on the left, on the device, the big screen and in the how-to-play drawing.

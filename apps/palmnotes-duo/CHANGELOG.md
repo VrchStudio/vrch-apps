@@ -1,5 +1,10 @@
 # PalmNotes Duo
 
+## 0.4.2
+
+- Opens much sooner on the Playground; hand tracking finishes loading in the background.
+- A slow connection no longer stops hand tracking from starting.
+
 ## 0.4.1
 
 - You see your hands as in a mirror: your left hand is on the left, on the device, the big screen and in the how-to-play drawing.

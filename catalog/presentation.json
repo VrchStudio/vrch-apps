@@ -41,6 +41,14 @@
       "featured": 1,
       "deferred": [
         "music/keepsake.mp3",
+        "pictures/aurora.webp",
+        "pictures/crowd.webp",
+        "pictures/dunes.webp",
+        "pictures/fireworks.webp",
+        "pictures/flowers.webp",
+        "pictures/jellyfish.webp",
+        "pictures/rain-street.webp",
+        "pictures/shoreline.webp",
         "vendor/mediapipe/tasks-vision-1.0.1/wasm/vision_wasm_internal.wasm",
         "models/",
         "music/house-classic.mp3",
@@ -94,7 +102,11 @@
       "category": "instruments"
     },
     "palmnotes-duo": {
-      "category": "instruments"
+      "category": "instruments",
+      "deferred": [
+        "models/",
+        "vendor/mediapipe/tasks-vision-1.0.1/wasm/vision_wasm_internal.wasm"
+      ]
     },
     "vibelive-synth": {
       "category": "instruments",
@@ -136,7 +148,12 @@
       ]
     },
     "body-vibes": {
-      "category": "audiovisual"
+      "category": "audiovisual",
+      "deferred": [
+        "models/",
+        "vendor/mediapipe/tasks-vision-1.0.1/wasm/vision_wasm_internal.wasm",
+        "assets/stems/"
+      ]
     },
     "hit-shapes": {
       "category": "audiovisual"
