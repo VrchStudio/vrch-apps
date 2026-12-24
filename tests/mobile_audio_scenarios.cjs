@@ -15,8 +15,10 @@ const strike = selector => async ({app}) => app.locator(selector).first().click(
 const music = selector => async ({app}) => {
   const speaker=app.locator(selector);
   await speaker.waitFor({state:'visible'});
-  await speaker.tap();
-  if(await speaker.getAttribute('aria-pressed')==='true')await speaker.tap();
+  // Starting an HTML media element needs a user gesture inside the App frame.
+  const press=()=>speaker.tapWithGesture?speaker.tapWithGesture():speaker.tap();
+  await press();
+  if(await speaker.getAttribute('aria-pressed')==='true')await press();
 };
 const scenarios={
   'attractor':{start:music('#speaker')}, 'visuals-player':{start:music('#mute')},
