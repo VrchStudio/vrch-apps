@@ -1,5 +1,9 @@
 name: Check Apps
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, dev, 'release/**']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -7,12 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python3 -m unittest discover -s tests -v
       - run: |
+          # Compare the PR merge tree with its first parent. The dev Playground
+          # consumes the full catalog, so dev pushes always build every App.
+          changed_only=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] &&
+             git diff --quiet HEAD^1 HEAD -- . ':(exclude)apps/**' ':(exclude)README.md' ':(exclude)CHANGELOG.md' ':(exclude)AGENTS.md'; then
+            changed_only=true
+          fi
           for app in apps/*; do
+            if [[ "$changed_only" == true ]] && git diff --quiet HEAD^1 HEAD -- "$app"; then
+              continue
+            fi
             python3 tools/apps.py check "${app##*/}"
             python3 tools/apps.py build "${app##*/}"
           done
