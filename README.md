@@ -67,6 +67,12 @@ Edit the App in `apps/<app>/src/`. Its `app.json` is the source of truth for its
 
 Hardware Check 1.6.1 builds to SHA256 `e5cf9d6b4ca9a2908afb65774e743badaa4276d6c1c9e839d4ff990658a7802f` and content revision `8ab39b62a645194f314ba560eebee0bef0bd590b9b4fdea109e1e20e31913fa5`.
 
+The **Check Apps** workflow runs the unit suite on pull requests. Changes
+confined to Apps or the top-level README, changelog and contributor notes
+build only the affected Apps. Shared changes, manual runs and pushes to
+`dev`, `main` or `release/**` build every App. Each build validates the
+source before packaging.
+
 ## Development Playground
 
 On dev-3090 the user timer checks the latest **Check Apps** push run on `dev` every two minutes. A successful run builds the exact branch head in a temporary clone with the installed candidate builder. The service checks package digests and both catalogs before switching `current.json`. Pending checks and failed builds leave the previous snapshot available. Unchanged packages share disk space. This only affects the development Playground and clients using the candidate channel.
