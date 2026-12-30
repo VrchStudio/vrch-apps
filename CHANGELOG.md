@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- App checks now use the version of Pages each App shipped with.
+
 - Body Vibes and PalmNotes Duo no longer give up on tracking over a slow connection.
 
 - K1 stops and restarts audio in Beatbox Coach, Pitch Shift and Vocal Chain.
