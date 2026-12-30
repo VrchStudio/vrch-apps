@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Visuals Player and Shader Editor: the App sources are complete and local, and the files they take from VRCH Pages
-match a Pages checkout (tools/pages_sync.py), when one is present (VRCH_PAGES_ROOT or ../vrch-web-viewer-pages)."""
+"""Check local App contents and reproduce shared files from each App's source revision of Pages."""
 import json
 import os
 from pathlib import Path
@@ -8,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -162,13 +162,38 @@ class ShaderEditorSource(unittest.TestCase):
         local_references(self, self.source)
 
 
-@unittest.skipUnless(HAS_PAGES, 'no VRCH Pages checkout')
+@unittest.skipUnless(HAS_PAGES or os.environ.get('VRCH_PAGES_ROOT'), 'no VRCH Pages checkout')
 class PagesSync(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Export each baseline once, without switching the developer's checkout or fetching anything.
+        work = tempfile.TemporaryDirectory(prefix='pages-sources-')
+        cls.addClassCleanup(work.cleanup)
+        cls.sources = {}
+        revisions = {spec['revision'] for spec in pages_sync.APPS.values()}
+        for rev in revisions:
+            apps = [app for app, spec in pages_sync.APPS.items() if spec['revision'] == rev]
+            paths = ['static/scripts', 'static/css', 'static/webfonts']
+            if any(pages_sync.APPS[app]['scenes'] for app in apps):
+                paths.extend(['static/scenes/v1', 'static/models/mediapipe', 'static/vendor/mediapipe',
+                              'static/vrch_visual_settings.html'])
+            root = Path(work.name) / rev
+            with subprocess.Popen(['git', '-C', str(PAGES), 'archive', rev, *paths], stdout=subprocess.PIPE) as git:
+                if not git.stdout.peek(1):
+                    raise RuntimeError(f'Pages baseline {rev} unavailable in {PAGES}. Check the checkout and its history.')
+                with tarfile.open(fileobj=git.stdout, mode='r|') as archive:
+                    archive.extractall(root, filter='data')
+                if git.wait():
+                    raise RuntimeError(f'Could not export Pages baseline {rev}')
+            cls.sources.update(dict.fromkeys(apps, root))
+
     def test_sources_match_pages(self):
-        for app in pages_sync.APPS:
-            self.assertEqual(pages_sync.compare(app, PAGES)[0], {'missing': [], 'extra': [], 'changed': []}, app)
+        for app, pages in self.sources.items():
+            with self.subTest(app=app, revision=pages.name):
+                self.assertEqual(pages_sync.compare(app, pages)[0], {'missing': [], 'extra': [], 'changed': []})
 
     def test_reports_and_repairs_a_fork_keeping_the_apps_own_files(self):
+        pages = self.sources['visuals-player']
         with tempfile.TemporaryDirectory(prefix='pages-sync-') as temporary:
             copy = Path(temporary) / 'src'
             shutil.copytree(ROOT / 'apps/visuals-player/src', copy)
@@ -179,11 +204,11 @@ class PagesSync(unittest.TestCase):
             (copy / 'index.html').write_text(html.replace('aria-label="Visual Settings"', 'aria-label="Old Settings"', 1))
             (copy / 'notes.txt').write_text('the App own file\n')
             app = (copy / 'app.js').read_bytes()
-            self.assertEqual(pages_sync.compare('visuals-player', PAGES, copy)[0],
+            self.assertEqual(pages_sync.compare('visuals-player', pages, copy)[0],
                              {'missing': ['scenes/v1/catalog.json'], 'extra': ['scripts/stale.js'],
                               'changed': ['index.html', 'scripts/vrch_pages_scene_mirror.js']})
-            pages_sync.write('visuals-player', PAGES, copy)
-            self.assertEqual(pages_sync.compare('visuals-player', PAGES, copy)[0], {'missing': [], 'extra': [], 'changed': []})
+            pages_sync.write('visuals-player', pages, copy)
+            self.assertEqual(pages_sync.compare('visuals-player', pages, copy)[0], {'missing': [], 'extra': [], 'changed': []})
             self.assertEqual((copy / 'app.js').read_bytes(), app)
             self.assertTrue((copy / 'notes.txt').is_file())
 

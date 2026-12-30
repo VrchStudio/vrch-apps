@@ -29,16 +29,23 @@ SHARED = ('scripts/', 'css/', 'webfonts/', 'vendor/', 'models/', 'scenes/')
 # The Apps carry only the SIMD runtime, which every current browser loads; their copy of the vendor note says so.
 PAGES_WASM = 'The vendored WASM directory therefore keeps the reachable SIMD and no-SIMD loader/binary pairs; the unused `vision_wasm_module_internal.*` pair is intentionally omitted.'
 APP_WASM = 'The vendored WASM directory keeps only the SIMD loader/binary pair, which every current browser loads; the no-SIMD and `vision_wasm_module_internal.*` pairs are intentionally omitted.'
+# Source commits used by the packaged copies. Direct comparisons still use the working tree.
+VISUALS_REVISION = '0e98553502c35fb98c98bf70ced8b7595309e8b5'
 APPS = {
     'visuals-player': {
+        'revision': VISUALS_REVISION,
         'files': ('scripts/vrch_pages_landmark_worker.js', MEDIAPIPE + '/vision_bundle.js', MEDIAPIPE + '/LICENSE',
                   MEDIAPIPE + '/README.vrch.md', MEDIAPIPE + '/wasm/vision_wasm_internal.js', MEDIAPIPE + '/wasm/vision_wasm_internal.wasm',
                   'models/mediapipe/pose_landmarker-lite-float16-v1.task', 'models/mediapipe/README.md') + FONT_LICENSES,
         'mediapipe': False, 'scenes': 'curated', 'visual_settings': True,
     },
     # Attractor takes only the look of its Player panel: the shared styles, their fonts and the dialog header.
-    'attractor': {'files': FONT_LICENSES, 'mediapipe': False, 'scenes': None, 'visual_settings': False},
+    'attractor': {
+        'revision': '9ec7a280a178c3348b9b64d845cf517701a3754e',
+        'files': FONT_LICENSES, 'mediapipe': False, 'scenes': None, 'visual_settings': False,
+    },
     'shader-editor': {
+        'revision': VISUALS_REVISION,
         'files': ('scripts/vrch_pages_landmark_worker.js', 'models/mediapipe/hand_landmarker-lite-v1.task',
                   'models/mediapipe/face_landmarker-float16-v1.task', 'models/mediapipe/pose_landmarker-lite-float16-v1.task',
                   'models/mediapipe/README.md') + FONT_LICENSES,

@@ -73,6 +73,17 @@ build only the affected Apps. Shared changes, manual runs and pushes to
 `dev`, `main` or `release/**` build every App. Each build validates the
 source before packaging.
 
+### Check shared Pages files
+
+With a local Pages Git checkout, run `python3 -m unittest discover -s tests -p 'test_pages_apps.py' -k PagesSync -v`.
+Set `VRCH_PAGES_ROOT` if Pages is outside `../vrch-web-viewer-pages`. The check reads the commits recorded in
+`tools/pages_sync.py` from local history. It leaves the checkout and App sources intact. Without a Pages checkout,
+the standalone suite skips these two integration tests.
+
+Use `python3 tools/pages_sync.py <app>` to review differences against the **current** Pages checkout.
+When taking a new version, use `--write` on a clean, committed Pages source, update the affected App's
+`revision` in the sync tool, and rerun the tests. Keep the existing App ID and release changed content under a new version.
+
 ## Development Playground
 
 On dev-3090 the user timer checks the latest **Check Apps** push run on `dev` every two minutes. A successful run builds the exact branch head in a temporary clone with the installed candidate builder. The service checks package digests and both catalogs before switching `current.json`. Pending checks and failed builds leave the previous snapshot available. Unchanged packages share disk space. This only affects the development Playground and clients using the candidate channel.
